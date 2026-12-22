@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중2 정보 Ⅲ-2. 프로그래밍</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --accent-text: #1d4ed8;
+    --ok: #16a34a;
+    --ok-soft: #dcfce7;
+    --err: #dc2626;
+    --err-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --sidebar-w: 280px;
+    --font-base: 16px;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--text); font-size: var(--font-base); line-height: 1.65; }
+
+  /* Presentation Mode */
+  body.present-mode {
+    --font-base: 20px;
+    --bg: #020617;
+    --surface: #0f172a;
+    --surface-2: #1e293b;
+    --text: #f8fafc;
+    --text-muted: #cbd5e1;
+    --border: #334155;
+    --accent: #38bdf8;
+    --accent-soft: #0c4a6e;
+    --accent-text: #7dd3fc;
+    --ok: #4ade80;
+    --ok-soft: #052e16;
+    --err: #f87171;
+    --err-soft: #450a0a;
+    --warn: #fbbf24;
+    --warn-soft: #451a03;
+  }
+  body.present-mode .sidebar { transform: translateX(-100%); width: 0; overflow: hidden; border: none; }
+  body.present-mode .main-wrap { margin-left: 0; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+    background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; z-index: 40;
+    transition: transform 0.25s ease;
+  }
+  .sidebar-header { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+  .brand-tag { font-size: 0.72rem; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); display: inline-block; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+  .sidebar-title { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .sidebar-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+  .toc { flex: 1; overflow-y: auto; padding: 10px 10px 24px; }
+  .toc-item {
+    display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
+    background: transparent; border: none; color: var(--text); cursor: pointer;
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 4px;
+    font-size: 0.88rem; line-height: 1.35; transition: background 0.15s;
+  }
+  .toc-item:hover { background: var(--surface-2); }
+  .toc-item.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+  .toc-num {
+    flex-shrink: 0; font-size: 0.72rem; font-weight: 700;
+    background: var(--surface-2); color: var(--text-muted);
+    padding: 2px 6px; border-radius: 6px; margin-top: 1px;
+  }
+  .toc-item.active .toc-num { background: var(--accent); color: #fff; }
+  .toc-meta { display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+
+  .main-wrap { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; transition: margin-left 0.25s ease; }
+
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .menu-btn {
+    display: none; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 700;
+  }
+  .progress-wrap { flex: 1; min-width: 140px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+  .progress-bar { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; background: var(--accent); }
+  body.present-mode .btn-primary { color: #020617; }
+
+  /* Content */
+  .content { max-width: 980px; width: 100%; margin: 0 auto; padding: 26px 24px 40px; flex: 1; }
+  .lesson-header { margin-bottom: 22px; }
+  .lesson-badge { display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
+  .lesson-title { font-size: 1.75rem; font-weight: 800; line-height: 1.25; }
+  .lesson-pages { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .sec-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; color: var(--accent-text);
+  }
+  .sec-pill {
+    font-size: 0.72rem; font-weight: 700; background: var(--accent-soft);
+    color: var(--accent-text); padding: 2px 8px; border-radius: 6px;
+  }
+
+  .hook-q {
+    margin-top: 10px; padding: 12px 14px; border-left: 4px solid var(--accent);
+    background: var(--surface-2); border-radius: 0 8px 8px 0; font-weight: 700;
+  }
+
+  .concept-grid { display: grid; gap: 12px; }
+  .concept-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .concept-box h4 { font-size: 0.98rem; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+  .concept-box p { font-size: 0.92rem; color: var(--text-muted); }
+  .concept-ex { margin-top: 6px; font-size: 0.84rem; color: var(--accent-text); font-weight: 600; }
+
+  /* Animation Viewer */
+  .anim-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 12px; }
+  .code-panel, .state-panel {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  }
+  .panel-label { font-size: 0.76rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .code-line {
+    font-family: 'Consolas', 'Menlo', monospace; font-size: 0.86rem;
+    padding: 6px 10px; border-radius: 6px; margin-bottom: 4px;
+    border-left: 3px solid transparent; transition: all 0.2s;
+    background: var(--surface);
+  }
+  .code-line.active {
+    background: var(--accent-soft); border-left-color: var(--accent);
+    color: var(--accent-text); font-weight: 700; transform: translateX(3px);
+  }
+  .code-line .ln { display: inline-block; width: 20px; color: var(--text-muted); font-weight: 400; font-size: 0.78rem; }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .var-box {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; transition: all 0.25s;
+  }
+  .var-box.changed { border-color: var(--warn); background: var(--warn-soft); transform: scale(1.03); }
+  .var-name { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+  .var-val { font-size: 0.96rem; font-weight: 800; word-break: break-word; }
+
+  .viz-box {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: 8px;
+    padding: 12px; min-height: 76px; margin-bottom: 10px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .output-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 11px; font-size: 0.86rem; font-weight: 700; margin-bottom: 8px;
+  }
+  .step-desc { font-size: 0.86rem; color: var(--text-muted); }
+
+  .anim-controls {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .anim-controls select {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 8px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+  }
+  .step-indicator { margin-left: auto; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+
+  /* Viz helpers */
+  .bar-track { height: 22px; background: var(--surface-2); border-radius: 99px; position: relative; overflow: hidden; border: 1px solid var(--border); }
+  .bar-range { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 99px; transition: all 0.3s; }
+  .list-stack { display: flex; flex-direction: column; gap: 5px; }
+  .list-row { display: flex; gap: 8px; align-items: center; background: var(--surface-2); padding: 5px 10px; border-radius: 6px; font-size: 0.86rem; font-weight: 700; }
+  .list-idx { font-size: 0.74rem; color: #fff; background: var(--accent); padding: 1px 6px; border-radius: 4px; }
+  .signal-dot { width: 42px; height: 42px; border-radius: 50%; margin: 0 auto 6px; border: 3px solid var(--border); transition: background 0.3s; }
+  .peg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .peg-col { background: var(--surface-2); border-radius: 8px; padding: 8px 4px; min-height: 62px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+  .disk { height: 14px; border-radius: 4px; background: var(--accent); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 3px 9px; border-radius: 99px; font-size: 0.76rem; font-weight: 700; background: var(--accent-soft); color: var(--accent-text); }
+  .chip.drop { background: var(--err-soft); color: var(--err); text-decoration: line-through; }
+
+  /* Quiz */
+  .quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; background: var(--surface-2); }
+  .quiz-q { font-weight: 700; margin-bottom: 10px; font-size: 0.96rem; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-opt {
+    text-align: left; background: var(--surface); border: 1.5px solid var(--border);
+    color: var(--text); padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--accent); }
+  .quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .quiz-opt.wrong { background: var(--err-soft); border-color: var(--err); color: var(--err); font-weight: 700; }
+  .quiz-exp { margin-top: 8px; padding: 9px 12px; border-radius: 8px; font-size: 0.86rem; background: var(--surface); border-left: 3px solid var(--ok); display: none; }
+  .quiz-exp.show { display: block; }
+  .quiz-exp.is-wrong { border-left-color: var(--err); }
+
+  /* Summary */
+  .summary-list { padding-left: 20px; }
+  .summary-list li { margin-bottom: 6px; font-weight: 600; }
+
+  /* Footer Nav */
+  .footer-nav {
+    border-top: 1px solid var(--border); background: var(--surface);
+    padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+
+  /* Mobile */
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 35; }
+  @media (max-width: 860px) {
+    .menu-btn { display: inline-flex; }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .backdrop.open { display: block; }
+    .main-wrap { margin-left: 0; }
+    .anim-wrap { grid-template-columns: 1fr; }
+    .content { padding: 18px 14px 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="backdrop" id="backdrop"></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-tag">중2 정보 · Ⅲ-2</div>
+      <div class="sidebar-title">2. 프로그래밍 (9~24차시)</div>
+      <div class="sidebar-sub">중학교 2학년 정보 · 오프라인 학습지 병행</div>
+    </div>
+    <nav class="toc" id="toc"></nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="목차 열기">☰ 목차</button>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="progText">1 / 1</span>
+          <span id="progPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      </div>
+      <button class="btn" id="presentBtn">발표 모드</button>
+      <button class="btn" id="prevTop">← 이전</button>
+      <button class="btn btn-primary" id="nextTop">다음 →</button>
+    </header>
+
+    <main class="content" id="content"></main>
+
+    <footer class="footer-nav">
+      <button class="btn" id="prevBot">← 이전 차시</button>
+      <span id="footerInfo" style="font-size:0.84rem;color:var(--text-muted);font-weight:600;"></span>
+      <button class="btn btn-primary" id="nextBot">다음 차시 →</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+const lessons = [{"session": "9차시 (2-1)", "shortTitle": "프로그래밍의 이해", "title": "2-1. 프로그래밍의 이해", "pages": "116~117쪽", "std": "[9정03-05]", "objective": "프로그래밍 언어의 종류를 구분하고, 컴퓨터를 활용한 문제 해결 4단계를 설명할 수 있다.", "hook": "종이 투표용지를 쌓아 두고 하나씩 세는 친구와 노트북으로 투표 프로그램을 만드는 친구가 보입니다.", "hookQ": "반티를 투표로 정하려면 컴퓨터를 어떻게 활용할 수 있을까?", "concepts": [{"title": "프로그래밍과 언어 종류", "desc": "명령어로 해결 방법을 기술한 것이 프로그램, 작성 과정이 프로그래밍입니다. 블록 기반(엔트리·스크래치)과 텍스트 기반(C·파이썬·자바)이 있습니다.", "example": "엔트리 블록 vs 파이썬 print(\"hello world!\")"}, {"title": "컴퓨터 활용 문제 해결 4단계", "desc": "① 문제의 이해와 분석 → ② 알고리즘 설계 → ③ 프로그래밍 → ④ 결과 확인 및 디버깅 순서로 진행합니다.", "example": "엔트리봇 순차 인사 실습"}], "animation": {"title": "엔트리봇 첫 순차 인사 실행 (117쪽)", "code": ["시작하기 버튼을 클릭했을 때", "[\"안녕!\"] 을(를) [2] 초 동안 말하기", "[\"나는 엔트리봇이야.\"] 을(를) [2] 초 동안 말하기", "[\"날씨가 좋아.\"] 을(를) [2] 초 동안 말하기"], "steps": [{"line": 0, "vars": {"경과 시간": "0초", "실행 줄": 1}, "output": "시작 버튼 클릭됨", "desc": "이벤트 블록이 실행되며 아래 블록들이 위에서 아래로 차례대로 돕니다."}, {"line": 1, "vars": {"경과 시간": "0~2초", "실행 줄": 2}, "output": "💬 안녕!", "desc": "첫 번째 말하기 블록이 2초 동안 실행됩니다."}, {"line": 2, "vars": {"경과 시간": "2~4초", "실행 줄": 3}, "output": "💬 나는 엔트리봇이야.", "desc": "두 번째 말하기 블록으로 순서대로 넘어갑니다."}, {"line": 3, "vars": {"경과 시간": "4~6초", "실행 줄": 4}, "output": "💬 날씨가 좋아.", "desc": "마지막 블록까지 순차 실행을 마쳤습니다."}]}, "quizzes": [{"q": "명령어로 문제 해결 방법을 기술한 것을 ( ① ), 이를 작성하는 과정을 ( ② )이라고 한다.", "options": ["① 프로그램 / ② 프로그래밍", "① 순서도 / ② 추상화", "① 변수 / ② 리스트"], "answer": 0, "explain": "반복 업무를 프로그래밍으로 자동화하면 빠르게 문제를 해결할 수 있습니다."}, {"q": "블록 기반 프로그래밍 언어와 텍스트 기반 프로그래밍 언어가 바르게 묶인 것은?", "options": ["블록: 파이썬 / 텍스트: 엔트리", "블록: 엔트리, 스크래치 / 텍스트: C, 파이썬, 자바", "블록: 자바 / 텍스트: 스크래치"], "answer": 1, "explain": "엔트리·스크래치는 블록 조립 방식, C·파이썬·자바는 텍스트 입력 방식입니다."}, {"q": "컴퓨터를 활용한 문제 해결 과정 4단계의 올바른 순서는?", "options": ["프로그래밍 → 분석 → 설계 → 디버깅", "문제의 이해와 분석 → 알고리즘 설계 → 프로그래밍 → 결과 확인 및 디버깅", "설계 → 디버깅 → 분석 → 프로그래밍"], "answer": 1, "explain": "분석 후 설계하고, 코드로 구현한 뒤 실행·수정하는 4단계를 따릅니다."}], "summary": ["프로그래밍은 알고리즘을 컴퓨터 언어로 구현해 작업을 자동화하는 과정이다.", "문제 분석–알고리즘 설계–프로그래밍–결과 확인 및 디버깅의 4단계를 따른다."]}, {"session": "10~11차시 (2-2)", "shortTitle": "변수와 리스트", "title": "2-2. 변수와 리스트", "pages": "118~123쪽", "std": "[9정03-05]", "objective": "변수와 리스트의 차이를 이해하고, 엔트리에서 데이터를 순차적으로 저장·수정·삭제할 수 있다.", "hook": "모둠 친구들과 반티 후보들을 컴퓨터에 입력해 정리하려 합니다.", "hookQ": "반티 후보들을 컴퓨터에 입력하기 위해서는 어떻게 해야 할까?", "concepts": [{"title": "변수 (Variable)", "desc": "프로그램 실행 중 데이터를 저장하는 공간으로, 한 개의 변수에는 한 번에 한 개의 데이터만 저장할 수 있습니다.", "example": "캐릭터 별명·레벨 저장 (개인정보 대신 가상 예시 사용)"}, {"title": "리스트 (List)", "desc": "같은 성격의 여러 데이터를 순차적으로 저장하는 구조로, 번호(인덱스)를 이용해 추가·수정·삭제합니다.", "example": "포스트잇 4장(변수) vs 번호 목록표 1장(리스트)"}], "animation": {"title": "반티 리스트 추가·삭제·바꾸기 실습 (120~123쪽)", "code": ["[\"군복\"] 항목을 [반티 리스트] 에 추가하기", "[\"경찰복\"] 항목을 [반티 리스트] 에 추가하기", "[\"소방대원복\"] 항목을 [반티 리스트] 에 추가하기", "[2] 번째 항목을 [반티 리스트] 에서 삭제하기", "[반티 리스트] 의 [2] 번째 항목을 [\"야구복\"] (으)로 바꾸기"], "steps": [{"line": 0, "vars": {"항목 수": 1, "동작": "추가"}, "output": "1번 칸에 군복 삽입", "desc": "빈 리스트 맨 아래에 '군복'이 들어갑니다.", "viz": {"type": "list", "items": ["군복"]}}, {"line": 1, "vars": {"항목 수": 2, "동작": "추가"}, "output": "2번 칸에 경찰복 삽입", "desc": "순서대로 2번 위치에 데이터가 쌓입니다.", "viz": {"type": "list", "items": ["군복", "경찰복"]}}, {"line": 2, "vars": {"항목 수": 3, "동작": "추가"}, "output": "3번 칸에 소방대원복 삽입", "desc": "후보 3개가 모두 리스트에 저장되었습니다.", "viz": {"type": "list", "items": ["군복", "경찰복", "소방대원복"]}}, {"line": 3, "vars": {"항목 수": 2, "동작": "삭제"}, "output": "2번(경찰복) 삭제 → 뒤 항목 당겨짐", "desc": "2번이 삭제되면서 3번이 2번 자리로 올라옵니다.", "viz": {"type": "list", "items": ["군복", "소방대원복"]}}, {"line": 4, "vars": {"항목 수": 2, "동작": "바꾸기"}, "output": "2번 항목이 야구복으로 변경됨", "desc": "바꿀 번호(2)의 내용을 새 값으로 덮어씁니다.", "viz": {"type": "list", "items": ["군복", "야구복"]}}]}, "quizzes": [{"q": "한 번에 한 개의 데이터만 저장할 수 있는 메모리 공간은?", "options": ["리스트", "변수", "함수"], "answer": 1, "explain": "변수는 숫자나 문자 등을 한 번에 하나씩 저장하는 공간입니다."}, {"q": "반 학생 30명의 전화번호처럼 같은 성격의 데이터를 순차적으로 저장하는 구조는?", "options": ["변수", "리스트", "연산자"], "answer": 1, "explain": "변수 30개 대신 리스트 1개에 번호를 붙여 관리하면 편리합니다."}, {"q": "여행지 리스트가 [1: 영국, 2: 이탈리아, 3: 스위스]일 때 2번째 항목의 값은?", "options": ["영국", "이탈리아", "스위스"], "answer": 1, "explain": "리스트는 항목의 순서(번호)를 이용해 값을 불러옵니다."}], "summary": ["변수는 하나의 데이터를, 리스트는 같은 성격의 여러 데이터를 순서대로 관리하는 구조이다.", "리스트를 활용하면 데이터의 추가·수정·삭제와 반복 처리를 간결하게 구현할 수 있다."]}, {"session": "12~13차시 (2-3)", "shortTitle": "연산자", "title": "2-3. 연산자", "pages": "124~127쪽", "std": "[9정03-06]", "objective": "산술·비교·논리 연산자를 활용해 복합 조건을 표현하고 제어 구조와 결합할 수 있다.", "hook": "아직 투표하지 않은 학생이 있는데 화면이 '투표 종료'로 넘어가 버려 당황했습니다.", "hookQ": "반 친구들이 모두 투표했을 때만 결과 화면으로 이동하게 하려면 어떻게 해야 할까?", "concepts": [{"title": "산술 연산자", "desc": "사칙연산(+, -, *, /)과 나머지 연산을 수행하며 안쪽 블록부터 바깥쪽 순서로 계산됩니다.", "example": "(국어 + 영어 + 수학) / 3"}, {"title": "비교 연산자", "desc": "두 값의 크고 작음이나 같음을 비교해 참(true) 또는 거짓(false)을 반환합니다.", "example": "평균 점수 >= 80, 투표한 사람 = 총 인원"}, {"title": "논리 연산자", "desc": "여러 조건을 그리고(AND), 또는(OR), ~가 아니다(NOT)로 결합해 복합 조건을 만듭니다.", "example": "미세 먼지 농도 > 30 그리고 농도 <= 80"}], "animation": {"title": "미세 먼지 신호등 논리 조건 판별 (126쪽)", "code": ["만약 [농도 <= 30] 이라면 → 파랑(좋음)", "만약 [농도 > 30] 그리고 [농도 <= 80] 이라면 → 초록(보통)", "만약 [농도 > 80] 그리고 [농도 <= 150] 이라면 → 주황(나쁨)", "아니면 → 빨강(매우 나쁨)"], "steps": [{"line": 0, "vars": {"미세 먼지 농도": 22, "결과": "좋음"}, "output": "농도 <= 30 (참)", "desc": "첫 번째 조건이 참이므로 파랑 신호등이 켜집니다.", "viz": {"type": "signal", "color": "#3b82f6", "label": "파랑 · 좋음 (22)"}}, {"line": 1, "vars": {"미세 먼지 농도": 55, "결과": "보통"}, "output": "55 > 30 (참) 그리고 55 <= 80 (참)", "desc": "두 조건을 모두 만족해야 '그리고' 연산이 참이 됩니다.", "viz": {"type": "signal", "color": "#22c55e", "label": "초록 · 보통 (55)"}}, {"line": 2, "vars": {"미세 먼지 농도": 110, "결과": "나쁨"}, "output": "110 > 80 (참) 그리고 110 <= 150 (참)", "desc": "세 번째 범위 조건에 해당해 주황 신호등이 켜집니다.", "viz": {"type": "signal", "color": "#f97316", "label": "주황 · 나쁨 (110)"}}, {"line": 3, "vars": {"미세 먼지 농도": 180, "결과": "매우 나쁨"}, "output": "위 조건 모두 거짓 → 빨강", "desc": "150을 초과해 마지막 '아니면' 분기가 실행됩니다.", "viz": {"type": "signal", "color": "#ef4444", "label": "빨강 · 매우 나쁨 (180)"}}]}, "quizzes": [{"q": "두 값을 비교해 참/거짓을 반환하는 ( ① ) 연산자와 여러 조건을 결합하는 ( ② ) 연산자가 있다.", "options": ["① 산술 / ② 비교", "① 비교 / ② 논리", "① 논리 / ② 산술"], "answer": 1, "explain": "산술은 수치 계산, 비교는 크기 판별, 논리는 조건 결합에 쓰입니다."}, {"q": "미세 먼지 농도 30 초과 80 이하인 '보통' 등급을 만들 때 두 조건을 묶는 논리 연산자는?", "options": ["그리고", "또는", "~가 아니다"], "answer": 0, "explain": "두 조건을 모두 만족해야 참이 되므로 '그리고' 연산자를 사용합니다."}, {"q": "투표가 완료되었을 때만 결과 화면으로 가려면 어떤 비교 연산자가 필요한가?", "options": ["> (크다)", "= (같다)", "< (작다)"], "answer": 1, "explain": "투표한 사람 값 = 총 인원 값일 때 참이 되어 장면이 이동합니다."}], "summary": ["연산자에는 산술·비교·논리 연산자가 있으며 제어 구조와 결합해 세밀한 조건 분기를 만든다."]}, {"session": "14~16차시 (2-4)", "shortTitle": "다양한 제어 구조", "title": "2-4. 다양한 제어 구조", "pages": "128~133쪽", "std": "[9정03-06]", "objective": "순차·선택·반복 구조와 중첩 제어 구조를 활용해 복잡한 문제를 해결할 수 있다.", "hook": "화면에 '인원 30, 투표 32'가 떠서 우리 반 학생 수보다 투표가 더 많이 집계된 상황입니다.", "hookQ": "학급 학생 수로 반티 투표를 제한하기 위해서는 어떻게 해야 할까?", "concepts": [{"title": "기본 제어 구조 3가지", "desc": "순차(순서대로 실행), 선택(조건에 따라 분기), 반복(조건/횟수만큼 반복).", "example": "햄버거 키오스크 주문 흐름"}, {"title": "중첩 제어 구조", "desc": "제어 구조 안에 또 다른 제어 구조를 넣는 형태입니다.", "example": "중첩 반복(구구단 81회), 반복 안의 선택(1~100 짝수 합, 반티 투표 인원 제한)"}], "animation": {"title": "중첩 반복문 구구단 실행 추적 (130쪽)", "code": ["[단] 을(를) 2 (으)로 정하기", "8 번 반복하기 (바깥 루프: 단 2~9)", "  [곱하는 수] 을(를) 1 (으)로 정하기", "  9 번 반복하기 (안쪽 루프: 1~9)", "    [단 × 곱하는 수] 출력 후 곱하는 수 1 증가"], "steps": [{"line": 0, "vars": {"단": 2, "곱하는 수": "-", "누적 출력": 0}, "output": "2단 시작 준비", "desc": "바깥 루프 시작 전 단 변수를 2로 초기화합니다."}, {"line": 3, "vars": {"단": 2, "곱하는 수": 1, "누적 출력": 1}, "output": "2 × 1 = 2", "desc": "바깥 단=2가 고정된 상태에서 안쪽 루프가 돕니다."}, {"line": 4, "vars": {"단": 2, "곱하는 수": 2, "누적 출력": 2}, "output": "2 × 2 = 4", "desc": "안쪽 루프에서 곱하는 수만 1씩 증가합니다."}, {"line": 4, "vars": {"단": 2, "곱하는 수": 9, "누적 출력": 9}, "output": "2 × 9 = 18", "desc": "2단 9회 완료! 이제 바깥 루프로 돌아가 단이 3이 됩니다."}, {"line": 4, "vars": {"단": 3, "곱하는 수": 1, "누적 출력": 10}, "output": "3 × 1 = 3", "desc": "같은 방식으로 9단까지 돌면 총 81회(또는 2~9단 72회) 실행됩니다."}]}, "quizzes": [{"q": "제어 구조의 세 가지 기본 구조는?", "options": ["입력·저장·출력", "순차·선택·반복", "변수·리스트·함수"], "answer": 1, "explain": "모든 프로그램의 흐름은 순차·선택·반복의 조합으로 이루어집니다."}, {"q": "구구단(1~9단, 각 1~9 곱하기)에서 안쪽 블록은 총 몇 번 실행되는가?", "options": ["18번", "45번", "81번"], "answer": 2, "explain": "바깥 9번 × 안쪽 9번 = 총 81번 실행됩니다."}, {"q": "반티 투표에서 총 인원수만큼만 허용하려면 바깥 선택 조건은?", "options": ["투표한 사람 < 총 인원", "투표한 사람 > 총 인원", "투표한 사람 = 0"], "answer": 0, "explain": "아직 총 인원보다 적게 투표했을 때만 입력 반복을 허용합니다."}], "summary": ["프로그램 흐름은 순차·선택·반복으로 제어하며 복잡한 문제는 중첩 제어 구조로 해결한다.", "바깥 구조와 안쪽 구조의 범위와 조건을 명확히 구분해 설계한다."]}, {"session": "17~18차시 (2-5)", "shortTitle": "함수와 디버깅", "title": "2-5. 함수와 디버깅", "pages": "134~146쪽", "std": "[9정03-07]", "objective": "매개 변수를 포함한 함수를 정의·호출하고, 디버깅으로 논리적 오류를 찾아 수정할 수 있다.", "hook": "반복되는 코드를 매번 입력하다 지친 친구에게 \"자주 쓰는 코드를 묶어 이름을 붙이자\"고 제안했습니다.", "hookQ": "반복되는 명령을 따로 묶어서 사용하려면 어떻게 할까?", "concepts": [{"title": "함수의 개념과 매개 변수", "desc": "자주 쓰는 코드를 묶어 이름을 붙인 것이 함수이며, 전달받는 변수는 매개 변수, 실제로 넘기는 값은 인수입니다.", "example": "무인 주문기 메뉴 출력 함수 / 다각형(각형, 길이) 그리기"}, {"title": "테스트와 디버깅", "desc": "문법 오류 외에 원하는 결과가 나오지 않는 논리적 오류를 말하기 블록 등으로 변숫값을 확인하며 수정합니다.", "example": "마크 II 컴퓨터 릴레이 나방(bug) 보고서"}], "animation": {"title": "다각형 그리기 함수 호출 · 매개 변수 (141쪽)", "code": ["호출: [각형=3] [길이=100] 다각형 그리기", "함수 정의: [각형] [길이] 받기", "  [각형] 번 반복하기:", "    [길이] 만큼 이동하기", "    [360 / 각형] 도 회전하기"], "steps": [{"line": 0, "vars": {"인수": "3, 100", "각도": "-"}, "output": "함수 호출!", "desc": "인수 3과 100을 넘기며 함수 정의 블록으로 점프합니다.", "viz": {"type": "svgPoly", "paths": "<circle cx='90' cy='60' r='4' fill='var(--accent)'/>"}}, {"line": 1, "vars": {"각형": 3, "길이": 100, "각도": 120}, "output": "매개 변수 저장 완료", "desc": "회전 각도는 360 / 3 = 120도로 계산됩니다.", "viz": {"type": "svgPoly", "paths": "<line x1='50' y1='95' x2='130' y2='95' stroke='var(--accent)' stroke-width='4'/>"}}, {"line": 3, "vars": {"각형": 3, "회전": "2번째 변"}, "output": "100 이동 후 120도 회전", "desc": "두 번째 변을 그리고 위쪽으로 방향을 틀어 줍니다.", "viz": {"type": "svgPoly", "paths": "<polyline points='50,95 130,95 90,26' fill='none' stroke='var(--accent)' stroke-width='4'/>"}}, {"line": 4, "vars": {"각형": 3, "회전": "3번째 변"}, "output": "정삼각형 완성!", "desc": "세 번째 변까지 닫히며 함수 실행이 끝납니다.", "viz": {"type": "svgPoly", "paths": "<polygon points='50,95 130,95 90,26' fill='var(--accent-soft)' stroke='var(--accent)' stroke-width='4'/>"}}]}, "quizzes": [{"q": "코드를 묶어 이름 붙인 ( ① ), 값을 전달받는 변수 ( ② ), 실제 넘기는 값 ( ③ )은?", "options": ["① 함수 / ② 매개 변수 / ③ 인수", "① 리스트 / ② 인수 / ③ 변수", "① 디버깅 / ② 반환값 / ③ 오류"], "answer": 0, "explain": "매개 변수를 쓰면 같은 함수로도 다양한 입력을 처리할 수 있습니다."}, {"q": "문법은 맞으나 논리 문제로 원하는 결과가 나오지 않는 오류는?", "options": ["문법적 오류", "논리적 오류", "입력 오류"], "answer": 1, "explain": "논리적 오류는 알고리즘과 조건식을 다시 점검해 수정합니다."}, {"q": "엔트리에서 변숫값이 제대로 바뀌는지 확인하는 대표 디버깅 방법은?", "options": ["컴퓨터 재부팅", "말하기 블록으로 변숫값 확인", "블록 색깔 바꾸기"], "answer": 1, "explain": "작은 단위로 나누어 말하기 블록으로 변숫값을 출력해 보면 오류 지점을 찾기 쉽습니다."}], "summary": ["함수는 반복 코드를 모듈화해 재사용성을 높이며 매개 변수와 인수로 다양한 값을 처리한다.", "논리적 오류가 생기면 작은 단위로 테스트하고 변숫값을 확인하며 디버깅한다."]}, {"session": "19~21차시 (2-6)", "shortTitle": "일상생활 문제 해결 프로젝트", "title": "2-6. 일상생활 문제 해결 프로젝트", "pages": "147~155쪽", "std": "[9정03-08, 09]", "objective": "모둠과 협력해 실생활 문제를 프로그램으로 구현하고 프로그램 설명서와 함께 공유할 수 있다.", "hook": "키오스크로 주문하거나 미세 먼지 신호등으로 대기 지수를 확인하는 일상을 떠올려 봅시다.", "hookQ": "일상생활 속 문제를 해결하는 프로그램을 작성할 수 있을까?", "concepts": [{"title": "행복 지수 신호등", "desc": "교실 밝기·온도·소음을 측정해 상태를 판단하고, 프로그램 설명서와 함께 공유합니다.", "example": "마이크 소리 크기 < 40(좋음) / < 70(보통) / 나쁨"}, {"title": "해양 쓰레기 청소 게임", "desc": "초시계가 흐르는 동안 복제된 쓰레기가 왼쪽 벽이나 잠수부에 닿을 때까지 이동합니다.", "example": "반복 구조 + 선택 구조(중첩 제어)"}], "animation": {"title": "행복 지수 신호등 소음 판별 (151쪽)", "code": ["계속 반복하기 (상태 = 1일 때)", "  [교실 소음] 을(를) 마이크 소리 크기로 정하기", "  만약 [교실 소음 < 40] 이라면 → [좋음] 신호 보내기", "  아니면 만약 [교실 소음 < 70] 이라면 → [보통] 신호", "  아니면 → [나쁨] 신호 보내기"], "steps": [{"line": 1, "vars": {"교실 소음": 32, "신호": "좋음"}, "output": "조용한 학습 환경", "desc": "소음이 40 미만이므로 좋음 신호를 보냅니다.", "viz": {"type": "signal", "color": "#22c55e", "label": "좋음 (32 dB)"}}, {"line": 3, "vars": {"교실 소음": 58, "신호": "보통"}, "output": "적당한 활동 소리", "desc": "40 이상 70 미만이므로 보통 신호가 켜집니다.", "viz": {"type": "signal", "color": "#facc15", "label": "보통 (58 dB)"}}, {"line": 4, "vars": {"교실 소음": 84, "신호": "나쁨"}, "output": "조용히 해 주세요!", "desc": "70 이상이므로 나쁨 신호로 경고합니다.", "viz": {"type": "signal", "color": "#ef4444", "label": "나쁨 (84 dB)"}}]}, "quizzes": [{"q": "행복 지수 신호등에서 '온도가 불쾌하고 소음이 커 학습에 방해되는 상황'은?", "options": ["초기 상태", "현재 상태", "목표 상태"], "answer": 0, "explain": "불편한 문제 상황은 초기 상태에 해당합니다."}, {"q": "완성된 프로그램의 의도·특징·강조 기능을 정리해 친구들과 공유하는 문서는?", "options": ["프로그램 설명서", "성적표", "일기장"], "answer": 0, "explain": "작성자와 사용자 관점을 모두 고려해 설명서를 작성합니다."}, {"q": "해양 쓰레기 청소 게임에서 벽/잠수부에 닿을 때까지 왼쪽으로 이동하는 구조는?", "options": ["순차 구조만", "반복 + 선택(중첩 제어 구조)", "변수만"], "answer": 1, "explain": "이동은 반복 구조, 접촉 여부는 선택 구조로 구현합니다."}], "summary": ["프로젝트는 문제 정의–추상화–설계–프로그래밍–디버깅–공유 순서로 협력해 진행한다.", "프로그램 설명서를 나누고 피드백을 주고받으면 완성도가 높아진다."]}, {"session": "22차시 (2단원 정리)", "shortTitle": "프로그래밍 정리하기", "title": "2. 프로그래밍 정리하기", "pages": "156~157쪽", "std": "[9정03-05~09]", "objective": "변수·리스트·연산자·중첩 제어·함수·디버깅 핵심 개념을 종합 점검할 수 있다.", "hook": "의료 영상을 분석해 질환을 찾는 프로그램 등 다양한 분야에 쓰이는 소프트웨어를 떠올려 봅시다.", "hookQ": "더 좋은 문제 해결 프로그램을 작성하려면 어떻게 해야 할까?", "concepts": [{"title": "5대 핵심 도구 점검", "desc": "변수·리스트(데이터 저장), 연산자(계산·조건), 중첩 제어(흐름), 함수(재사용), 디버깅(오류 수정).", "example": "실생활 문제 자동화의 기본 도구"}, {"title": "가치·태도 점검", "desc": "소프트웨어는 의료 등 다양한 학문 분야에 적용되며, 협력과 공유의 태도가 중요합니다.", "example": "학업 성취도 자가 진단"}], "animation": {"title": "핵심 개념 연결 복습 보드", "code": ["1. 변수 · 리스트 : 데이터 저장", "2. 산술 · 비교 · 논리 연산자 : 조건식 구성", "3. 순차 · 선택 · 반복 · 중첩 제어 : 흐름 제어", "4. 함수(매개 변수) : 코드 재사용 및 모듈화", "5. 테스트 · 디버깅 : 버그 찾기 및 수정"], "steps": [{"line": 0, "vars": {"영역": "데이터", "키워드": "변수·리스트"}, "output": "단일 값 / 순차 목록", "desc": "필요한 데이터를 저장하고 관리하는 단계입니다."}, {"line": 1, "vars": {"영역": "연산", "키워드": "3대 연산자"}, "output": "+ - * / , > < = , 그리고/또는", "desc": "수치 계산과 참/거짓 조건을 만듭니다."}, {"line": 2, "vars": {"영역": "흐름", "키워드": "중첩 제어"}, "output": "반복 안의 선택, 이중 반복", "desc": "복잡한 규칙과 반복을 표현합니다."}, {"line": 3, "vars": {"영역": "모듈화", "키워드": "함수"}, "output": "매개 변수 · 인수", "desc": "반복 코드를 묶어 읽기 쉽게 만듭니다."}, {"line": 4, "vars": {"영역": "검증", "키워드": "디버깅"}, "output": "말하기 블록 추적", "desc": "논리적 오류를 찾아 프로그램 완성도를 높입니다."}]}, "quizzes": [{"q": "단일 데이터는 ( ① ), 같은 성격의 여러 데이터 순차 저장은 ( ② )를 사용한다.", "options": ["① 변수 / ② 리스트", "① 리스트 / ② 변수", "① 함수 / ② 연산자"], "answer": 0, "explain": "데이터 개수와 성격에 맞춰 변수와 리스트를 선택합니다."}, {"q": "제어 구조 안에 또 다른 제어 구조를 포함하는 형태는?", "options": ["단일 구조", "중첩 제어 구조", "순차 구조"], "answer": 1, "explain": "다중 조건과 다중 반복을 처리할 때 중첩 제어 구조를 사용합니다."}, {"q": "테스트 결과를 바탕으로 잘못된 부분을 찾아 버그를 수정하는 과정은?", "options": ["디버깅", "추상화", "컴파일"], "answer": 0, "explain": "테스트와 디버깅을 반복하며 프로그램을 개선합니다."}], "summary": ["변수·리스트, 연산자, 중첩 제어, 함수, 디버깅은 실생활 문제를 자동화하는 핵심 도구이다."]}, {"session": "23~24차시 (창의·융합)", "shortTitle": "스마트 화분 & 단원 마무리", "title": "스마트 화분 만들기 & 단원 마무리", "pages": "158~163쪽", "std": "[9정03-08, 09]", "objective": "디자인 싱킹 4단계로 스마트 화분을 설계하고 소프트웨어 관련 진로를 탐색할 수 있다.", "hook": "기후 변화로 식량 부족 문제가 커질 수 있다는 예측과 목마른 화분이 그려져 있습니다.", "hookQ": "도시 농업을 활성화하고 식물을 지키기 위해 스마트 화분을 어떻게 설계할까?", "concepts": [{"title": "디자인 싱킹 4단계", "desc": "① 공감 → ② 문제 정의(초기·목표 상태) → ③ 해결 방법(빛·토양 수분 센서 LED 알고리즘) → ④ 프로토타입 구현.", "example": "토양 수분 부족 시 LED 알림"}, {"title": "SW 진로 탐색", "desc": "응용·시스템·게임 SW 개발자는 다양한 언어 활용 능력, 자기 계발 자세, 창의력이 요구됩니다.", "example": "나만의 정리 노트 & 자기 진단"}], "animation": {"title": "스마트 화분 센서 시뮬레이터 (160쪽)", "code": ["토양 수분 값과 빛 센서 값 읽기", "만약 [토양 수분 < 30] 이라면 → 빨강 LED(물 부족)", "아니면 만약 [빛 센서 < 40] 이라면 → 노랑 LED(햇빛 필요)", "아니면 → 초록 LED(건강함)"], "steps": [{"line": 1, "vars": {"토양 수분": 18, "빛 센서": 65}, "output": "💧 물을 주세요!", "desc": "수분이 30 미만이므로 빨강 LED가 켜집니다.", "viz": {"type": "signal", "color": "#ef4444", "label": "빨강 LED · 물 부족"}}, {"line": 2, "vars": {"토양 수분": 60, "빛 센서": 25}, "output": "☀️ 햇빛이 부족해요!", "desc": "수분은 충분하지만 빛이 부족해 노랑 LED가 켜집니다.", "viz": {"type": "signal", "color": "#facc15", "label": "노랑 LED · 빛 부족"}}, {"line": 3, "vars": {"토양 수분": 72, "빛 센서": 80}, "output": "🌿 아주 건강해요!", "desc": "수분과 빛이 모두 충분해 초록 LED가 유지됩니다.", "viz": {"type": "signal", "color": "#22c55e", "label": "초록 LED · 건강함"}}]}, "quizzes": [{"q": "스마트 화분 만들기 프로젝트 4단계의 올바른 순서는?", "options": ["프로토타입 → 공감 → 정의 → 해결", "공감 → 문제 정의 → 해결 방법 → 프로토타입", "해결 → 공감 → 프로토타입 → 정의"], "answer": 1, "explain": "문제에 공감하고 정의한 뒤 알고리즘을 설계하고 프로토타입을 만듭니다."}, {"q": "식물에 물이 부족할 때 LED로 알려 주기 위해 필요한 핵심 센서는?", "options": ["소리 센서", "토양 수분 센서", "거리 센서"], "answer": 1, "explain": "흙의 물기는 토양 수분 센서, 빛의 양은 빛 센서로 감지합니다."}, {"q": "응용 소프트웨어 개발자에게 요구되는 역량으로 옳은 것은?", "options": ["다양한 프로그래밍 언어 활용 능력, 자기 계발 자세, 창의력", "하드웨어 납땜만 수행하는 능력", "운동 능력만"], "answer": 0, "explain": "변화하는 신기술 습득과 사용자 편의를 위한 창의력이 중요합니다."}], "summary": ["스마트 화분 프로젝트는 환경 문제를 공감·정의하고 센서 기반 알고리즘으로 프로토타입을 구현한다.", "추상화·알고리즘·프로그래밍 역량은 다양한 문제 해결과 소프트웨어 진로로 이어진다."]}];
+
+let curIdx = 0;
+let stepIdx = 0;
+let timer = null;
+let speedMs = 1300;
+const answered = {};
+
+const tocEl = document.getElementById('toc');
+const contentEl = document.getElementById('content');
+const sidebarEl = document.getElementById('sidebar');
+const backdropEl = document.getElementById('backdrop');
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  const btn = document.getElementById('playBtn');
+  if (btn) btn.textContent = '▶ 재생';
+}
+
+function toggleMenu(open) {
+  sidebarEl.classList.toggle('open', open);
+  backdropEl.classList.toggle('open', open);
+}
+
+function renderTOC() {
+  tocEl.innerHTML = lessons.map((l, i) => `
+    <button class="toc-item ${i === curIdx ? 'active' : ''}" data-i="${i}">
+      <span class="toc-num">${i + 1}</span>
+      <span>${l.shortTitle}<span class="toc-meta">${l.session} · ${l.pages}</span></span>
+    </button>
+  `).join('');
+  tocEl.querySelectorAll('.toc-item').forEach(b => {
+    b.addEventListener('click', () => { goLesson(Number(b.dataset.i)); toggleMenu(false); });
+  });
+}
+
+function renderViz(step) {
+  if (!step || !step.viz) return '';
+  const v = step.viz;
+  if (v.type === 'hanoi') {
+    const pegs = v.pegs.map((arr, idx) => {
+      const disks = arr.map(w => `<div class="disk" style="width:${w}%;"></div>`).join('');
+      return `<div class="peg-col">${disks}<span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">기둥 ${['가','나','다'][idx]}</span></div>`;
+    }).join('');
+    return `<div class="peg-row">${pegs}</div>`;
+  }
+  if (v.type === 'chips') {
+    return `<div class="chip-row">${v.keep.map(x => `<span class="chip">✓ ${x}</span>`).join('')}${v.drop.map(x => `<span class="chip drop">${x}</span>`).join('')}</div>`;
+  }
+  if (v.type === 'bar') {
+    const left = Math.max(0, Math.min(100, v.low));
+    const width = Math.max(3, Math.min(100 - left, v.high - v.low));
+    return `<div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;font-weight:700;">탐색 범위: ${v.low} ~ ${v.high} (목표: ${v.target})</div><div class="bar-track"><div class="bar-range" style="left:${left}%;width:${width}%;"></div></div>`;
+  }
+  if (v.type === 'list') {
+    return `<div class="list-stack">${v.items.map((it, idx) => `<div class="list-row"><span class="list-idx">${idx+1}</span><span>${it}</span></div>`).join('')}</div>`;
+  }
+  if (v.type === 'signal') {
+    return `<div style="text-align:center;"><div class="signal-dot" style="background:${v.color};"></div><div style="font-size:0.84rem;font-weight:800;">${v.label}</div></div>`;
+  }
+  if (v.type === 'svgPoly') {
+    return `<svg viewBox="0 0 180 120" style="width:100%;max-height:110px;display:block;margin:auto;">${v.paths}</svg>`;
+  }
+  return '';
+}
+
+function updateAnimUI() {
+  const anim = lessons[curIdx].animation;
+  if (!anim) return;
+  const st = anim.steps[stepIdx];
+  const prevVars = stepIdx > 0 ? anim.steps[stepIdx - 1].vars : {};
+
+  document.querySelectorAll('.code-line').forEach((el, idx) => {
+    el.classList.toggle('active', idx === st.line);
+  });
+
+  const varsEl = document.getElementById('animVars');
+  if (varsEl) {
+    varsEl.innerHTML = Object.entries(st.vars || {}).map(([k, val]) => {
+      const ch = prevVars[k] !== undefined && prevVars[k] !== val;
+      return `<div class="var-box ${ch ? 'changed' : ''}"><div class="var-name">${k}</div><div class="var-val">${val}</div></div>`;
+    }).join('');
+  }
+
+  const vizEl = document.getElementById('animViz');
+  if (vizEl) vizEl.innerHTML = renderViz(st);
+
+  const outEl = document.getElementById('animOut');
+  if (outEl) outEl.textContent = '출력: ' + (st.output || '-');
+
+  const descEl = document.getElementById('animDesc');
+  if (descEl) descEl.textContent = st.desc || '';
+
+  const indEl = document.getElementById('stepInd');
+  if (indEl) indEl.textContent = `${stepIdx + 1} / ${anim.steps.length} 단계`;
+}
+
+function renderLesson() {
+  stopPlay();
+  const l = lessons[curIdx];
+  stepIdx = 0;
+
+  const conceptsHtml = l.concepts.map(c => `
+    <div class="concept-box">
+      <h4>${c.title}</h4>
+      <p>${c.desc}</p>
+      ${c.example ? `<div class="concept-ex">예시 · ${c.example}</div>` : ''}
+    </div>
+  `).join('');
+
+  const animHtml = l.animation ? `
+    <section class="card">
+      <div class="sec-title"><span class="sec-pill">04</span> ${l.animation.title}</div>
+      <div class="anim-wrap">
+        <div class="code-panel">
+          <div class="panel-label"><span>엔트리 블록 · 절차</span><span>실행 줄 강조</span></div>
+          ${l.animation.code.map((line, i) => `<div class="code-line" data-line="${i}"><span class="ln">${i+1}</span>${line}</div>`).join('')}
+        </div>
+        <div class="state-panel">
+          <div class="panel-label"><span>상태 · 시각화</span><span>변수 변경 강조</span></div>
+          <div class="vars-grid" id="animVars"></div>
+          <div class="viz-box" id="animViz"></div>
+          <div class="output-box" id="animOut"></div>
+          <div class="step-desc" id="animDesc"></div>
+        </div>
+      </div>
+      <div class="anim-controls">
+        <button class="btn" id="firstBtn">⏮ 처음</button>
+        <button class="btn" id="prevStepBtn">◀ 이전</button>
+        <button class="btn btn-primary" id="playBtn">▶ 재생</button>
+        <button class="btn" id="nextStepBtn">다음 ▶</button>
+        <select id="speedSel" aria-label="재생 속도">
+          <option value="2000">느리게 (2초)</option>
+          <option value="1300" selected>보통 (1.3초)</option>
+          <option value="700">빠르게 (0.7초)</option>
+        </select>
+        <span class="step-indicator" id="stepInd"></span>
+      </div>
+    </section>
+  ` : '';
+
+  const quizHtml = l.quizzes.map((q, qi) => {
+    const key = `${curIdx}-${qi}`;
+    const picked = answered[key];
+    const opts = q.options.map((opt, oi) => {
+      let cls = 'quiz-opt';
+      if (picked !== undefined) {
+        if (oi === q.answer) cls += ' correct';
+        else if (oi === picked) cls += ' wrong';
+      }
+      return `<button class="${cls}" data-qi="${qi}" data-oi="${oi}">${opt}</button>`;
+    }).join('');
+    const show = picked !== undefined;
+    const isWrong = show && picked !== q.answer;
+    return `
+      <div class="quiz-item">
+        <div class="quiz-q">Q${qi+1}. ${q.q}</div>
+        <div class="quiz-opts">${opts}</div>
+        <div class="quiz-exp ${show ? 'show' : ''} ${isWrong ? 'is-wrong' : ''}">
+          <strong>${show ? (isWrong ? '오답입니다. ' : '정답입니다! ') : ''}</strong>${q.explain}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  contentEl.innerHTML = `
+    <div class="lesson-header">
+      <div class="lesson-badge">${l.session}</div>
+      <h1 class="lesson-title">${l.title}</h1>
+      <div class="lesson-pages">교과서 ${l.pages} · ${l.std}</div>
+    </div>
+
+    <section class="card">
+      <div class="sec-title"><span class="sec-pill">01</span> 학습 목표</div>
+      <p>${l.objective}</p>
+    </section>
+
+    <section class="card">
+      <div class="sec-title"><span class="sec-pill">02</span> 생각 열기</div>
+      <p>${l.hook}</p>
+      <div class="hook-q">질문: ${l.hookQ}</div>
+    </section>
+
+    <section class="card">
+      <div class="sec-title"><span class="sec-pill">03</span> 개념 설명</div>
+      <div class="concept-grid">${conceptsHtml}</div>
+    </section>
+
+    ${animHtml}
+
+    <section class="card">
+      <div class="sec-title"><span class="sec-pill">${l.animation ? '05' : '04'}</span> 확인 문제 (즉시 채점 · 해설)</div>
+      ${quizHtml}
+    </section>
+
+    <section class="card">
+      <div class="sec-title"><span class="sec-pill">${l.animation ? '06' : '05'}</span> 핵심 정리</div>
+      <ul class="summary-list">
+        ${l.summary.map(s => `<li>${s}</li>`).join('')}
+      </ul>
+    </section>
+  `;
+
+  if (l.animation) {
+    updateAnimUI();
+    document.getElementById('firstBtn').onclick = () => { stopPlay(); stepIdx = 0; updateAnimUI(); };
+    document.getElementById('prevStepBtn').onclick = () => { stopPlay(); stepIdx = Math.max(0, stepIdx - 1); updateAnimUI(); };
+    document.getElementById('nextStepBtn').onclick = () => { stopPlay(); stepIdx = Math.min(l.animation.steps.length - 1, stepIdx + 1); updateAnimUI(); };
+    document.getElementById('speedSel').onchange = (e) => {
+      speedMs = Number(e.target.value);
+      if (timer) { stopPlay(); startPlay(); }
+    };
+    document.getElementById('playBtn').onclick = () => timer ? stopPlay() : startPlay();
+  }
+
+  contentEl.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.onclick = () => {
+      const qi = Number(btn.dataset.qi);
+      const oi = Number(btn.dataset.oi);
+      answered[`${curIdx}-${qi}`] = oi;
+      renderLesson();
+    };
+  });
+
+  // Update progress & nav
+  const total = lessons.length;
+  const pct = Math.round(((curIdx + 1) / total) * 100);
+  document.getElementById('progText').textContent = `${curIdx + 1} / ${total} 모듈`;
+  document.getElementById('progPct').textContent = `${pct}%`;
+  document.getElementById('progFill').style.width = `${pct}%`;
+  document.getElementById('footerInfo').textContent = `${l.session} · ${l.shortTitle}`;
+  ['prevTop','prevBot'].forEach(id => document.getElementById(id).disabled = curIdx === 0);
+  ['nextTop','nextBot'].forEach(id => document.getElementById(id).disabled = curIdx === total - 1);
+  renderTOC();
+}
+
+function startPlay() {
+  const anim = lessons[curIdx].animation;
+  if (!anim) return;
+  const btn = document.getElementById('playBtn');
+  if (stepIdx >= anim.steps.length - 1) stepIdx = 0;
+  btn.textContent = '⏸ 일시정지';
+  timer = setInterval(() => {
+    if (stepIdx < anim.steps.length - 1) {
+      stepIdx++;
+      updateAnimUI();
+    } else {
+      stopPlay();
+    }
+  }, speedMs);
+}
+
+function goLesson(idx) {
+  if (idx < 0 || idx >= lessons.length) return;
+  curIdx = idx;
+  renderLesson();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('prevTop').onclick = () => goLesson(curIdx - 1);
+document.getElementById('nextTop').onclick = () => goLesson(curIdx + 1);
+document.getElementById('prevBot').onclick = () => goLesson(curIdx - 1);
+document.getElementById('nextBot').onclick = () => goLesson(curIdx + 1);
+document.getElementById('menuBtn').onclick = () => toggleMenu(true);
+backdropEl.onclick = () => toggleMenu(false);
+document.getElementById('presentBtn').onclick = (e) => {
+  const on = document.body.classList.toggle('present-mode');
+  e.target.textContent = on ? '일반 모드' : '발표 모드';
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') goLesson(curIdx - 1);
+  if (e.key === 'ArrowRight') goLesson(curIdx + 1);
+});
+
+renderLesson();
+</script>
+</body>
+</html>
