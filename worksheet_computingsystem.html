@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부설중학교 정보 활동지 - Ⅰ. 컴퓨팅 시스템 (4쪽)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #e5e7eb;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* A4 용지 비율 스타일 */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12mm auto;
+      padding: 12mm 13mm;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+    }
+
+    /* 빈칸 스타일 (손글씨용) */
+    .blank {
+      display: inline-block;
+      min-width: 48px;
+      border-bottom: 1.5px solid #475569;
+      text-align: center;
+      font-weight: 700;
+      color: transparent;
+      padding: 0 3px;
+      margin: 0 1px;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .blank.sm { min-width: 30px; }
+    .blank.lg { min-width: 72px; }
+    .blank.xl { min-width: 100px; }
+
+    /* 괄호와 빈칸 한 줄 정렬 */
+    .bw {
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    /* 교사용 정답 보기 모드 */
+    body.show-answers .blank {
+      color: #dc2626;
+      border-bottom-color: #dc2626;
+    }
+    .ans-text { display: none; color: #dc2626; font-weight: 700; }
+    body.show-answers .ans-text { display: inline; }
+    body.show-answers .print-space { display: none; }
+
+    /* 표 테두리 통일 */
+    .ws-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      line-height: 1.48;
+    }
+    .ws-table th, .ws-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+    .ws-table thead th {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 800;
+      text-align: center;
+    }
+    .ws-table .label-col {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      color: #334155;
+    }
+
+    /* 오른쪽 사이드 퀴즈 박스 */
+    .side-panel {
+      background-color: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.52;
+    }
+
+    /* 인쇄 설정 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-page {
+        margin: 0 !important;
+        box-shadow: none !important;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+      }
+      .a4-page:last-of-type {
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 컨트롤 바 (인쇄 시 숨김) -->
+  <div class="no-print sticky top-0 z-50 bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md">
+    <div class="flex items-center gap-2 text-sm font-bold">
+      <span class="px-2 py-0.5 rounded bg-sky-500 text-xs">A4 4장 인쇄용</span>
+      <span>부설중학교 2학년 정보 · Ⅰ. 컴퓨팅 시스템 (핵심 복습 활동지)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="toggleAnsBtn" type="button"
+        class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold transition">
+        👁 교사용 정답 보기
+      </button>
+      <button type="button" onclick="window.print()"
+        class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold transition">
+        🖨 인쇄 / PDF 저장
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 1: 1-1. 컴퓨팅 시스템의 이해 + 1-2. 구성과 동작 (1~2차시) -->
+  <!-- ========================================================= -->
+  <div class="a4-page">
+    <header class="flex items-stretch justify-between gap-3 border-b-2 border-slate-700 pb-2.5">
+      <div class="flex items-center gap-2.5 flex-1">
+        <div class="text-4xl font-black text-slate-400 leading-none tracking-tighter select-none">01</div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 leading-tight">
+            Ⅰ. 컴퓨팅 시스템 &gt; 1. 컴퓨팅 시스템의 동작 원리 &gt; 1-1. 이해 · 1-2. 구성과 동작
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight mt-0.5">
+            컴퓨팅 시스템의 이해와 구성 요소
+          </h1>
+        </div>
+      </div>
+
+      <table class="border-collapse text-[11px] shrink-0 w-[68mm]">
+        <tr>
+          <td colspan="2" class="border border-slate-500 bg-slate-100 font-extrabold text-center py-0.5 text-slate-800">
+            부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번
+          </td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center w-14 py-0.5">이름</td>
+          <td class="border border-slate-500 py-0.5 px-2"></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center py-0.5">교과서</td>
+          <td class="border border-slate-500 py-0.5 text-center font-semibold">14 ~ 21쪽</td>
+        </tr>
+      </table>
+    </header>
+
+    <div class="grid grid-cols-12 gap-3 flex-1">
+      <div class="col-span-8 flex flex-col gap-3">
+        <!-- 1. 개념과 장점 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">1. 컴퓨팅 시스템의 개념, 장점 및 유형</h2>
+          <table class="ws-table">
+            <tbody>
+              <tr>
+                <td class="label-col w-20">개념</td>
+                <td>사람의 문제 해결 작업을 자동화하여 입력된 데이터를 빠르게 처리하고 결과를 출력하는 <span class="bw">(<span class="blank lg">전자 장치</span>)</span></td>
+              </tr>
+              <tr>
+                <td class="label-col">장점 4가지</td>
+                <td>
+                  ① <b>빠른 작업 속도</b> &nbsp;&nbsp; ② <b>큰 저장 공간</b><br/>
+                  ③ <span class="bw">(<span class="blank lg">작업의 자동화</span>)</span> &nbsp;&nbsp; ④ <b>정확한 처리</b>
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">우리 주변의<br/>유형</td>
+                <td>
+                  • <b>PC · 모바일 기기</b>(스마트폰, 태블릿) · <b>웨어러블 장치</b>(스마트 워치)<br/>
+                  • <span class="bw">(<span class="blank xl">임베디드 시스템</span>)</span>: 자동차 내비게이션·ABS처럼 특정 기기 내부에 내장되어 동작하는 시스템
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. HW vs SW -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">2. 하드웨어(HW)와 소프트웨어(SW) 비교</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-16">구분</th>
+                <th class="w-[44%]">하드웨어 (Hardware)</th>
+                <th class="w-[44%]">소프트웨어 (Software)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">개념·비유</td>
+                <td>특정 기능을 수행하는 물리적 전자 회로·기계 장치 (<span class="bw">비유: <span class="blank sm">악기</span></span>)</td>
+                <td>하드웨어에 작업을 지시하는 명령어와 데이터 집합 (<span class="bw">비유: <span class="blank sm">악보</span></span>)</td>
+              </tr>
+              <tr>
+                <td class="label-col">세부 종류</td>
+                <td>
+                  • <b>입력 장치:</b> 키보드, 카메라, 마이크<br/>
+                  • <b>주기억 장치(RAM):</b> 실행 중 일시 보관<br/>
+                  • <b>중앙 처리 장치(CPU):</b> 명령어 해석·계산<br/>
+                  • <b>보조 기억 장치:</b> HDD, SSD (장기 저장)<br/>
+                  • <b>출력 장치:</b> 모니터, 스피커
+                </td>
+                <td>
+                  • <b>응용 소프트웨어:</b> 워드 프로세서, 웹 브라우저, 메신저 앱 등 특정 목적 수행<br/>
+                  • <b>시스템 소프트웨어:</b> <span class="bw">(<span class="blank">운영체제</span>)</span>, 장치 드라이버, 펌웨어 등 시스템 전체 관리
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. 사진 촬영 동작 흐름 -->
+        <div class="flex-1 flex flex-col">
+          <h2 class="text-[13px] font-extrabold text-indigo-900 mb-1">3. [복습 활동] 스마트폰 사진 촬영 동작 흐름 쓰기</h2>
+          <div class="border border-slate-400 rounded p-2.5 bg-slate-50/40 space-y-2 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1 text-center font-bold text-[10.5px]">
+              <div class="flex-1 bg-white border border-slate-300 rounded p-2">
+                <div class="text-sky-700">① 입력</div>
+                <div class="text-[10px] font-normal text-slate-600 mt-1">카메라 센서</div>
+              </div>
+              <span>→</span>
+              <div class="flex-1 bg-white border border-slate-300 rounded p-2">
+                <div class="text-indigo-700">② 임시저장</div>
+                <div class="text-[10px] font-normal text-slate-600 mt-1"><span class="bw">(<span class="blank sm">RAM</span>)</span></div>
+              </div>
+              <span>→</span>
+              <div class="flex-1 bg-white border border-slate-300 rounded p-2">
+                <div class="text-amber-700">③ 처리</div>
+                <div class="text-[10px] font-normal text-slate-600 mt-1"><span class="bw">(<span class="blank sm">CPU</span>)</span></div>
+              </div>
+              <span>→</span>
+              <div class="flex-1 bg-white border border-slate-300 rounded p-2">
+                <div class="text-emerald-700">④ 저장·출력</div>
+                <div class="text-[10px] font-normal text-slate-600 mt-1">SSD·디스플레이</div>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-300 rounded p-2 text-[11px]">
+              <div class="font-bold text-slate-800 mb-1">📝 우리 집·학교에서 찾은 임베디드 시스템 2가지 적어 보기</div>
+              <div class="h-6 border-b border-dashed border-slate-300 text-[10px] text-slate-500">① <span class="ans-text">세탁기, 전자레인지, 스마트 TV, 에어컨 등</span></div>
+              <div class="h-6 border-b border-dashed border-slate-300 text-[10px] text-slate-500 mt-1">② <span class="ans-text">자동차 내비게이션, 로봇 청소기 등</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-span-4 side-panel flex flex-col gap-3">
+        <div class="text-xs font-extrabold text-sky-900 border-b border-sky-300 pb-1">
+          ✔ 핵심 확인 문제 (1~2차시)
+        </div>
+
+        <p><b>❶</b> 입력된 데이터를 빠르게 처리하고 결과를 출력하여 문제를 해결하는 전자 장치를 <span class="bw">(<span class="blank xl">컴퓨팅 시스템</span>)</span>(이)라고 한다.</p>
+
+        <p><b>❷</b> 프로그램을 실행해 반복적인 작업을 스스로 수행하는 특성은 <span class="bw">(<span class="blank lg">작업의 자동화</span>)</span>이다.</p>
+
+        <p><b>❸</b> 음악의 <b>악기</b>는 <span class="bw">(<span class="blank">하드웨어</span>)</span>, <b>악보</b>는 <span class="bw">(<span class="blank">소프트웨어</span>)</span>에 비유된다.</p>
+
+        <p><b>❹</b> 사진 촬영 중 이미지가 일시 저장되는 곳은 <span class="bw">(<span class="blank lg">주기억 장치</span>)</span>, 영구 보관되는 곳은 <span class="bw">(<span class="blank lg">보조 기억 장치</span>)</span>이다.</p>
+
+        <p><b>❺ O / X 문제</b></p>
+        <div class="space-y-2 pl-1 text-[10.5px]">
+          <div class="flex justify-between gap-1">
+            <span>(1) 스마트 워치는 웨어러블 장치다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(2) 메신저 앱은 시스템 소프트웨어다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(3) CPU는 명령어 해석·계산을 맡는다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(4) SSD는 주기억 장치이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+        </div>
+
+        <div class="mt-auto bg-white rounded border border-sky-200 p-2 text-[10px] leading-snug text-slate-600">
+          <b class="text-sky-800">💡 주방 비유로 기억하기!</b><br/>
+          • <b>조리대(RAM):</b> 지금 요리 중인 재료 임시 배치<br/>
+          • <b>냉장고(SSD):</b> 오래 보관할 식재료 저장<br/>
+          • <b>요리사(CPU):</b> 직접 조리·계산 처리
+        </div>
+      </aside>
+    </div>
+
+    <footer class="text-[10px] text-slate-400 flex justify-between border-t border-slate-200 pt-1">
+      <span>부설중학교 2학년 정보 · 활동지 (1 / 4)</span>
+      <span>Ⅰ. 컴퓨팅 시스템 &gt; 1. 컴퓨팅 시스템의 동작 원리</span>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 2: 1-2. 운영체제(OS) + 1. 동작 원리 정리하기 (3~4차시) -->
+  <!-- ========================================================= -->
+  <div class="a4-page">
+    <header class="flex items-stretch justify-between gap-3 border-b-2 border-slate-700 pb-2.5">
+      <div class="flex items-center gap-2.5 flex-1">
+        <div class="text-4xl font-black text-slate-400 leading-none tracking-tighter select-none">02</div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 leading-tight">
+            Ⅰ. 컴퓨팅 시스템 &gt; 1. 컴퓨팅 시스템의 동작 원리 &gt; 1-2. 관리 · 동작 원리 정리
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight mt-0.5">
+            운영체제(OS)의 역할과 스마트폰 분석
+          </h1>
+        </div>
+      </div>
+
+      <table class="border-collapse text-[11px] shrink-0 w-[68mm]">
+        <tr>
+          <td colspan="2" class="border border-slate-500 bg-slate-100 font-extrabold text-center py-0.5 text-slate-800">
+            부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번
+          </td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center w-14 py-0.5">이름</td>
+          <td class="border border-slate-500 py-0.5 px-2"></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center py-0.5">교과서</td>
+          <td class="border border-slate-500 py-0.5 text-center font-semibold">22 ~ 25쪽</td>
+        </tr>
+      </table>
+    </header>
+
+    <div class="grid grid-cols-12 gap-3 flex-1">
+      <div class="col-span-8 flex flex-col gap-3">
+        <!-- 4. 부팅과 펌웨어 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">4. 컴퓨팅 시스템의 시작: 부팅(Booting)과 펌웨어</h2>
+          <table class="ws-table">
+            <tbody>
+              <tr>
+                <td class="label-col w-20">부팅 과정</td>
+                <td>
+                  전원 ON → 비휘발성 메모리의 <span class="bw">(<span class="blank">펌웨어</span>)</span>가 하드웨어 점검 → 보조 기억 장치의 <b>운영체제(OS)</b>를 <span class="bw">(<span class="blank lg">주기억 장치</span>)</span>(RAM)로 불러와 작동 시작
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 5. 운영체제 5가지 역할 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">5. 운영체제(OS)의 5가지 주요 역할</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-10">번호</th>
+                <th class="w-36">역할</th>
+                <th>설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">①</td>
+                <td class="font-bold">사용자 인터페이스</td>
+                <td>아이콘·창 등 <span class="bw">(<span class="blank sm">GUI</span>)</span>를 제공해 사용자가 시스템을 쉽게 쓰도록 도움</td>
+              </tr>
+              <tr>
+                <td class="label-col">②</td>
+                <td class="font-bold">파일 시스템 관리</td>
+                <td>보조 기억 장치에 저장된 파일과 폴더를 정리하고 관리함</td>
+              </tr>
+              <tr>
+                <td class="label-col">③</td>
+                <td class="font-bold">프로세스·자원 관리</td>
+                <td>실행 중인 프로그램(프로세스)에 메모리(RAM) 등 자원을 할당함</td>
+              </tr>
+              <tr>
+                <td class="label-col">④</td>
+                <td class="font-bold"><span class="bw">(<span class="blank lg">CPU 스케줄링</span>)</span></td>
+                <td>코어가 여러 앱을 0.1초 등 매우 빠르게 번갈아 처리해 동시 실행처럼 보이게 함</td>
+              </tr>
+              <tr>
+                <td class="label-col">⑤</td>
+                <td class="font-bold">입출력 장치 관리</td>
+                <td><span class="bw">(<span class="blank xl">디바이스 드라이버</span>)</span>를 통해 새로 연결한 장치를 인식·관리함</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 6. 스마트폰 구성 요소 매칭 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-indigo-900 mb-1">6. [복습 활동] 스마트폰 부품과 컴퓨팅 구성 요소 연결</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-28">스마트폰 부품</th>
+                <th class="w-28">담당 역할</th>
+                <th>기능 설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">카메라·마이크·터치</td>
+                <td class="text-center font-bold"><span class="bw">(<span class="blank">입력 장치</span>)</span></td>
+                <td>빛, 소리, 손가락 터치 신호를 디지털 데이터로 받아들임</td>
+              </tr>
+              <tr>
+                <td class="label-col">모바일 AP</td>
+                <td class="text-center font-bold"><span class="bw">(<span class="blank lg">CPU + RAM</span>)</span></td>
+                <td>스마트폰 내 모든 명령 처리와 임시 기억 역할을 통합 수행</td>
+              </tr>
+              <tr>
+                <td class="label-col">플래시 메모리</td>
+                <td class="text-center font-bold"><span class="bw">(<span class="blank lg">보조 기억 장치</span>)</span></td>
+                <td>사진, 동영상, 앱 등을 전원이 꺼져도 영구 보관</td>
+              </tr>
+              <tr>
+                <td class="label-col">디스플레이·스피커</td>
+                <td class="text-center font-bold"><span class="bw">(<span class="blank">출력 장치</span>)</span></td>
+                <td>처리된 결과를 화면과 소리로 사용자에게 보여줌</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 7. 내 컴퓨터 사양 조사 -->
+        <div class="mt-auto border border-slate-300 rounded p-2.5 bg-slate-50/70 text-[11px]">
+          <div class="font-extrabold text-slate-800 mb-1.5">💻 [실습 기록] 우리 집(또는 컴퓨터실) PC 사양 확인하기</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white border border-slate-300 rounded p-2">
+              <div class="text-[10px] text-slate-500">처리 장치(CPU)</div>
+              <div class="h-5 border-b border-dashed border-slate-300 mt-1 text-[10px]"><span class="ans-text">예: Intel Core i7</span></div>
+            </div>
+            <div class="bg-white border border-slate-300 rounded p-2">
+              <div class="text-[10px] text-slate-500">메모리 크기(RAM)</div>
+              <div class="h-5 border-b border-dashed border-slate-300 mt-1 text-[10px]"><span class="ans-text">예: 16GB</span></div>
+            </div>
+            <div class="bg-white border border-slate-300 rounded p-2">
+              <div class="text-[10px] text-slate-500">저장 용량(SSD/HDD)</div>
+              <div class="h-5 border-b border-dashed border-slate-300 mt-1 text-[10px]"><span class="ans-text">예: 1TB</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-span-4 side-panel flex flex-col gap-3">
+        <div class="text-xs font-extrabold text-sky-900 border-b border-sky-300 pb-1">
+          ✔ 핵심 확인 문제 (3~4차시)
+        </div>
+
+        <p><b>❻</b> 컴퓨터 전원을 켰을 때 하드웨어를 점검하고 운영체제를 RAM으로 불러오는 과정을 <span class="bw">(<span class="blank sm">부팅</span>)</span>(이)라고 한다.</p>
+
+        <p><b>❼</b> 음악을 들으며 메신저·검색을 동시에 하는 것처럼 보이게 하는 OS의 기능은 <span class="bw">(<span class="blank lg">CPU 스케줄링</span>)</span>이다.</p>
+
+        <p><b>❽</b> 스마트폰 부품 중 <b>모바일 AP</b>는 <span class="bw">(<span class="blank lg">CPU와 RAM</span>)</span> 역할을 통합해 수행한다.</p>
+
+        <p><b>❾</b> 사회 기반 시설(철도·지하철)의 컴퓨팅 시스템에 오류가 생기면 결제 마비·안전 사고가 생길 수 있으므로 <span class="bw">(<span class="blank sm">보안</span>)</span> 관리가 중요하다.</p>
+
+        <p><b>❿ O / X 문제</b></p>
+        <div class="space-y-2 pl-1 text-[10.5px]">
+          <div class="flex justify-between gap-1">
+            <span>(1) 펌웨어는 비휘발성 메모리에 저장된다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(2) 플래시 메모리는 입력 장치이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(3) 디바이스 드라이버는 장치 관리를 돕는다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+        </div>
+
+        <div class="mt-auto bg-white rounded border border-amber-200 p-2 text-[10px] leading-snug text-slate-600">
+          <b class="text-amber-800">⚡ CPU 스케줄링 요약</b><br/>
+          앱A(음악) 0.1초 → 앱B(메신저) 0.1초 → 앱A 0.1초… 매우 빠르게 순번을 바꾸기 때문에 사람 눈에는 동시 실행처럼 보입니다!
+        </div>
+      </aside>
+    </div>
+
+    <footer class="text-[10px] text-slate-400 flex justify-between border-t border-slate-200 pt-1">
+      <span>부설중학교 2학년 정보 · 활동지 (2 / 4)</span>
+      <span>Ⅰ. 컴퓨팅 시스템 &gt; 1. 컴퓨팅 시스템의 동작 원리</span>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 3: 2-1. 피지컬 컴퓨팅의 이해 · 마이크로비트 (5~6차시) -->
+  <!-- ========================================================= -->
+  <div class="a4-page">
+    <header class="flex items-stretch justify-between gap-3 border-b-2 border-slate-700 pb-2.5">
+      <div class="flex items-center gap-2.5 flex-1">
+        <div class="text-4xl font-black text-slate-400 leading-none tracking-tighter select-none">03</div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 leading-tight">
+            Ⅰ. 컴퓨팅 시스템 &gt; 2. 피지컬 컴퓨팅 시스템 &gt; 2-1. 피지컬 컴퓨팅의 이해
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight mt-0.5">
+            피지컬 컴퓨팅 3요소와 마이크로비트
+          </h1>
+        </div>
+      </div>
+
+      <table class="border-collapse text-[11px] shrink-0 w-[68mm]">
+        <tr>
+          <td colspan="2" class="border border-slate-500 bg-slate-100 font-extrabold text-center py-0.5 text-slate-800">
+            부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번
+          </td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center w-14 py-0.5">이름</td>
+          <td class="border border-slate-500 py-0.5 px-2"></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center py-0.5">교과서</td>
+          <td class="border border-slate-500 py-0.5 text-center font-semibold">26 ~ 33쪽</td>
+        </tr>
+      </table>
+    </header>
+
+    <div class="grid grid-cols-12 gap-3 flex-1">
+      <div class="col-span-8 flex flex-col gap-3">
+        <!-- 8. 피지컬 컴퓨팅 3요소 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">8. 피지컬 컴퓨팅의 개념과 3요소</h2>
+          <p class="text-[11px] text-slate-700 mb-1.5">
+            • <b>피지컬 컴퓨팅:</b> 하드웨어와 소프트웨어를 이용해 주변 환경과 상호 작용하는 물리적 시스템을 설계·제작하는 것 (자동문, 스마트 워치, 드론, 스마트팜, 로봇 등)
+          </p>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-28">구성 요소</th>
+                <th class="w-16">역할</th>
+                <th>설명 및 자동 수도꼭지·자동문 예시</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col"><span class="bw">(<span class="blank sm">센서</span>)</span></td>
+                <td class="text-center font-bold text-sky-700">입력</td>
+                <td>주변 환경의 빛·온도·소리·움직임을 감지 (손·보행자 감지)</td>
+              </tr>
+              <tr>
+                <td class="label-col"><span class="bw">(<span class="blank lg">마이크로컨트롤러</span>)</span></td>
+                <td class="text-center font-bold text-indigo-700">처리</td>
+                <td>CPU·주기억·입출력 장치를 한 칩에 집적 (기준값 초과 판단·명령)</td>
+              </tr>
+              <tr>
+                <td class="label-col"><span class="bw">(<span class="blank sm">구동기</span>)</span></td>
+                <td class="text-center font-bold text-emerald-700">출력</td>
+                <td>명령어에 의해 움직이거나 반응하는 기계 장치 (밸브 열기·문 열기)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 9. 오픈 소스 하드웨어와 마이크로비트 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">9. 오픈 소스 하드웨어와 마이크로비트 앞·뒷면 장치</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-20">구분</th>
+                <th>포함된 장치 및 역할</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">앞면 장치</td>
+                <td>
+                  • <b>A·B 버튼</b>, <b>터치 센서</b>(로고), <b>마이크 LED</b><br/>
+                  • <b>25개 LED 디스플레이</b> (그림·문자 출력 + 주변 밝기 <span class="bw">(<span class="blank">빛 센서</span>)</span> 겸용)<br/>
+                  • <b>엣지 커넥터:</b> 전원(3V, GND) + 제어용 GPIO 핀 <span class="bw">(<span class="blank">0, 1, 2</span>)</span>번
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">뒷면 장치</td>
+                <td>
+                  • <b>Micro USB 단자</b>, <b>블루투스 안테나</b>, <b>배터리 단자</b><br/>
+                  • <b>마이크로컨트롤러</b>(온도 센서 내장), <b>자기·</b><span class="bw">(<span class="blank">가속도 센서</span>)</span>(흔들림 감지)<br/>
+                  • 내장 <b>스피커</b>(출력), 내장 <b>마이크</b>(입력)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 10. 입력 vs 출력 분류 활동 -->
+        <div class="flex-1 flex flex-col">
+          <h2 class="text-[13px] font-extrabold text-indigo-900 mb-1">10. [복습 활동] 마이크로비트 부품 입력·출력 분류하기</h2>
+          <div class="border border-slate-400 rounded p-2.5 bg-slate-50/40 flex-1 flex flex-col gap-2">
+            <div class="text-[10.5px] bg-white border border-slate-300 rounded p-1.5 text-center font-semibold">
+              보기: A·B 버튼 / 25개 LED(표시) / 가속도 센서 / 스피커 / 터치 센서 / 마이크 / 온도 센서
+            </div>
+            <table class="ws-table flex-1">
+              <thead>
+                <tr>
+                  <th class="w-1/2">입력 장치 (센서 · 감지)</th>
+                  <th class="w-1/2">출력 장치 (표시 · 소리)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="h-24 align-top text-[10.5px]">
+                    <span class="ans-text font-bold">A·B 버튼, 가속도 센서, 터치 센서, 마이크, 온도 센서</span>
+                  </td>
+                  <td class="h-24 align-top text-[10.5px]">
+                    <span class="ans-text font-bold">25개 LED(표시), 스피커</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-span-4 side-panel flex flex-col gap-3">
+        <div class="text-xs font-extrabold text-sky-900 border-b border-sky-300 pb-1">
+          ✔ 핵심 확인 문제 (5~6차시)
+        </div>
+
+        <p><b>⓫</b> 피지컬 컴퓨팅의 3요소는 <span class="bw">(<span class="blank sm">센서</span>)</span>, <span class="bw">(<span class="blank lg">마이크로컨트롤러</span>)</span>, <span class="bw">(<span class="blank sm">구동기</span>)</span>이다.</p>
+
+        <p><b>⓬</b> 자동문에서 보행자는 <b>입력</b>이고, 문 열기는 <span class="bw">(<span class="blank sm">출력</span>)</span>에 해당한다.</p>
+
+        <p><b>⓭</b> 마이크로비트의 25개 LED 매트릭스는 출력 장치이자 어떤 센서로도 쓰이는가?<br/>
+          → <span class="bw">(<span class="blank">빛 센서</span>)</span>
+        </p>
+
+        <p><b>⓮</b> 설계 정보가 공개되어 누구나 자유롭게 활용할 수 있는 보드(마이크로비트, 아두이노 등)를 <span class="bw">(<span class="blank xl">오픈 소스 하드웨어</span>)</span>(이)라고 한다.</p>
+
+        <p><b>⓯ O / X 문제</b></p>
+        <div class="space-y-2 pl-1 text-[10.5px]">
+          <div class="flex justify-between gap-1">
+            <span>(1) 마이크로비트에는 온도 센서가 없다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(2) GPIO 0, 1, 2번으로 외부 장치를 제어한다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(3) 가속도 센서는 흔들림을 감지한다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+        </div>
+
+        <div class="mt-auto bg-white rounded border border-sky-200 p-2 text-[10px] leading-snug text-slate-600">
+          <b class="text-sky-800">🔌 연결 팁!</b><br/>
+          마이크로비트를 <b>Micro USB 케이블</b>로 컴퓨터와 연결한 뒤, <b>엔트리</b>에서 하드웨어를 추가해 블록 코딩합니다.
+        </div>
+      </aside>
+    </div>
+
+    <footer class="text-[10px] text-slate-400 flex justify-between border-t border-slate-200 pt-1">
+      <span>부설중학교 2학년 정보 · 활동지 (3 / 4)</span>
+      <span>Ⅰ. 컴퓨팅 시스템 &gt; 2. 피지컬 컴퓨팅 시스템</span>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 4: 2-2. 시스템 구현 · 정리 · 창의융합 프로젝트 (7~10차시) -->
+  <!-- ========================================================= -->
+  <div class="a4-page">
+    <header class="flex items-stretch justify-between gap-3 border-b-2 border-slate-700 pb-2.5">
+      <div class="flex items-center gap-2.5 flex-1">
+        <div class="text-4xl font-black text-slate-400 leading-none tracking-tighter select-none">04</div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 leading-tight">
+            Ⅰ. 컴퓨팅 시스템 &gt; 2. 피지컬 컴퓨팅 시스템 &gt; 2-2. 구현 · 프로젝트
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight mt-0.5">
+            엔트리 구현과 창의·융합 프로젝트
+          </h1>
+        </div>
+      </div>
+
+      <table class="border-collapse text-[11px] shrink-0 w-[68mm]">
+        <tr>
+          <td colspan="2" class="border border-slate-500 bg-slate-100 font-extrabold text-center py-0.5 text-slate-800">
+            부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번
+          </td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center w-14 py-0.5">이름</td>
+          <td class="border border-slate-500 py-0.5 px-2"></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center py-0.5">교과서</td>
+          <td class="border border-slate-500 py-0.5 text-center font-semibold">34 ~ 45쪽</td>
+        </tr>
+      </table>
+    </header>
+
+    <div class="grid grid-cols-12 gap-3 flex-1">
+      <div class="col-span-8 flex flex-col gap-3">
+        <!-- 11. 엔트리 구현 3종 핵심 정리 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">11. 마이크로비트 × 엔트리 구현 핵심 원리</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-28">프로젝트</th>
+                <th class="w-24">입력 → 출력</th>
+                <th>핵심 코딩 원리 및 조건</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">응원 소리 달리기<br/><span class="font-normal text-[9.5px]">(34~35쪽)</span></td>
+                <td class="text-center text-[10px]">마이크 소리 →<br/>X좌표 이동</td>
+                <td>
+                  • 지영(고정 15) vs 서준(<b>마이크 소리 크기 값</b>)<br/>
+                  • 0.1초마다 이동 → 소리 값이 <span class="bw">(<span class="blank sm">15</span>)</span>보다 커야 앞섬<br/>
+                  • <b>0.1초 기다리기</b>로 일정한 동작 주기 제어
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">LED 응원 플래카드<br/><span class="font-normal text-[9.5px]">(36~37쪽)</span></td>
+                <td class="text-center text-[10px]">별 클릭/소리 →<br/>5×5 LED</td>
+                <td>
+                  • 노랑(하트), 빨강(위쪽 화살표), 파랑(Victory!)<br/>
+                  • LED 칸 숫자 <b>0~9</b>는 LED의 <span class="bw">(<span class="blank sm">밝기</span>)</span> (0=꺼짐, 9=가장 밝음)<br/>
+                  • 심화 점멸 대기 시간: <b>5 / (</b><span class="blank lg">마이크 소리 크기 값</span><b>)</b>초
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">전자 주사위<br/><span class="font-normal text-[9.5px]">(38~39쪽)</span></td>
+                <td class="text-center text-[10px]">흔들림(가속도) →<br/>LED 눈 모양</td>
+                <td>
+                  • 변수 <b>숫자</b>에 1~6 무작위 수 저장<br/>
+                  • <span class="bw">(<span class="blank">조건문</span>)</span>(만일 숫자 = 1~6)으로 각 주사위 눈 모양 켜기
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 12. 창의·융합 프로젝트 & 메이커 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-indigo-900 mb-1">12. 마이크로비트 콰이어 프로젝트 &amp; 진로 탐색</h2>
+          <table class="ws-table">
+            <tbody>
+              <tr>
+                <td class="label-col w-24">콰이어 합주<br/>원리</td>
+                <td>
+                  핸드벨처럼 한 사람이 한 음(도·레·미·파·솔·라·시·높은 도)을 맡아 모둠이 협동 연주함 → 가장 먼저 <b>연주곡 선정과 모둠원별</b> <span class="bw">(<span class="blank">역할(음)</span>)</span> 분담이 필요함
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">입·출력 장치</td>
+                <td>입력 = <span class="bw">(<span class="blank lg">가속도 센서</span>)</span>(흔들림), 출력 = 내장 <span class="bw">(<span class="blank">스피커</span>)</span>(지정 음계 소리)</td>
+              </tr>
+              <tr>
+                <td class="label-col">진로: 메이커</td>
+                <td>기획·디자인부터 제작까지 스스로 해결하며 일상의 호기심을 구현하는 사람을 <span class="bw">(<span class="blank">메이커</span>)</span>(이)라고 함</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 13. 나만의 피지컬 컴퓨팅 구상하기 -->
+        <div class="mt-auto border border-slate-300 rounded p-2.5 bg-amber-50/50 text-[11px] space-y-1.5">
+          <div class="font-extrabold text-amber-900">📝 [단원 마무리 활동] 우리 사회에 도움을 주는 나만의 로봇·작품 구상하기</div>
+          <div class="grid grid-cols-3 gap-2 text-[10.5px]">
+            <div class="bg-white border border-amber-200 rounded p-1.5">
+              <b>작품 이름</b>
+              <div class="h-6 border-b border-dashed border-amber-300"></div>
+            </div>
+            <div class="bg-white border border-amber-200 rounded p-1.5">
+              <b>필요한 센서(입력)</b>
+              <div class="h-6 border-b border-dashed border-amber-300"></div>
+            </div>
+            <div class="bg-white border border-amber-200 rounded p-1.5">
+              <b>필요한 구동기(출력)</b>
+              <div class="h-6 border-b border-dashed border-amber-300"></div>
+            </div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded p-1.5 text-[10.5px]">
+            <b>동작 설명(어떤 문제를 해결하나요?):</b>
+            <div class="h-10 border-b border-dashed border-amber-300 mt-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-span-4 side-panel flex flex-col gap-3">
+        <div class="text-xs font-extrabold text-sky-900 border-b border-sky-300 pb-1">
+          ✔ 핵심 확인 문제 (7~10차시)
+        </div>
+
+        <p><b>⓰</b> 응원 소리 달리기에서 지영이가 15만큼 이동할 때 서준이가 앞서려면 소리 크기 값은 <span class="bw">(<span class="blank sm">15</span>)</span>보다 커야 한다.</p>
+
+        <p><b>⓱</b> LED 직접 켜기 블록에서 숫자 0~9는 LED의 <span class="bw">(<span class="blank sm">밝기</span>)</span>를 뜻한다.</p>
+
+        <p><b>⓲</b> 전자 주사위에서 1~6 눈 모양을 각각 표시하려면 변수와 <span class="bw">(<span class="blank">조건문</span>)</span>을 사용한다.</p>
+
+        <p><b>⓳</b> 마이크로비트 콰이어 합주에서 흔들림을 감지해 소리를 내는 입력과 출력은?<br/>
+          입력: <span class="bw">(<span class="blank lg">가속도 센서</span>)</span><br/>
+          출력: <span class="bw">(<span class="blank">스피커</span>)</span>
+        </p>
+
+        <p><b>⓴ O / X 문제</b></p>
+        <div class="space-y-2 pl-1 text-[10.5px]">
+          <div class="flex justify-between gap-1">
+            <span>(1) LED 밝기 0은 가장 밝은 상태이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(2) 소리 값이 커지면 5/소리값 초가 짧아진다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(3) 메이커는 기획부터 제작까지 스스로 한다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+        </div>
+
+        <div class="mt-auto bg-white rounded border border-emerald-200 p-2 text-[10px] leading-snug text-slate-600">
+          <b class="text-emerald-800">🏆 Ⅰ단원 복습 체크리스트</b><br/>
+          □ HW·SW와 운영체제 5가지 역할을 안다.<br/>
+          □ 센서·마이크로컨트롤러·구동기를 구분한다.<br/>
+          □ 마이크로비트 입·출력과 엔트리 블록 원리를 이해했다.
+        </div>
+      </aside>
+    </div>
+
+    <footer class="text-[10px] text-slate-400 flex justify-between border-t border-slate-200 pt-1">
+      <span>부설중학교 2학년 정보 · 활동지 (4 / 4)</span>
+      <span>Ⅰ. 컴퓨팅 시스템 &gt; 2. 피지컬 컴퓨팅 시스템</span>
+    </footer>
+  </div>
+
+  <script>
+    // 교사용 정답 보기/가리기 토글
+    const toggleBtn = document.getElementById('toggleAnsBtn');
+    toggleBtn.addEventListener('click', () => {
+      const showing = document.body.classList.toggle('show-answers');
+      toggleBtn.textContent = showing ? '🙈 정답 숨기기 (학생용)' : '👁 교사용 정답 보기';
+      toggleBtn.className = showing
+        ? 'px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold transition'
+        : 'px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold transition';
+    });
+  </script>
+</body>
+</html>
