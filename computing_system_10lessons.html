@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중학교 정보 · Ⅰ. 컴퓨팅 시스템 (10차시)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #dbe3ee;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-active: #1e3a8a;
+      --sidebar-w: 280px;
+      --base-font: 15px;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    /* 발표 모드: 글자 18px 이상, 고대비, 사이드바 숨김 */
+    body.present-mode {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1f2937;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: #334155;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --accent: #2dd4bf;
+      --accent-soft: #134e4a;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --base-font: 18px;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--base-font);
+      line-height: 1.65;
+    }
+
+    /* 앱 쉘 */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* 좌측 목차 사이드바 */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+      overflow-y: auto;
+    }
+    body.present-mode .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar-header {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #1e293b, #1d4ed8);
+      color: #fff;
+    }
+    .sidebar-header .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      margin-bottom: 6px;
+    }
+    .sidebar-header h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+    .sidebar-header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.88;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .toc-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    .toc-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .toc-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .toc-btn.active .toc-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .toc-meta {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* 메인 영역 */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: margin-left 0.25s ease;
+    }
+    body.present-mode .main-area {
+      margin-left: 0;
+    }
+
+    /* 상단 바 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--primary); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .mobile-menu-btn { display: none; }
+
+    /* 진행률 바 */
+    .progress-wrap {
+      height: 5px;
+      background: var(--border);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 10%;
+      transition: width 0.25s ease;
+    }
+
+    /* 콘텐츠 컨테이너 */
+    .content {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 카드 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .lesson-hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border-left: 6px solid var(--primary);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pill.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.15em;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85em;
+      font-weight: 900;
+    }
+
+    /* 개념 그리드 */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .concept-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .concept-item h4 {
+      margin: 0 0 6px;
+      font-size: 1em;
+      color: var(--primary);
+    }
+    .concept-item p {
+      margin: 0;
+      font-size: 0.93em;
+    }
+
+    /* 생각 열기 */
+    .think-box {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .think-q {
+      margin-top: 8px;
+      font-weight: 800;
+      color: var(--warn);
+    }
+
+    /* 코드 애니메이션 (좌: 코드 / 우: 상태·시각화) */
+    .anim-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .code-pane {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      overflow-x: auto;
+    }
+    .code-line {
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin: 2px 0;
+      display: flex;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .code-line.active {
+      background: var(--code-active);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 #60a5fa;
+    }
+    .ln { color: #64748b; user-select: none; min-width: 18px; text-align: right; }
+
+    .state-pane {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .var-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .var-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.86em;
+      font-family: Consolas, monospace;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .var-chip.changed {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+      font-weight: 800;
+      transform: scale(1.04);
+    }
+    .viz-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 92px;
+    }
+    .bar-row {
+      margin: 6px 0;
+      font-size: 0.82em;
+    }
+    .bar-track {
+      height: 16px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .led-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 22px);
+      gap: 4px;
+      justify-content: center;
+      margin: 6px auto 0;
+    }
+    .led-cell {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    .led-cell.on { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+
+    .anim-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .anim-desc {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.9em;
+      font-weight: 700;
+    }
+
+    /* 확인 문제 */
+    .quiz-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .quiz-item:last-child { margin-bottom: 0; }
+    .quiz-q { font-weight: 700; margin: 0 0 8px; }
+    .quiz-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .quiz-input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92em;
+      min-width: 180px;
+      flex: 1;
+    }
+    .quiz-fb {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.88em;
+      display: none;
+    }
+    .quiz-fb.ok { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .quiz-fb.no { display: block; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+
+    /* 핵심 정리 */
+    .summary-card {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #f8fafc;
+      border: none;
+    }
+
+    /* 하단 네비게이션 */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 모바일 오버레이 & 반응형 */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-area { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .anim-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- 좌측 목차 사이드바 -->
+    <aside class="sidebar" id="sidebar" aria-label="차시 목차">
+      <div class="sidebar-header">
+        <span class="badge">중학교 2학년 정보 · 10차시</span>
+        <h1>Ⅰ. 컴퓨팅 시스템</h1>
+        <p>엔트리 · 마이크로비트 디지털교과서</p>
+      </div>
+      <ul class="toc-list" id="tocList"></ul>
+    </aside>
+
+    <!-- 메인 영역 -->
+    <div class="main-area">
+      <!-- 상단 바 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn mobile-menu-btn" id="menuBtn" type="button">☰ 목차</button>
+          <span id="topProgressText" style="font-weight:800; font-size:0.92em;">1 / 10차시</span>
+        </div>
+        <div class="topbar-right">
+          <button class="btn" id="presentBtn" type="button">🖥 발표 모드</button>
+          <button class="btn" id="topPrevBtn" type="button">◀ 이전</button>
+          <button class="btn btn-primary" id="topNextBtn" type="button">다음 ▶</button>
+        </div>
+      </header>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+
+      <!-- 본문 동적 렌더링 -->
+      <main class="content" id="mainContent"></main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 상단 데이터 분리: lessons 객체 (1~10차시)
+    // =========================================================================
+    const lessons = [
+      {
+        id: 1,
+        section: "1-1. 컴퓨팅 시스템의 이해",
+        title: "컴퓨팅 시스템의 이해",
+        pages: "14~17쪽",
+        standard: "[9정01-01]",
+        objective: "컴퓨팅 시스템의 개념과 장점 4가지를 알고, 우리 주변의 컴퓨팅 시스템을 설명할 수 있다.",
+        thinkOpen: {
+          story: "2차 세계대전 중 학자들이 풀지 못하던 독일군의 에니그마 암호를 튜링의 '봄베' 기계가 수만 가지 경우의 수를 빠르게 계산해 해독했습니다.",
+          question: "복잡한 암호를 해독할 수 있었던 비결은 무엇일까?"
+        },
+        concepts: [
+          { title: "컴퓨팅 시스템의 개념", body: "사람의 문제 해결 작업을 자동화하여 입력된 데이터를 빠르게 처리하고 결과를 출력하는 전자 장치입니다." },
+          { title: "컴퓨팅 시스템의 장점 4가지", body: "① 빠른 작업 속도, ② 큰 저장 공간, ③ 작업의 자동화, ④ 정확한 처리" },
+          { title: "우리 주변의 컴퓨팅 시스템", body: "개인용 컴퓨터(PC), 모바일 기기(스마트폰), 웨어러블 장치(스마트 워치), 임베디드 시스템(자동차 내비게이션·ABS 등)" }
+        ],
+        anim: {
+          title: "사람 vs 컴퓨터 처리 속도 비교 (웹앱 시뮬레이션)",
+          note: "",
+          code: [
+            "반복 횟수 = 1",
+            "1000번 반복하기:",
+            "  사람_완료 += 0.2  (느린 수기 계산)",
+            "  컴퓨터_완료 += 50 (즉시 자동 계산)",
+            "결과 출력: 작업의 자동화 완료!"
+          ],
+          steps: [
+            { line: 0, vars: { 반복횟수: 1, 사람: "0%", 컴퓨터: "0%" }, changed: ["반복횟수"], desc: "초기화: 사람과 컴퓨터가 동시에 1000건 계산을 시작합니다.", bars: [{ label: "사람", val: 0 }, { label: "컴퓨터", val: 0 }] },
+            { line: 2, vars: { 반복횟수: 200, 사람: "2%", 컴퓨터: "60%" }, changed: ["반복횟수", "사람", "컴퓨터"], desc: "사람이 조금 계산하는 동안 컴퓨터는 절반 이상을 처리합니다.", bars: [{ label: "사람", val: 2 }, { label: "컴퓨터", val: 60 }] },
+            { line: 3, vars: { 반복횟수: 1000, 사람: "10%", 컴퓨터: "100%" }, changed: ["반복횟수", "사람", "컴퓨터"], desc: "컴퓨터가 1000건 계산을 먼저 끝냈습니다.", bars: [{ label: "사람", val: 10 }, { label: "컴퓨터", val: 100 }] },
+            { line: 4, vars: { 반복횟수: 1000, 사람: "10%", 컴퓨터: "완료" }, changed: ["컴퓨터"], desc: "컴퓨팅 시스템의 핵심 장점인 빠른 속도와 자동화를 확인했습니다.", bars: [{ label: "사람", val: 10 }, { label: "컴퓨터", val: 100 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. 입력된 데이터를 빠르게 처리하고 결과를 출력하여 문제를 해결하는 전자 장치를 통틀어 무엇이라 하는가?", type: "text", ans: ["컴퓨팅 시스템", "컴퓨팅시스템"], exp: "컴퓨팅으로 주어진 문제를 해결하기 위해 만들어진 시스템입니다." },
+          { q: "2. 컴퓨팅 시스템 활용의 장점 4가지 중, 프로그램을 실행해 반복적인 작업을 스스로 수행하는 특성은 무엇인가?", type: "text", ans: ["작업의 자동화", "자동화", "작업의자동화"], exp: "반복 작업을 자동으로 처리하고 정확한 결과를 이끌어 냅니다." },
+          { q: "3. 자동차의 내비게이션이나 엔진 제어 장치처럼 특정 기기 안에 내장되어 동작하는 컴퓨팅 시스템을 무엇이라 하는가?", type: "text", ans: ["임베디드 시스템", "임베디드시스템"], exp: "특정 기능을 수행하기 위해 기계나 제품 내부에 들어가는 시스템입니다." }
+        ],
+        summary: "컴퓨팅 시스템은 빠른 작업 속도, 큰 저장 공간, 자동화, 정확한 처리를 통해 문제를 해결하며 PC·모바일·웨어러블·임베디드 시스템 등 생활 곳곳에서 활용됩니다."
+      },
+      {
+        id: 2,
+        section: "1-2. 컴퓨팅 시스템의 원리",
+        title: "컴퓨팅 시스템의 구성과 동작",
+        pages: "18~21쪽",
+        standard: "[9정01-01]",
+        objective: "하드웨어·소프트웨어의 구성 요소와 입력·처리·출력·저장 동작 원리를 설명할 수 있다.",
+        thinkOpen: {
+          story: "실시간 온라인 수업에 참여하려는데 영상 회의 프로그램이 없거나 카메라 장치를 찾을 수 없어 당황하는 학생이 있습니다.",
+          question: "온라인 수업에 참여하려면 무엇이 필요할까?"
+        },
+        concepts: [
+          { title: "하드웨어와 소프트웨어", body: "하드웨어(전자 회로·기계 장치)와 소프트웨어(명령어·데이터 집합)가 결합해 동작합니다. (비유: 악기=하드웨어, 악보=소프트웨어)" },
+          { title: "하드웨어 5대 구성", body: "입력 장치(키보드·카메라), 주기억 장치(RAM, 일시 보관), CPU(해석·계산), 보조 기억 장치(HDD·SSD, 장기 저장), 출력 장치(모니터·스피커)" },
+          { title: "소프트웨어의 분류", body: "응용 소프트웨어(워드, 브라우저, 앱 등 특정 목적 수행)와 시스템 소프트웨어(운영체제, 드라이버, 펌웨어 등 시스템 관리)" }
+        ],
+        anim: {
+          title: "스마트폰 사진 촬영 데이터 흐름",
+          note: "",
+          code: [
+            "[입력] 카메라 센서가 빛 데이터 수집",
+            "[임시저장] 주기억 장치(RAM)에 적재",
+            "[처리] CPU가 이미지 신호 처리·압축",
+            "[저장] 보조 기억 장치(SSD)에 파일 보관",
+            "[출력] 디스플레이 화면에 사진 표시"
+          ],
+          steps: [
+            { line: 0, vars: { 단계: "입력", 위치: "카메라 센서" }, changed: ["단계", "위치"], desc: "촬영 버튼을 누르면 카메라 센서가 빛 데이터를 입력받습니다.", bars: [{ label: "데이터 흐름 진행도", val: 20 }] },
+            { line: 1, vars: { 단계: "임시저장", 위치: "주기억 장치(RAM)" }, changed: ["단계", "위치"], desc: "작업 중인 사진 데이터를 RAM에 일시적으로 올려둡니다.", bars: [{ label: "데이터 흐름 진행도", val: 40 }] },
+            { line: 2, vars: { 단계: "처리", 위치: "CPU" }, changed: ["단계", "위치"], desc: "CPU가 색감 보정 및 압축 연산을 수행합니다.", bars: [{ label: "데이터 흐름 진행도", val: 60 }] },
+            { line: 3, vars: { 단계: "장기저장", 위치: "보조 기억 장치" }, changed: ["단계", "위치"], desc: "완성된 사진 파일을 전원이 꺼져도 유지되도록 저장합니다.", bars: [{ label: "데이터 흐름 진행도", val: 80 }] },
+            { line: 4, vars: { 단계: "출력", 위치: "디스플레이" }, changed: ["단계", "위치"], desc: "결과 사진을 화면에 출력해 사용자에게 보여줍니다.", bars: [{ label: "데이터 흐름 진행도", val: 100 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. 음악의 악기와 악보에 각각 비유되는 컴퓨팅 시스템의 두 구성 요소는?", type: "text", ans: ["하드웨어, 소프트웨어", "하드웨어와 소프트웨어", "하드웨어 소프트웨어"], exp: "악기=하드웨어, 악보=소프트웨어입니다." },
+          { q: "2. 사진 촬영 중 이미지가 일시적으로 저장되는 장치는 주기억 장치이고, 영구 보관되는 장치는 무엇인가?", type: "text", ans: ["보조 기억 장치", "보조기억장치"], exp: "장기 보관은 HDD·SSD·플래시 메모리 같은 보조 기억 장치가 담당합니다." },
+          { q: "3. 워드 프로세서나 메신저 앱처럼 사용자가 원하는 특정 목적의 작업을 돕는 소프트웨어는?", type: "text", ans: ["응용 소프트웨어", "응용소프트웨어"], exp: "시스템 소프트웨어 위에서 특정 목적을 수행합니다." }
+        ],
+        summary: "컴퓨팅 시스템은 물리적 장치인 하드웨어와 이를 제어하는 소프트웨어로 구성되며, 입력 → 주기억 장치 → CPU 처리 → 출력 및 보조 기억 장치 저장 순으로 동작합니다."
+      },
+      {
+        id: 3,
+        section: "1-2. 컴퓨팅 시스템의 원리",
+        title: "컴퓨팅 시스템의 관리 (운영체제)",
+        pages: "22~23쪽",
+        standard: "[9정01-01]",
+        objective: "부팅 과정과 운영체제(OS)의 5가지 역할을 분석하여 설명할 수 있다.",
+        thinkOpen: {
+          story: "스마트폰으로 음악을 들으면서 동시에 친구와 메시지를 주고받고 인터넷 검색까지 할 수 있습니다.",
+          question: "여러 소프트웨어를 동시에 실행할 수 있는 것은 무엇 때문일까?"
+        },
+        concepts: [
+          { title: "부팅과 펌웨어", body: "전원을 켜면 비휘발성 메모리의 펌웨어가 하드웨어를 점검하고 보조 기억 장치의 운영체제를 주기억 장치(RAM)로 불러옵니다(부팅)." },
+          { title: "운영체제 역할 ①~③", body: "① 사용자 인터페이스(GUI) 제공, ② 파일 시스템 관리, ③ 프로세스 및 시스템 자원(RAM 등) 할당·관리" },
+          { title: "운영체제 역할 ④~⑤", body: "④ CPU 스케줄링(코어가 여러 앱을 매우 빠르게 번갈아 처리), ⑤ 입출력 장치 관리(디바이스 드라이버)" }
+        ],
+        anim: {
+          title: "OS CPU 스케줄링 (타임슬라이스)",
+          note: "",
+          code: [
+            "대기열 = [앱A(음악), 앱B(메신저)]",
+            "계속 반복하기:",
+            "  CPU 점유 = 앱A (0.1초 실행)",
+            "  CPU 점유 = 앱B (0.1초 실행)",
+            "  사람 눈에는 동시 실행처럼 보임!"
+          ],
+          steps: [
+            { line: 0, vars: { CPU: "대기", 앱A: "대기", 앱B: "대기" }, changed: ["CPU"], desc: "두 프로그램이 RAM에 올라와 CPU 순번을 기다립니다.", bars: [{ label: "앱A(음악)", val: 0 }, { label: "앱B(메신저)", val: 0 }] },
+            { line: 2, vars: { CPU: "앱A(음악)", 앱A: "실행 중", 앱B: "대기" }, changed: ["CPU", "앱A"], desc: "운영체제가 앱A에 CPU를 0.1초간 할당합니다.", bars: [{ label: "앱A(음악)", val: 50 }, { label: "앱B(메신저)", val: 0 }] },
+            { line: 3, vars: { CPU: "앱B(메신저)", 앱A: "대기", 앱B: "실행 중" }, changed: ["CPU", "앱A", "앱B"], desc: "곧바로 앱B로 CPU를 전환해 0.1초간 실행합니다.", bars: [{ label: "앱A(음악)", val: 50 }, { label: "앱B(메신저)", val: 50 }] },
+            { line: 4, vars: { CPU: "번갈아 실행", 앱A: "계속", 앱B: "계속" }, changed: ["CPU"], desc: "매우 빠르게 순번을 바꾸어 동시 실행처럼 느끼게 합니다.", bars: [{ label: "앱A(음악)", val: 100 }, { label: "앱B(메신저)", val: 100 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. 컴퓨터 전원을 켰을 때 하드웨어를 점검하고 운영체제를 주기억 장치로 불러오는 과정은?", type: "text", ans: ["부팅", "booting", "부팅(booting)"], exp: "비휘발성 메모리의 펌웨어가 가장 먼저 실행되어 부팅을 진행합니다." },
+          { q: "2. CPU 코어가 한 번에 하나씩 처리함에도 여러 앱이 동시에 실행되는 것처럼 보이게 하는 운영체제의 기능은?", type: "text", ans: ["cpu 스케줄링", "cpu스케줄링", "스케줄링"], exp: "운영체제가 순번을 매우 빨리 바꿔 줍니다." },
+          { q: "3. 다음 중 운영체제의 주요 역할이 아닌 것은? (①UI 제공 ②파일 관리 ③CPU 스케줄링 ④전원 콘센트 제조)", type: "text", ans: ["4", "④", "전원 콘센트 제조"], exp: "전원 콘센트 제조는 운영체제의 역할이 아닙니다." }
+        ],
+        summary: "운영체제(OS)는 UI 제공, 파일·자원 관리, CPU 스케줄링, 입출력 장치 관리를 수행하는 핵심 시스템 소프트웨어입니다."
+      },
+      {
+        id: 4,
+        section: "1. 동작 원리 정리하기",
+        title: "컴퓨팅 시스템의 동작 원리 정리",
+        pages: "24~25쪽",
+        standard: "[9정01-01]",
+        objective: "스마트폰 부품과 컴퓨팅 구성 요소를 연결하고, 동작 원리를 종합적으로 점검할 수 있다.",
+        thinkOpen: {
+          story: "2016년 샌프란시스코 철도 시스템 악성 코드 감염으로 결제 시스템이 마비된 사례와 2021년 뉴욕 지하철 해킹 사례가 있었습니다.",
+          question: "사회 기반 시설의 컴퓨팅 시스템에 오류가 생기면 어떤 문제가 발생할까?"
+        },
+        concepts: [
+          { title: "스마트폰 구성 요소 매칭", body: "카메라·터치스크린·마이크(입력) / 디스플레이·스피커(출력) / 모바일 AP(CPU+주기억 장치) / 플래시 메모리(보조 기억 장치)" },
+          { title: "컴퓨터 사양 조사하기", body: "설정에서 처리 장치(예: Intel Core i7), 메모리 크기(예: 16GB), 저장 용량(예: 1TB)을 확인합니다." },
+          { title: "안정적 관리와 보안", body: "사회 기반 시설에도 컴퓨팅 시스템이 깊이 자리 잡고 있어 보안과 안정적 관리가 매우 중요합니다." }
+        ],
+        anim: {
+          title: "스마트폰 구성 요소 매칭 시뮬레이션",
+          note: "",
+          code: [
+            "부품[카메라] → 입력 장치",
+            "부품[모바일 AP] → CPU + 주기억 장치",
+            "부품[플래시 메모리] → 보조 기억 장치",
+            "부품[스피커] → 출력 장치"
+          ],
+          steps: [
+            { line: 0, vars: { 부품: "카메라", 분류: "입력 장치" }, changed: ["부품", "분류"], desc: "빛을 받아들이는 카메라는 입력 장치입니다.", bars: [{ label: "매칭 완료", val: 25 }] },
+            { line: 1, vars: { 부품: "모바일 AP", 분류: "처리+주기억" }, changed: ["부품", "분류"], desc: "모바일 AP는 CPU와 주기억 장치를 통합한 핵심 칩입니다.", bars: [{ label: "매칭 완료", val: 50 }] },
+            { line: 2, vars: { 부품: "플래시 메모리", 분류: "보조 기억 장치" }, changed: ["부품", "분류"], desc: "사진과 앱을 장기 보관하는 플래시 메모리는 보조 기억 장치입니다.", bars: [{ label: "매칭 완료", val: 75 }] },
+            { line: 3, vars: { 부품: "스피커", 분류: "출력 장치" }, changed: ["부품", "분류"], desc: "소리를 내보내는 스피커는 출력 장치입니다.", bars: [{ label: "매칭 완료", val: 100 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. 스마트폰 부품 중 모바일 AP는 어떤 두 장치의 역할을 통합해 수행하는가?", type: "text", ans: ["중앙 처리 장치와 주기억 장치", "cpu와 주기억 장치", "cpu, 주기억 장치"], exp: "모바일 AP는 연산 처리와 임시 기억을 통합 수행합니다." },
+          { q: "2. 실행된 명령어와 데이터가 CPU에서 처리되기 전 임시로 저장되는 장치는?", type: "text", ans: ["주기억 장치", "주기억장치", "ram"], exp: "입력 → 주기억 장치 적재 → CPU 처리 순으로 동작합니다." },
+          { q: "3. 카메라와 마이크는 입력 장치와 출력 장치 중 어디에 해당하는가?", type: "text", ans: ["입력 장치", "입력장치", "입력"], exp: "외부의 빛과 소리를 받아들이므로 입력 장치입니다." }
+        ],
+        summary: "스마트폰과 컴퓨터는 모두 입력·처리·기억·출력 장치와 운영체제의 유기적 협력으로 동작합니다."
+      },
+      {
+        id: 5,
+        section: "2-1. 피지컬 컴퓨팅의 이해",
+        title: "피지컬 컴퓨팅의 개념과 동작 원리",
+        pages: "26~29쪽",
+        standard: "[9정01-02]",
+        objective: "피지컬 컴퓨팅의 개념과 3요소(센서·마이크로컨트롤러·구동기)의 역할을 이해한다.",
+        thinkOpen: {
+          story: "비누 묻은 미끄러운 손으로 수도꼭지 밸브를 돌리기 불편하지만, 자동 수도꼭지는 손을 대면 자동으로 물이 나옵니다.",
+          question: "손을 대면 자동으로 물이 나오는 수도꼭지는 어떻게 동작할까?"
+        },
+        concepts: [
+          { title: "피지컬 컴퓨팅의 개념", body: "하드웨어와 소프트웨어를 이용해 주변 환경과 상호 작용하는 물리적 시스템을 설계·제작하는 것입니다. (자동문, 스마트팜, 로봇 등)" },
+          { title: "피지컬 컴퓨팅 3요소", body: "센서(환경 감지·입력) → 마이크로컨트롤러(CPU·메모리 집적·처리) → 구동기(움직임·반응·출력)" },
+          { title: "자동 수도꼭지 원리", body: "적외선 센서(손 감지) → 마이크로컨트롤러(기준값 초과 판단) → 밸브(물 공급)" }
+        ],
+        anim: {
+          title: "자동 수도꼭지 센서 → 구동기 흐름",
+          note: "[확인 필요] 교과서 28쪽 그림 I-5 기반(블록코드 미수록)",
+          code: [
+            "적외선_센서_값 읽기",
+            "만일 적외선_센서_값 > 50 이라면:",
+            "  밸브(구동기) 열기 → 물 공급",
+            "아니면:",
+            "  밸브(구동기) 닫기"
+          ],
+          steps: [
+            { line: 0, vars: { 센서값: 12, 밸브: "닫힘" }, changed: ["센서값"], desc: "손이 가까워지기 전에는 센서 값이 기준(50)보다 낮습니다.", bars: [{ label: "적외선 센서 값", val: 12 }] },
+            { line: 1, vars: { 센서값: 85, 밸브: "판단 중" }, changed: ["센서값", "밸브"], desc: "손이 감지되어 센서 값이 85로 올라가 기준값을 넘었습니다.", bars: [{ label: "적외선 센서 값", val: 85 }] },
+            { line: 2, vars: { 센서값: 85, 밸브: "열림(물 공급)" }, changed: ["밸브"], desc: "마이크로컨트롤러가 밸브를 열어 물이 나옵니다.", bars: [{ label: "물 출력", val: 100 }] },
+            { line: 4, vars: { 센서값: 10, 밸브: "닫힘" }, changed: ["센서값", "밸브"], desc: "손을 치우면 다시 밸브가 닫힙니다.", bars: [{ label: "적외선 센서 값", val: 10 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. 하드웨어와 소프트웨어를 이용해 주변 세상과 상호 작용하는 물리적 시스템을 만드는 것은?", type: "text", ans: ["피지컬 컴퓨팅", "피지컬컴퓨팅"], exp: "센서와 구동기를 통해 실제 세계와 상호 작용합니다." },
+          { q: "2. 주변 환경의 빛, 온도, 소리 등을 감지하는 입력 부품은 무엇인가?", type: "text", ans: ["센서"], exp: "센서는 입력, 마이크로컨트롤러는 처리, 구동기는 출력을 담당합니다." },
+          { q: "3. 자동문에서 보행자는 입력이고, 문 열기는 무엇에 해당하는가?", type: "text", ans: ["출력"], exp: "감지하는 보행자는 입력, 반응하는 문 열기는 출력입니다." }
+        ],
+        summary: "피지컬 컴퓨팅은 센서(입력) → 마이크로컨트롤러(처리) → 구동기(출력)를 통해 실제 세계와 상호 작용합니다."
+      },
+      {
+        id: 6,
+        section: "2-1. 피지컬 컴퓨팅의 이해",
+        title: "마이크로비트 구조와 엔트리 연결",
+        pages: "30~33쪽",
+        standard: "[9정01-02]",
+        objective: "마이크로비트의 앞·뒷면 장치와 외부 연결 방법, 엔트리 개발 환경을 이해한다.",
+        thinkOpen: {
+          story: "여러 센서와 부품을 일일이 납땜·조립하지 않고도 손바닥만 한 보드 하나로 빛·소리·움직임을 다룰 수 있습니다.",
+          question: "피지컬 컴퓨팅 시스템을 만들려면 어떤 하드웨어와 소프트웨어가 필요할까?"
+        },
+        concepts: [
+          { title: "오픈 소스 하드웨어", body: "설계 정보가 공개된 마이크로비트, 아두이노, 라즈베리 파이와 3D 프린터 보급으로 누구나 쉽게 제작할 수 있습니다." },
+          { title: "마이크로비트 앞·뒷면", body: "앞면(A·B 버튼, 25개 LED·빛 센서, 터치 센서, 엣지 커넥터) / 뒷면(USB 단자, 온도·자기·가속도 센서, 스피커, 마이크)" },
+          { title: "외부 장치 및 엔트리 연결", body: "엣지 커넥터 0, 1, 2, 3V, GND 핀으로 외부 부품을 연결하고, USB로 컴퓨터와 연결해 엔트리에서 코딩합니다." }
+        ],
+        anim: {
+          title: "마이크로비트 부품 입·출력 탐색",
+          note: "[확인 필요] 교과서 32~33쪽 세부 테스트 코드 미확인",
+          code: [
+            "부품[25개 LED] → 출력 장치 (+빛 센서)",
+            "부품[가속도 센서] → 입력 장치",
+            "부품[터치 센서] → 입력 장치",
+            "부품[스피커] → 출력 장치"
+          ],
+          steps: [
+            { line: 0, vars: { 선택부품: "25개 LED", 역할: "출력/빛 센서" }, changed: ["선택부품", "역할"], desc: "LED 매트릭스는 그림을 출력하며 빛의 밝기도 감지합니다.", led: [1,0,1,0,1, 0,1,0,1,0, 1,0,1,0,1, 0,1,0,1,0, 1,0,1,0,1] },
+            { line: 1, vars: { 선택부품: "가속도 센서", 역할: "입력" }, changed: ["선택부품", "역할"], desc: "기울기나 흔들림을 감지하는 입력 센서입니다.", led: [0,0,1,0,0, 0,1,1,1,0, 1,0,1,0,1, 0,0,1,0,0, 0,0,1,0,0] },
+            { line: 2, vars: { 선택부품: "터치 센서", 역할: "입력" }, changed: ["선택부품", "역할"], desc: "로고를 손으로 만졌을 때 반응하는 입력 장치입니다.", led: [0,1,0,1,0, 1,1,1,1,1, 1,1,1,1,1, 0,1,1,1,0, 0,0,1,0,0] },
+            { line: 3, vars: { 선택부품: "스피커", 역할: "출력" }, changed: ["선택부품", "역할"], desc: "음계나 효과음을 내보내는 출력 장치입니다.", led: [0,0,0,1,0, 0,1,1,1,0, 0,1,1,1,0, 0,0,0,1,0, 0,0,0,0,0] }
+          ]
+        },
+        quiz: [
+          { q: "1. 마이크로비트의 25개 LED 매트릭스는 출력 장치이자 어떤 센서로도 활용되는가?", type: "text", ans: ["빛 센서", "빛센서"], exp: "25개 LED는 주변 밝기를 측정하는 빛 센서 역할도 합니다." },
+          { q: "2. 엣지 커넥터에서 3V와 GND 외에 장치를 제어하는 3개의 GPIO 핀 번호는? (쉼표 구분)", type: "text", ans: ["0, 1, 2", "0,1,2", "0 1 2"], exp: "0, 1, 2번 핀으로 외부 센서나 구동기를 제어합니다." },
+          { q: "3. 마이크로비트의 내장 스피커는 입력과 출력 중 어디에 해당하는가?", type: "text", ans: ["출력", "출력 장치"], exp: "소리를 재생하므로 출력 장치입니다." }
+        ],
+        summary: "마이크로비트는 다양한 센서와 출력 장치를 하나의 보드에 갖춘 오픈 소스 하드웨어로, USB로 연결해 엔트리에서 제어합니다."
+      },
+      {
+        id: 7,
+        section: "2-2. 피지컬 컴퓨팅 시스템 구현",
+        title: "입력 장치로 감지하기 (응원 소리 달리기)",
+        pages: "34~35쪽",
+        standard: "[9정01-03]",
+        objective: "마이크 소리 크기 값을 움직임 블록에 연결해 속도를 제어할 수 있다.",
+        thinkOpen: {
+          story: "체육 대회 달리기에서 지영이와 겨루는 서준이를 위해 반 친구들이 큰 소리로 응원해 줍니다.",
+          question: "응원 소리가 커지면 달리기에서 1등을 할 수 있을까?"
+        },
+        concepts: [
+          { title: "시스템 설계", body: "입력=마이크로비트 마이크 센서(소리 크기), 출력=엔트리 화면의 서준이·지영이 오브젝트 이동" },
+          { title: "고정 속도 vs 센서 속도", body: "지영이는 x좌표를 일정 값(15)만큼, 서준이는 [마이크 소리 크기 값]만큼 바꾸며 이동합니다." },
+          { title: "반복과 대기 주기", body: "계속 반복하기 안에 [0.1초 기다리기]를 넣어 자연스러운 속도로 움직이게 합니다." }
+        ],
+        anim: {
+          title: "응원 소리 달리기 (교과서 35쪽 실제 코드 기반)",
+          note: "",
+          code: [
+            "시작하기 버튼을 클릭했을 때",
+            "계속 반복하기",
+            "  다음 모양으로 바꾸기",
+            "  x좌표를 [마이크 소리 크기 값]만큼 바꾸기",
+            "  0.1초 기다리기"
+          ],
+          steps: [
+            { line: 0, vars: { 소리값: 0, 서준X: -160, 지영X: -210 }, changed: ["서준X", "지영X"], desc: "출발선에서 달리기 준비를 합니다.", bars: [{ label: "서준 이동", val: 5 }, { label: "지영 이동", val: 5 }] },
+            { line: 3, vars: { 소리값: 10, 서준X: -150, 지영X: -195 }, changed: ["소리값", "서준X", "지영X"], desc: "응원 소리가 작아(10) 지영이(15)보다 느립니다.", bars: [{ label: "서준 이동", val: 25 }, { label: "지영 이동", val: 35 }] },
+            { line: 3, vars: { 소리값: 45, 서준X: -105, 지영X: -180 }, changed: ["소리값", "서준X", "지영X"], desc: "큰 응원 소리(45) 덕분에 서준이가 빠르게 앞질러 갑니다!", bars: [{ label: "서준 이동", val: 70 }, { label: "지영 이동", val: 55 }] },
+            { line: 4, vars: { 소리값: 60, 서준X: -45, 지영X: -165 }, changed: ["소리값", "서준X", "지영X"], desc: "0.1초마다 반복하며 센서 값이 속도를 실시간으로 바꿉니다.", bars: [{ label: "서준 이동", val: 100 }, { label: "지영 이동", val: 70 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. '응원 소리 달리기' 프로그램에서 마이크로비트의 마이크는 어떤 역할인가?", type: "text", ans: ["입력 장치", "입력장치", "센서", "입력"], exp: "주변 응원 소리 크기를 감지해 숫자로 입력받습니다." },
+          { q: "2. 지영이가 15만큼 이동할 때 서준이가 더 빨라지려면 소리 크기 값은 얼마보다 커야 하는가?", type: "text", ans: ["15", "15보다 커야 한다", "15 이상", "16"], exp: "같은 0.1초 간격이므로 x좌표 증가량이 15보다 커야 합니다." },
+          { q: "3. 계속 반복하기 안에 [0.1초 기다리기]를 넣는 이유는 일정한 시간 간격으로 (   )을(를) 조절하기 위해서이다.", type: "text", ans: ["속도", "움직임", "동작 주기"], exp: "기다리기 없이 반복하면 너무 순식간에 이동합니다." }
+        ],
+        summary: "마이크 센서의 소리 크기 값을 움직임 블록에 연결하면 현실의 소리가 화면 속 캐릭터를 제어합니다."
+      },
+      {
+        id: 8,
+        section: "2-2. 피지컬 컴퓨팅 시스템 구현",
+        title: "출력 장치로 반응하기 (LED 응원 플래카드)",
+        pages: "36~37쪽",
+        standard: "[9정01-03]",
+        objective: "엔트리 블록으로 마이크로비트 5×5 LED에 모양과 문자열을 출력할 수 있다.",
+        thinkOpen: {
+          story: "체육 대회 응원 도구를 준비하지 못한 응원 단장 지원이를 위해 마이크로비트 LED로 응원 플래카드를 만듭니다.",
+          question: "마이크로비트 LED에 다양한 모양과 문구를 출력하려면 어떻게 프로그래밍할까?"
+        },
+        concepts: [
+          { title: "시스템 설계", body: "입력=큰별(노랑/빨강/파랑) 오브젝트 클릭, 출력=마이크로비트 25개 LED 디스플레이" },
+          { title: "LED 출력 블록 3종", body: "① 기본 모양 나타내기(하트), ② 직접 꾸민 모양 켜기(밝기 0~9), ③ 문자열 나타내기(Victory!)" },
+          { title: "심화: 소리 연동 점멸", body: "소리 크기 값이 클수록 대기 시간(5/소리값)이 짧아져 LED가 더 빠르게 반짝입니다." }
+        ],
+        anim: {
+          title: "LED 응원 플래카드 (교과서 36~37쪽 실제 코드 기반)",
+          note: "",
+          code: [
+            "큰별(노랑) 클릭 → LED에 [하트] 나타내기",
+            "큰별(빨강) 클릭 → LED [위쪽 화살표] 켜기",
+            "큰별(파랑) 클릭 → LED에 [Victory!] 나타내기",
+            "심화: 만일 소리값 > 0 → (5 / 소리값)초 대기"
+          ],
+          steps: [
+            { line: 0, vars: { 클릭: "노랑 별", 출력: "하트" }, changed: ["클릭", "출력"], desc: "노랑 별을 클릭하면 하트 아이콘이 켜집니다.", led: [0,1,0,1,0, 1,1,1,1,1, 1,1,1,1,1, 0,1,1,1,0, 0,0,1,0,0] },
+            { line: 1, vars: { 클릭: "빨강 별", 출력: "화살표" }, changed: ["클릭", "출력"], desc: "빨강 별을 클릭하면 밝기 9의 위쪽 화살표가 켜집니다.", led: [0,0,1,0,0, 0,1,1,1,0, 1,0,1,0,1, 0,0,1,0,0, 0,0,1,0,0] },
+            { line: 2, vars: { 클릭: "파랑 별", 출력: "Victory!" }, changed: ["클릭", "출력"], desc: "파랑 별을 클릭하면 Victory! 문구가 스크롤됩니다.", led: [1,0,0,0,1, 1,0,0,0,1, 0,1,0,1,0, 0,1,0,1,0, 0,0,1,0,0] },
+            { line: 3, vars: { 소리값: 50, 대기: "0.1초" }, changed: ["소리값", "대기"], desc: "소리가 커질수록 분모가 커져 대기 시간이 짧아집니다.", led: [1,1,1,1,1, 1,1,1,1,1, 1,1,1,1,1, 1,1,1,1,1, 1,1,1,1,1] }
+          ]
+        },
+        quiz: [
+          { q: "1. LED 직접 켜기 블록에서 25개 칸에 입력하는 숫자 0~9는 무엇을 뜻하는가?", type: "text", ans: ["밝기", "led 밝기", "led의 밝기"], exp: "0은 꺼짐, 9는 가장 밝은 상태입니다." },
+          { q: "2. 큰별(노랑) 오브젝트를 클릭했을 때 마이크로비트 LED에 출력되는 모양은?", type: "text", ans: ["하트", "하트 모양"], exp: "노랑=하트, 빨강=화살표, 파랑=Victory!입니다." },
+          { q: "3. 소리가 클수록 LED가 더 빠르게 반짝이게 하려면 5 / (   ) 초 기다리기 빈칸에 무엇을 넣어야 하는가?", type: "text", ans: ["마이크 소리 크기 값", "소리 크기 값", "소리값"], exp: "분모가 커질수록 기다리는 시간이 짧아집니다." }
+        ],
+        summary: "LED 출력 블록으로 아이콘·직접 그린 픽셀·문자열을 표현하고, 센서 값으로 점멸 속도를 제어할 수 있습니다."
+      },
+      {
+        id: 9,
+        section: "2. 피지컬 컴퓨팅 정리하기",
+        title: "전자 주사위 만들기",
+        pages: "38~39쪽",
+        standard: "[9정01-03]",
+        objective: "가속도 센서와 변수·조건문을 활용해 마이크로비트 전자 주사위를 구현한다.",
+        thinkOpen: {
+          story: "보드 게임을 하려는데 주사위를 잃어버려 난감해하는 친구에게 마이크로비트로 주사위를 만들자고 제안합니다.",
+          question: "마이크로비트가 주사위를 대신할 수 있는 방법은 무엇일까?"
+        },
+        concepts: [
+          { title: "탐색·분석하기", body: "입력=가속도 센서(흔들기), 출력=5×5 LED(1~6 무작위 숫자 또는 눈 모양)" },
+          { title: "구현 방식 비교", body: "간단 버전(바로 무작위 수 출력) vs 눈 모양 버전(변수 [숫자] 저장 후 1~6 조건문으로 LED 점 모양 켜기)" },
+          { title: "사회 문제 해결", body: "배달 로봇 등 우리 사회에 도움을 주는 나만의 피지컬 컴퓨팅 시스템을 구상합니다." }
+        ],
+        anim: {
+          title: "전자 주사위 (교과서 38쪽 예시 답안 기반)",
+          note: "",
+          code: [
+            "만일 움직임이 [흔들림] 인가?",
+            "  숫자 = 1부터 6 사이의 무작위 수",
+            "  만일 숫자 = 1 → LED [눈 1] 켜기",
+            "  만일 숫자 = 5 → LED [눈 5] 켜기",
+            "  만일 숫자 = 6 → LED [눈 6] 켜기"
+          ],
+          steps: [
+            { line: 0, vars: { 움직임: "정지", 숫자: "-" }, changed: ["움직임"], desc: "마이크로비트를 흔들면 가속도 센서가 감지합니다.", led: Array(25).fill(0) },
+            { line: 1, vars: { 움직임: "흔들림!", 숫자: 5 }, changed: ["움직임", "숫자"], desc: "무작위 수 5가 변수 [숫자]에 저장되었습니다.", led: Array(25).fill(0) },
+            { line: 3, vars: { 움직임: "흔들림!", 숫자: 5 }, changed: ["숫자"], desc: "조건문(숫자 = 5)이 참이 되어 주사위 눈 5를 켭니다.", led: [0,0,0,0,0, 0,1,0,1,0, 0,0,1,0,0, 0,1,0,1,0, 0,0,0,0,0] },
+            { line: 4, vars: { 움직임: "흔들림!", 숫자: 6 }, changed: ["숫자"], desc: "다시 흔들어 6이 나오면 주사위 눈 6을 표시합니다.", led: [0,0,0,0,0, 0,1,0,1,0, 0,1,0,1,0, 0,1,0,1,0, 0,0,0,0,0] }
+          ]
+        },
+        quiz: [
+          { q: "1. 마이크로비트 주사위에서 '흔들림'을 감지하기 위해 사용하는 내장 센서는?", type: "text", ans: ["가속도 센서", "가속도센서"], exp: "가속도 센서는 움직임과 흔들림을 감지합니다." },
+          { q: "2. 숫자 값(1~6)에 따라 서로 다른 LED 눈 모양을 켜려면 어떤 제어 구조를 써야 하는가?", type: "text", ans: ["조건문", "선택 구조", "선택구조", "조건 구조", "조건"], exp: "만일 ~ (이)라면 조건(선택) 구조를 사용합니다." },
+          { q: "3. 피지컬 컴퓨팅의 3요소는 마이크로컨트롤러, 센서, 그리고 무엇인가?", type: "text", ans: ["구동기"], exp: "센서(입력), 마이크로컨트롤러(처리), 구동기(출력)입니다." }
+        ],
+        summary: "실생활 문제를 해결할 때는 필요한 입력과 출력을 분석하고 변수와 조건문으로 구현합니다."
+      },
+      {
+        id: 10,
+        section: "창의·융합 프로젝트 예술",
+        title: "마이크로비트 콰이어 & 단원 마무리",
+        pages: "40~45쪽",
+        standard: "[9정01-03]",
+        objective: "모둠 협동으로 마이크로비트 콰이어를 기획·연주하고 메이커 진로를 탐색한다.",
+        thinkOpen: {
+          story: "한 개의 핸드벨은 한 가지 음만 낼 수 있어 여러 명이 팀을 이루어야 합주가 가능한 '핸드벨 콰이어'가 있습니다.",
+          question: "모둠원과 함께 마이크로비트 콰이어를 연주하려면 어떻게 역할을 나눌까?"
+        },
+        concepts: [
+          { title: "역할 분담", body: "연주곡을 정하고 모둠원별로 도·레·미·파·솔·라·시·높은 도 음을 나누어 담당합니다." },
+          { title: "하드웨어·소프트웨어 결합", body: "가속도 센서(흔들기 입력) + 내장 스피커(지정 음계 출력) + LED(음계 표시)" },
+          { title: "진로 탐색: 메이커", body: "기획·디자인부터 제작까지 스스로 해결하며 일상의 호기심을 구현하는 사람을 메이커라고 합니다." }
+        ],
+        anim: {
+          title: "마이크로비트 콰이어 모둠 합주 시뮬레이션",
+          note: "[확인 필요] 교과서 41~42쪽 세부 블록 코드 미확인",
+          code: [
+            "모둠원1: 흔들면 [도] 소리 재생",
+            "모둠원2: 흔들면 [미] 소리 재생",
+            "모둠원3: 흔들면 [솔] 소리 재생",
+            "모둠원4: 흔들면 [높은 도] 소리 재생"
+          ],
+          steps: [
+            { line: 0, vars: { 연주자: "모둠원1", 음계: "도(C4)" }, changed: ["연주자", "음계"], desc: "첫 번째 모둠원이 마이크로비트를 흔들어 '도'를 연주합니다.", bars: [{ label: "멜로디 진행", val: 25 }] },
+            { line: 1, vars: { 연주자: "모둠원2", 음계: "미(E4)" }, changed: ["연주자", "음계"], desc: "두 번째 모둠원이 '미'를 이어 연주합니다.", bars: [{ label: "멜로디 진행", val: 50 }] },
+            { line: 2, vars: { 연주자: "모둠원3", 음계: "솔(G4)" }, changed: ["연주자", "음계"], desc: "세 번째 모둠원이 '솔'을 연주합니다.", bars: [{ label: "멜로디 진행", val: 75 }] },
+            { line: 3, vars: { 연주자: "모둠원4", 음계: "높은 도(C5)" }, changed: ["연주자", "음계"], desc: "네 명이 화음을 완성했습니다! 합주 성공!", bars: [{ label: "멜로디 진행", val: 100 }] }
+          ]
+        },
+        quiz: [
+          { q: "1. 마이크로비트 콰이어 합주를 위해 모둠에서 가장 먼저 정해야 하는 것은 연주곡 선정과 모둠원별 (   ) 분담이다.", type: "text", ans: ["역할", "담당 음", "담당음"], exp: "필요한 음 개수와 연주자 수를 파악해 역할을 나눕니다." },
+          { q: "2. 마이크로비트를 흔들어 소리를 낼 때 입력은 가속도 센서이고 출력 장치는 무엇인가?", type: "text", ans: ["스피커"], exp: "뒷면 내장 스피커로 지정한 음을 재생합니다." },
+          { q: "3. 작품의 기획·디자인부터 제작까지 스스로 해결하며 호기심을 구현하는 사람은?", type: "text", ans: ["메이커"], exp: "메이커 활동은 창업이나 크리에이터 등 다양한 진로로 연결됩니다." }
+        ],
+        summary: "여러 대의 마이크로비트가 각기 다른 음을 맡아 협동 연주하며 문제 해결력과 메이커 역량을 기를 수 있습니다."
+      }
+    ];
+
+    // =========================================================================
+    // 상태 관리
+    // =========================================================================
+    let currentIdx = 0;
+    let animStep = 0;
+    let animTimer = null;
+    let animSpeed = 1200;
+
+    const tocList = document.getElementById("tocList");
+    const mainContent = document.getElementById("mainContent");
+    const progressFill = document.getElementById("progressFill");
+    const topProgressText = document.getElementById("topProgressText");
+    const topPrevBtn = document.getElementById("topPrevBtn");
+    const topNextBtn = document.getElementById("topNextBtn");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    function stopAnimTimer() {
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+      }
+    }
+
+    function renderToc() {
+      tocList.innerHTML = "";
+      lessons.forEach((l, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = "toc-btn" + (i === currentIdx ? " active" : "");
+        btn.innerHTML = `<span class="toc-num">${l.id}</span><span>${l.title}<span class="toc-meta">${l.section} · ${l.pages}</span></span>`;
+        btn.onclick = () => goLesson(i);
+        li.appendChild(btn);
+        tocList.appendChild(li);
+      });
+    }
+
+    function renderAnimState(lesson) {
+      const a = lesson.anim;
+      const st = a.steps[animStep] || a.steps[0];
+
+      // 코드 하이라이트
+      document.querySelectorAll("#animCode .code-line").forEach((el, idx) => {
+        el.classList.toggle("active", idx === st.line);
+      });
+
+      // 변수
+      const varBox = document.getElementById("animVars");
+      varBox.innerHTML = "";
+      Object.entries(st.vars).forEach(([k, v]) => {
+        const chip = document.createElement("span");
+        chip.className = "var-chip" + ((st.changed || []).includes(k) ? " changed" : "");
+        chip.textContent = `${k} = ${v}`;
+        varBox.appendChild(chip);
+      });
+
+      // 시각화 (막대 또는 LED)
+      const vizBox = document.getElementById("animViz");
+      if (st.led) {
+        vizBox.innerHTML = `<div class="led-grid">${st.led.map(on => `<div class="led-cell ${on ? "on" : ""}"></div>`).join("")}</div>`;
+      } else if (st.bars) {
+        vizBox.innerHTML = st.bars.map(b => `
+          <div class="bar-row">
+            <div style="display:flex;justify-content:space-between;"><span>${b.label}</span><b>${b.val}%</b></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${b.val}%"></div></div>
+          </div>
+        `).join("");
+      } else {
+        vizBox.innerHTML = "";
+      }
+
+      document.getElementById("animDesc").textContent = `[단계 ${animStep + 1} / ${a.steps.length}] ${st.desc}`;
+    }
+
+    function renderLesson() {
+      stopAnimTimer();
+      animStep = 0;
+      const l = lessons[currentIdx];
+
+      // 상단 진행률
+      const pct = ((currentIdx + 1) / lessons.length) * 100;
+      progressFill.style.width = `${pct}%`;
+      topProgressText.textContent = `${currentIdx + 1} / ${lessons.length}차시`;
+      topPrevBtn.disabled = currentIdx === 0;
+      topNextBtn.disabled = currentIdx === lessons.length - 1;
+
+      mainContent.innerHTML = `
+        <section class="card lesson-hero">
+          <div class="pill-row">
+            <span class="pill primary">${l.id}차시</span>
+            <span class="pill">${l.section}</span>
+            <span class="pill">교과서 ${l.pages}</span>
+            <span class="pill">${l.standard}</span>
+          </div>
+          <h2 style="margin:6px 0 8px; font-size:1.5em;">${l.title}</h2>
+          <p style="margin:0;"><b>🎯 학습 목표:</b> ${l.objective}</p>
+        </section>
+
+        <section class="card">
+          <h3 class="section-title"><span class="section-num">1</span>생각 열기</h3>
+          <div class="think-box">
+            <div>${l.thinkOpen.story}</div>
+            <div class="think-q">💬 질문: "${l.thinkOpen.question}"</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="section-title"><span class="section-num">2</span>개념 설명</h3>
+          <div class="concept-grid">
+            ${l.concepts.map(c => `
+              <div class="concept-item">
+                <h4>${c.title}</h4>
+                <p>${c.body}</p>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="section-title"><span class="section-num">3</span>엔트리 코드 애니메이션: ${l.anim.title}</h3>
+          ${l.anim.note ? `<div class="pill warn" style="margin-bottom:10px;">${l.anim.note}</div>` : ""}
+          <div class="anim-wrap">
+            <div class="code-pane" id="animCode">
+              ${l.anim.code.map((line, idx) => `<div class="code-line"><span class="ln">${idx + 1}</span><span>${line}</span></div>`).join("")}
+            </div>
+            <div class="state-pane">
+              <div class="anim-desc" id="animDesc"></div>
+              <div class="var-grid" id="animVars"></div>
+              <div class="viz-box" id="animViz"></div>
+            </div>
+          </div>
+          <div class="anim-controls">
+            <button class="btn" id="btnFirst" type="button">⏮ 처음</button>
+            <button class="btn" id="btnPrevStep" type="button">◀ 이전</button>
+            <button class="btn btn-primary" id="btnNextStep" type="button">다음 ▶</button>
+            <button class="btn btn-accent" id="btnPlay" type="button">▶ 재생</button>
+            <button class="btn" id="btnPause" type="button">⏸ 일시정지</button>
+            <label style="font-size:0.85em; font-weight:700; margin-left:auto;">속도:
+              <select id="speedSel" class="btn" style="padding:5px 8px;">
+                <option value="1800" ${animSpeed === 1800 ? "selected" : ""}>느림</option>
+                <option value="1200" ${animSpeed === 1200 ? "selected" : ""}>보통</option>
+                <option value="650" ${animSpeed === 650 ? "selected" : ""}>빠름</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="section-title"><span class="section-num">4</span>확인 문제 3개 (즉시 채점·해설)</h3>
+          ${l.quiz.map((q, qi) => `
+            <div class="quiz-item">
+              <p class="quiz-q">${q.q}</p>
+              <div class="quiz-row">
+                <input class="quiz-input" id="qInput${qi}" type="text" placeholder="정답을 입력하세요" />
+                <button class="btn btn-primary" type="button" onclick="gradeQuiz(${qi})">채점하기</button>
+              </div>
+              <div class="quiz-fb" id="qFb${qi}"></div>
+            </div>
+          `).join("")}
+        </section>
+
+        <section class="card summary-card">
+          <h3 class="section-title" style="color:#fff;"><span class="section-num" style="background:#38bdf8;color:#0f172a;">5</span>핵심 정리</h3>
+          <p style="margin:0;">${l.summary}</p>
+        </section>
+
+        <div class="bottom-nav">
+          <button class="btn" id="botPrevBtn" type="button" ${currentIdx === 0 ? "disabled" : ""}>◀ 이전 차시</button>
+          <span style="font-size:0.88em; color:var(--text-muted); font-weight:700;">키보드 ← / → 화살표로 이동 가능</span>
+          <button class="btn btn-primary" id="botNextBtn" type="button" ${currentIdx === lessons.length - 1 ? "disabled" : ""}>다음 차시 ▶</button>
+        </div>
+      `;
+
+      // 애니메이션 컨트롤 연결
+      renderAnimState(l);
+      document.getElementById("btnFirst").onclick = () => { stopAnimTimer(); animStep = 0; renderAnimState(l); };
+      document.getElementById("btnPrevStep").onclick = () => { stopAnimTimer(); animStep = Math.max(0, animStep - 1); renderAnimState(l); };
+      document.getElementById("btnNextStep").onclick = () => { stopAnimTimer(); animStep = Math.min(l.anim.steps.length - 1, animStep + 1); renderAnimState(l); };
+      document.getElementById("btnPause").onclick = stopAnimTimer;
+      document.getElementById("btnPlay").onclick = () => {
+        stopAnimTimer();
+        animTimer = setInterval(() => {
+          if (animStep < l.anim.steps.length - 1) { animStep++; renderAnimState(l); }
+          else { stopAnimTimer(); }
+        }, animSpeed);
+      };
+      document.getElementById("speedSel").onchange = (e) => { animSpeed = Number(e.target.value); };
+
+      // 하단 이전/다음
+      document.getElementById("botPrevBtn").onclick = () => goLesson(currentIdx - 1);
+      document.getElementById("botNextBtn").onclick = () => goLesson(currentIdx + 1);
+
+      renderToc();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function normalize(s) {
+      return (s || "").toLowerCase().replace(/\s+/g, "").trim();
+    }
+    window.gradeQuiz = function(qi) {
+      const l = lessons[currentIdx];
+      const q = l.quiz[qi];
+      const val = normalize(document.getElementById(`qInput${qi}`).value);
+      const fb = document.getElementById(`qFb${qi}`);
+      const ok = q.ans.some(a => normalize(a) === val);
+      fb.className = "quiz-fb " + (ok ? "ok" : "no");
+      fb.innerHTML = ok
+        ? `<b>✅ 정답입니다!</b> 해설: ${q.exp}`
+        : `<b>❌ 다시 확인해 보세요.</b> 정답: <b>${q.ans[0]}</b> · 해설: ${q.exp}`;
+    };
+
+    function goLesson(idx) {
+      if (idx < 0 || idx >= lessons.length) return;
+      currentIdx = idx;
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("open");
+      renderLesson();
+    }
+
+    // 이벤트 연결
+    topPrevBtn.onclick = () => goLesson(currentIdx - 1);
+    topNextBtn.onclick = () => goLesson(currentIdx + 1);
+    document.getElementById("presentBtn").onclick = (e) => {
+      const active = document.body.classList.toggle("present-mode");
+      e.target.textContent = active ? "✕ 발표 모드 종료" : "🖥 발표 모드";
+    };
+    document.getElementById("menuBtn").onclick = () => {
+      sidebar.classList.toggle("open");
+      sidebarOverlay.classList.toggle("open");
+    };
+    sidebarOverlay.onclick = () => {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("open");
+    };
+
+    // 키보드 좌우 화살표 이동 (입력창 포커스 제외)
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowLeft") goLesson(currentIdx - 1);
+      if (e.key === "ArrowRight") goLesson(currentIdx + 1);
+    });
+
+    // 초기화
+    renderLesson();
+  </script>
+</body>
+</html>
