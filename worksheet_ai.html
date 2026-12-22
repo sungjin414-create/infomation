@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>중학교 2학년 정보 - Ⅳ. 인공지능 활동지 (부설중학교 머릿말 적용)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --num-gray: #8fa0b5;
+    --breadcrumb: #64748b;
+    --text: #0f172a;
+    --table-head: #edf3fa;
+    --table-border: #64748b;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 9mm 9mm 10mm 9mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 58px 12px 12px;
+    background: #e9edf3;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #111827;
+    font-size: 9pt;
+    line-height: 1.42;
+  }
+
+  /* Screen-only toolbar */
+  .toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: #1e293b;
+    color: #fff;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .toolbar-title {
+    font-size: 10pt;
+    font-weight: 800;
+  }
+  .toolbar-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .t-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-size: 9pt;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .t-btn-ans {
+    background: #f59e0b;
+    color: #111827;
+  }
+  .t-btn-ans.active {
+    background: #ef4444;
+    color: #fff;
+  }
+  .t-btn-print {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 14px;
+    background: #ffffff;
+    padding: 7mm 8mm;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    page-break-after: always;
+  }
+  .sheet:last-child { page-break-after: auto; }
+
+  /* ===== 첨부 파일(worksheet_data_analysis.html) 상단 머릿말 스타일 ===== */
+  .ws-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2.5px solid var(--navy);
+    margin-bottom: 8px;
+  }
+  .ws-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .lesson-num {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--num-gray);
+    line-height: 1;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .breadcrumb {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--breadcrumb);
+    line-height: 1.25;
+  }
+  .lesson-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  .info-table {
+    border-collapse: collapse;
+    width: 242px;
+    border: 1.2px solid var(--table-border);
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  .info-table th,
+  .info-table td {
+    border: 1px solid var(--table-border);
+    padding: 4px 8px;
+  }
+  .info-table .info-head {
+    background: var(--table-head);
+    text-align: center;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .info-table .info-label {
+    width: 60px;
+    text-align: center;
+    font-weight: 700;
+    background: #ffffff;
+    color: var(--text);
+  }
+  .info-table .info-val {
+    text-align: center;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .sec-bar {
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    padding: 3px 0 3px;
+    border-bottom: 1.5px solid #334155;
+    margin: 5px 0 5px;
+  }
+
+  .body-split {
+    display: grid;
+    grid-template-columns: 1fr 56mm;
+    gap: 6px;
+    align-items: start;
+  }
+
+  table.ws-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.1pt;
+    margin-bottom: 6px;
+  }
+  table.ws-table th, table.ws-table td {
+    border: 1px solid #64748b;
+    padding: 4px 5.5px;
+    vertical-align: top;
+  }
+  table.ws-table thead th {
+    background: #dbeafe;
+    color: #0f172a;
+    font-weight: 800;
+    text-align: center;
+  }
+  table.ws-table tbody th {
+    background: #f8fafc;
+    width: 17%;
+    text-align: center;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+
+  .callout {
+    border: 1px solid #94a3b8;
+    background: #fffbeb;
+    border-left: 4px solid #d97706;
+    padding: 4.5px 7px;
+    font-size: 8pt;
+    margin-bottom: 6px;
+  }
+
+  .side-panel {
+    border: 1.5px solid #94a3b8;
+    background: #f8fafc;
+    padding: 5.5px 6.5px;
+    font-size: 7.8pt;
+  }
+  .side-title {
+    font-weight: 800;
+    color: #1d4ed8;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+  .side-item {
+    margin-bottom: 6.5px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .side-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .num-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 7pt;
+    font-weight: 800;
+    margin-right: 3px;
+  }
+  .ox-box {
+    margin-top: 2px;
+    font-weight: 700;
+    color: #0f766e;
+  }
+
+  .bottom-box {
+    border: 1px solid #64748b;
+    background: #f1f5f9;
+    padding: 5px 7px;
+    font-size: 8.1pt;
+    margin-top: 4px;
+  }
+  .write-line {
+    border-bottom: 1px dashed #64748b;
+    min-height: 18px;
+    margin-top: 3px;
+    padding: 1px 4px;
+    font-size: 7.9pt;
+  }
+
+  .code-pill {
+    font-family: "Consolas", "Malgun Gothic", monospace;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 4px;
+    padding: 0 3px;
+    font-size: 7.6pt;
+    color: #1e3a8a;
+  }
+
+  /* Answer toggle styles */
+  .ans {
+    display: inline-block;
+    min-width: 28px;
+    color: transparent;
+    font-weight: 800;
+    text-align: center;
+    user-select: none;
+  }
+  .ans-block {
+    color: transparent;
+    font-weight: 700;
+    user-select: none;
+  }
+  body.show-answers .ans,
+  body.show-answers .ans-block {
+    color: #dc2626;
+    background: #fef2f2;
+    border-radius: 3px;
+    padding: 0 3px;
+    user-select: text;
+  }
+  .ox-ans {
+    display: none;
+    color: #dc2626;
+    font-weight: 800;
+    margin-left: 4px;
+  }
+  body.show-answers .ox-ans {
+    display: inline;
+  }
+
+  @media print {
+    .toolbar { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; margin: 0; width: auto; min-height: auto; padding: 0; }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-title">중학교 2학년 정보 · Ⅳ. 인공지능 활동지 (총 3쪽)</div>
+  <div class="toolbar-btns">
+    <button class="t-btn t-btn-ans" id="toggleAnsBtn" type="button">👁 정답 보기</button>
+    <button class="t-btn t-btn-print" id="printBtn" type="button">🖨 인쇄 / PDF 저장</button>
+  </div>
+</div>
+
+<!-- PAGE 1: 1. 인공지능 시스템 (1~4차시) -->
+<section class="sheet">
+  <header class="ws-header">
+    <div class="ws-header-left">
+      <div class="lesson-num">01</div>
+      <div class="title-stack">
+        <div class="breadcrumb">Ⅳ. 인공지능 &gt; 1. 인공지능 시스템 (1~4차시)</div>
+        <h1 class="lesson-title">인공지능의 이해와 시스템</h1>
+      </div>
+    </div>
+    <table class="info-table">
+      <tr><th colspan="2" class="info-head">부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번</th></tr>
+      <tr><td class="info-label">이름</td><td></td></tr>
+      <tr><td class="info-label">교과서</td><td class="info-val">168 ~ 175쪽</td></tr>
+    </table>
+  </header>
+
+  <div class="sec-bar">1. 인공지능의 개념·특성 및 시스템 구성 원리 (1~2차시)</div>
+  <div class="body-split">
+    <div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">구분</th>
+            <th style="width:82%;">핵심 개념 정리 (교과서 168~171쪽)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>인공지능의<br>개념</th>
+            <td>인간의 지능으로 할 수 있는 일( (<span class="ans">인식</span>) · (<span class="ans">판단</span>) · 문제 해결 )을 컴퓨터가 할 수 있도록 구현하는 기술 및 그 기술을 연구하는 학문 분야이다.</td>
+          </tr>
+          <tr>
+            <th>인공지능의<br>특성</th>
+            <td>주어진 환경에서 목표를 달성하기 위해 외부와 상호 작용하는 (<span class="ans">에이전트</span>)로 동작한다. ① 센서로 환경 감지 ② 사람의 도움 없이 (<span class="ans">자율적</span>)으로 이동 ③ 데이터 분석으로 효율적 계획 수립</td>
+          </tr>
+          <tr>
+            <th>시스템<br>구성 원리</th>
+            <td>데이터를 학습한 (<span class="ans">모델</span>)이 자율주행 자동차 등 시스템에 적용되어 새로운 문제를 해결·예측한다. (데이터 → 학습 → 모델 → 시스템 적용)</td>
+          </tr>
+          <tr>
+            <th>활용 분야</th>
+            <td>의료(질병 예측·영상 진단), 추천 시스템, 맞춤형 교육, 독거노인 돌봄, (<span class="ans">산불 감지</span>) 드론 등 다양한 사회 분야에 활용된다.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-bar">2. 일반 소프트웨어 vs 인공지능 소프트웨어 비교 (3차시)</div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">비교 기준</th>
+            <th style="width:41%;">일반 소프트웨어</th>
+            <th style="width:41%;">인공지능 소프트웨어</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>작동 원리</th>
+            <td>사전에 프로그래밍된 (<span class="ans">규칙</span>)과 알고리즘에 따라 작동</td>
+            <td>(<span class="ans">학습</span>)을 통해 다양한 상황에서 자율적·유연하게 문제 해결</td>
+          </tr>
+          <tr>
+            <th>에어컨 비유</th>
+            <td>설정 온도만 유지하는 일반 에어컨</td>
+            <td>사람 수·수면 상태를 학습해 바람 세기를 바꾸는 AI 에어컨</td>
+          </tr>
+          <tr>
+            <th>대표 사례</th>
+            <td>그림판, 화장실 수도꼭지·자동문 센서 [확인 필요]</td>
+            <td>인공지능 스피커, 챗봇 서비스, (<span class="ans">생성형 인공지능</span>), AutoDraw</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-bar">3. 활동으로 정리: 주변 전자 제품에 AI 더하기 (4차시)</div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">전자 제품</th>
+            <th style="width:34%;">기존 기능</th>
+            <th style="width:48%;">인공지능(AI)이 추가되어 가능해지는 기능</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>냉장고</th><td>음식을 신선하게 보관한다.</td><td>(<span class="ans">예: 소비 기한 확인·식재료 알림</span>)</td></tr>
+          <tr><th>전등</th><td>스위치로 켜고 밝기를 조절한다.</td><td>(<span class="ans">예: 주변 조도·패턴에 맞춘 밝기 자동 조절</span>)</td></tr>
+          <tr><th>시계</th><td>현재 시각 표시 및 알람 기능</td><td>(<span class="ans">예: 수면 패턴 연동 기상 알람</span>)</td></tr>
+          <tr><th>나만의 제품</th><td>(<span class="ans">자유 작성</span>)</td><td>(<span class="ans">자유 작성 · 예: 자세 교정 AI 책상</span>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="side-panel">
+      <div class="side-title">개념 확인 &amp; O/X 퀴즈</div>
+      <div class="side-item">
+        <span class="num-circle">1</span> 1950년 앨런 튜링이 제안한 실험으로, 인간과 기계가 대화할 때 어느 것이 기계인지 구별하지 못하면 지능을 가진 것으로 간주하는 실험은?
+        <div class="write-line"><span class="ans-block">정답: 튜링 테스트</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">2</span> 텍스트, 이미지, 음성 등 다양한 콘텐츠를 스스로 만들어 내거나 변형하는 AI 기술은?
+        <div class="write-line"><span class="ans-block">정답: 생성형 인공지능</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">3</span> 인공지능 로봇 청소기는 카메라·센서로 주변을 감지해 사람의 도움 없이 (<span class="ans">자율적</span>)으로 움직인다.
+      </div>
+      <div class="side-item">
+        <span class="num-circle">4</span> 길에서 흘러나오는 노래를 들려주면 곡명을 알려 주는 앱은 AI SW다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ O</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">5</span> 일반 SW는 데이터를 통해 새로운 규칙을 스스로 배울 수 있다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ X</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">6</span> 그림판은 AI SW, AutoDraw는 일반 SW에 해당한다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ X</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="bottom-box">
+    <strong>[1단원 핵심 질문 답하기]</strong> 일반 소프트웨어와 인공지능 소프트웨어를 구별하는 가장 큰 기준은 무엇인지 한 문장으로 쓰시오.
+    <div class="write-line"><span class="ans-block">예시: 일반 SW는 정해진 규칙대로 작동하지만, 인공지능 SW는 데이터를 학습해 자율적·유연하게 문제를 해결한다.</span></div>
+  </div>
+</section>
+
+<!-- PAGE 2: 2-1. 인공지능과 데이터 & 2-2. 분류 실습 (5~10차시) -->
+<section class="sheet">
+  <header class="ws-header">
+    <div class="ws-header-left">
+      <div class="lesson-num">02</div>
+      <div class="title-stack">
+        <div class="breadcrumb">Ⅳ. 인공지능 &gt; 2. 인공지능 시스템 활용 (5~10차시)</div>
+        <h1 class="lesson-title">인공지능과 데이터 · 분류 실습</h1>
+      </div>
+    </div>
+    <table class="info-table">
+      <tr><th colspan="2" class="info-head">부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번</th></tr>
+      <tr><td class="info-label">이름</td><td></td></tr>
+      <tr><td class="info-label">교과서</td><td class="info-val">178 ~ 189쪽</td></tr>
+    </table>
+  </header>
+
+  <div class="sec-bar">1. 인간 vs 인공지능의 학습 및 데이터의 중요성 (5~6차시)</div>
+  <div class="body-split">
+    <div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">요소</th>
+            <th style="width:42%;">설명</th>
+            <th style="width:40%;">예시</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>인간 vs AI</th>
+            <td>인간은 책이나 (<span class="ans">경험</span>)으로, 인공지능은 (<span class="ans">데이터</span>)로 학습한다.</td>
+            <td>개/고양이 사진 라벨 → 학습 모델</td>
+          </tr>
+          <tr>
+            <th>데이터의 양</th>
+            <td>학습 데이터가 (<span class="ans">많을</span>)수록 정확도가 높아진다.</td>
+            <td>고양이 이미지 1,000만 개 학습</td>
+          </tr>
+          <tr>
+            <th>다양한 특성</th>
+            <td>다양한 조건·특성을 포함해야 일반화 성능이 좋아진다.</td>
+            <td>소음·억양·사투리 포함 음성 데이터</td>
+          </tr>
+          <tr>
+            <th>데이터의 질</th>
+            <td>목적에 맞게 잘 가공·구분된 데이터일수록 정확하다.</td>
+            <td>오류 없는 정확한 라벨링</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-bar">2. 데이터 유형별 문제 해결 사례 (7차시)</div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">데이터 유형</th>
+            <th style="width:41%;">분류 모델 정의</th>
+            <th style="width:41%;">교과서 활용 사례</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>이미지</th><td>입력 이미지를 카테고리로 분류</td><td>로봇 지팡이, AI CCTV, 자동차 번호판 인식, 엑스레이 진단</td></tr>
+          <tr><th>소리</th><td>소리 특징 추출 후 비교·분류</td><td>코끼리 울음소리 추적, 새소리 파악, 보이스 피싱 탐지</td></tr>
+          <tr><th>텍스트</th><td>문장의 의미·의도를 이해해 분류</td><td>스팸 메일 분류, 가짜 뉴스 판별, 고객 리뷰 긍정/부정 분석</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sec-bar">3. 엔트리 인공지능 모델 분류 실습 정리 (5~6, 8~10차시)</div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:14%;">차시</th>
+            <th style="width:20%;">실습 주제</th>
+            <th style="width:20%;">모델 유형</th>
+            <th style="width:46%;">핵심 엔트리 블록 &amp; 조건</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>5~6차시</th>
+            <td>손 인식 체험</td>
+            <td>비디오 감지</td>
+            <td><span class="code-pill">비디오 화면 보이기</span> → <span class="code-pill">손 인식 시작하기</span> → <span class="code-pill">1번째 손의 모양 말하기</span></td>
+          </tr>
+          <tr>
+            <th>8차시</th>
+            <td>얼굴 인식<br>로봇 강아지</td>
+            <td>분류: 이미지<br>(주인/다른 사람)</td>
+            <td><span class="code-pill">학습한 모델로 분류하기</span> → 만일 <span class="code-pill">분류 결과가 주인 인가?</span> 참: 인사 / 거짓: "인식되지 않았습니다."</td>
+          </tr>
+          <tr>
+            <th>9차시</th>
+            <td>목소리 인식<br>로봇 강아지</td>
+            <td>분류: 소리<br>(손/앉아/엎드려)</td>
+            <td>클래스당 최소 (<span class="ans">5</span>)개 이상 녹음 학습 → 조건문 + <span class="code-pill">[모양으로 바꾸기]</span></td>
+          </tr>
+          <tr>
+            <th>10차시</th>
+            <td>대화 도우미<br>챗봇</td>
+            <td>분류: 텍스트<br>(날씨/시간/음악)</td>
+            <td><span class="code-pill">[한국어] 음성 인식하기</span> → <span class="code-pill">음성을 문자로 바꾼 값</span> 분류 → <span class="code-pill">현재 시각(시)/(분)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="side-panel">
+      <div class="side-title">실습 체크 &amp; O/X 퀴즈</div>
+      <div class="side-item">
+        <span class="num-circle">1</span> 엔트리 손 인식 블록에서 엄지 위로와 브이 사인은 인식하지만 '손가락 하트'는 '알 수 없음'으로 나오는 까닭은?
+        <div class="write-line"><span class="ans-block">정답: 학습 데이터가 없기 때문</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">2</span> 이미지·소리·텍스트 중 시각 장애인용 '로봇 지팡이'가 주로 활용하는 데이터는?
+        <div class="write-line"><span class="ans-block">정답: 이미지 데이터</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">3</span> 열대 우림 코끼리 울음소리 추적은 이미지 데이터 사례이다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ X</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">4</span> 모델을 테스트할 때는 학습에 쓰지 않은 새로운 데이터로 확인해야 한다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ O</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">5</span> 분류: 소리 모델은 클래스당 최소 5개 이상의 음성 데이터가 필요하다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ O</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">6</span> 챗봇에서 분류 결과가 '시간'일 때 쓰는 계산 블록은 (<span class="ans">현재 시각</span>)이다.
+      </div>
+    </aside>
+  </div>
+
+  <div class="bottom-box">
+    <strong>[실습 성찰]</strong> 내가 만든 분류 모델에서 인식률이 떨어졌던 경우와, 정확도를 높이기 위해 어떤 데이터를 더 보완했는지 기록하시오.
+    <div class="write-line"><span class="ans-block">(학생 개별 작성란)</span></div>
+  </div>
+</section>
+
+<!-- PAGE 3: 2-3. 인공지능 윤리 & 창의·융합 프로젝트 (11~13차시) -->
+<section class="sheet">
+  <header class="ws-header">
+    <div class="ws-header-left">
+      <div class="lesson-num">03</div>
+      <div class="title-stack">
+        <div class="breadcrumb">Ⅳ. 인공지능 &gt; 2-3. 인공지능 윤리 &amp; 창의·융합 프로젝트 (11~13차시)</div>
+        <h1 class="lesson-title">인공지능 윤리와 프로젝트</h1>
+      </div>
+    </div>
+    <table class="info-table">
+      <tr><th colspan="2" class="info-head">부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번</th></tr>
+      <tr><td class="info-label">이름</td><td></td></tr>
+      <tr><td class="info-label">교과서</td><td class="info-val">190 ~ 201쪽</td></tr>
+    </table>
+  </header>
+
+  <div class="sec-bar">1. 인공지능 윤리적 문제와 해결 방안 (11~12차시)</div>
+  <div class="body-split">
+    <div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">윤리적 문제</th>
+            <th style="width:43%;">의미 및 발생 원인</th>
+            <th style="width:35%;">교과서 사례</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>사생활 침해</th>
+            <td>개인 행동·시청 기록·대화가 동의 없이 수집·유출되는 문제</td>
+            <td>AI 스피커 사적 대화 유출, 챗봇 개인 정보 유출</td>
+          </tr>
+          <tr>
+            <th>학습 데이터 편향</th>
+            <td>특정 집단의 데이터가 압도적으로 많아 왜곡된 결과 도출</td>
+            <td>성별·연령 등이 치우친 AI 채용 추천</td>
+          </tr>
+          <tr>
+            <th>데이터 축적<br>과정의 편향</th>
+            <td>과거의 사회적 차별이 담긴 누적 데이터를 그대로 학습해 편향 강화</td>
+            <td>산업 스파이 전력 추천, 과거 차별 재생산</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>[윤리적 해결 방안 &amp; 원칙]</strong> ① 편견을 배제한 다양한 학습 데이터 확보 ② 알고리즘의 (<span class="ans">투명성</span>) 제공 ③ 이해관계자(개발자·사용자·관리/공급자) 모두의 책임감<br>
+        • 우리나라 AI 윤리 3대 기본 원칙: 인간의 존엄성, 사회의 (<span class="ans">공공선</span>), 기술의 합목적성
+      </div>
+
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">12차시 점검</th>
+            <th style="width:78%;">상황 분석 및 나의 해결 아이디어</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>보행자 안전<br>문제 분석</th>
+            <td>무선 이어폰·스마트폰을 보며 걷는 보행자를 카메라·센서로 감지할 때 우려되는 윤리적 문제: (<span class="ans">주변 행인의 개인 정보</span>) 무단 수집</td>
+          </tr>
+          <tr>
+            <th>A사 스팸 메일<br>오분류 사례</th>
+            <td>스팸 메일을 '일반 메일'로, 일반 메일을 '스팸 메일'로 잘못 레이블링해 학습시키면 (<span class="ans">오진(오분류)</span>) 위험과 AI (<span class="ans">신뢰도</span>) 저하가 발생한다.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-bar">2. 창의·융합 프로젝트: 인공지능 한자 마법사 (13차시)</div>
+      <table class="ws-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">디자인 싱킹</th>
+            <th style="width:78%;">프로젝트 수행 내용 (교훈: 誠實)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>1. 공감</th><td>교정 표지석 한자 교훈(誠實)을 읽지 못해 고민하는 신입생 아인이 이해</td></tr>
+          <tr><th>2. (<span class="ans">문제 정의</span>)</th><td>"어떻게 하면 한자 교훈을 쉽게 읽고 알 수 있을까?"</td></tr>
+          <tr><th>3. 해결 방법</th><td>아이디어 4가지 비교·선정 → (<span class="ans">이미지 분류</span>) 모델 적용 결정</td></tr>
+          <tr><th>4. 계획·제작</th><td><code>誠</code>→변수 <span class="code-pill">문자1</span>("성"), <code>實</code>→변수 <span class="code-pill">문자2</span>("실") 저장 → "우리 학교의 교훈은 성실입니다!" 출력</td></tr>
+          <tr><th>5. 공유·평가</th><td>모둠별 작품 발표, 상호 평가 및 개선점 도출</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="side-panel">
+      <div class="side-title">진로 탐색 &amp; 자기 진단</div>
+      <div class="side-item">
+        <span class="num-circle">1</span> 생성형 AI가 원하는 결과를 내도록 적합한 지시어를 설계·보완하는 직업은?
+        <div class="write-line"><span class="ans-block">정답: 프롬프트 엔지니어</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">2</span> 공익 목적이라도 개인 정보 무단 수집은 신중히 토론·검토해야 한다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ O</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">3</span> 저작권 워터마크를 AI로 무단 삭제하는 것은 긍정적 활용 사례다.
+        <div class="ox-box">정답: ( O , X )<span class="ox-ans">→ X</span></div>
+      </div>
+      <div class="side-item">
+        <span class="num-circle">4</span> <strong>단원 자기 진단</strong><br>
+        • AI 개념·구별: 상 / 중 / 하<br>
+        • 데이터·분류 실습: 상 / 중 / 하<br>
+        • AI 윤리 실천: 상 / 중 / 하
+      </div>
+      <div class="side-item">
+        <span class="num-circle">5</span> <strong>나의 AI 역량 위치</strong><br>
+        □ 초심자 □ 준전문가 □ 전문가
+      </div>
+    </aside>
+  </div>
+
+  <div class="bottom-box">
+    <strong>[나의 인공지능 윤리 다짐]</strong> 앞으로 인공지능을 개발하거나 활용할 때 내가 반드시 지킬 약속을 한 문장으로 적으시오.
+    <div class="write-line"><span class="ans-block">(학생 개별 작성란)</span></div>
+  </div>
+</section>
+
+<script>
+  const toggleBtn = document.getElementById("toggleAnsBtn");
+  const printBtn = document.getElementById("printBtn");
+
+  toggleBtn.addEventListener("click", () => {
+    const shown = document.body.classList.toggle("show-answers");
+    toggleBtn.classList.toggle("active", shown);
+    toggleBtn.textContent = shown ? "🙈 정답 숨기기" : "👁 정답 보기";
+  });
+
+  printBtn.addEventListener("click", () => {
+    window.print();
+  });
+</script>
+</body>
+</html>
