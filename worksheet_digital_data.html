@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부설중학교 정보 활동지 - 1. 디지털 데이터의 표현</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #e5e7eb;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* A4 용지 비율 스타일 */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12mm auto;
+      padding: 12mm 13mm;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+    }
+
+    /* 빈칸 스타일 (손글씨용) */
+    .blank {
+      display: inline-block;
+      min-width: 48px;
+      border-bottom: 1.5px solid #475569;
+      text-align: center;
+      font-weight: 700;
+      color: transparent; /* 기본: 학생용 숨김 */
+      padding: 0 3px;
+      margin: 0 1px;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .blank.sm { min-width: 30px; }
+    .blank.lg { min-width: 72px; }
+    .blank.xl { min-width: 100px; }
+
+    /* 괄호와 빈칸이 줄바꿈으로 쪼개지지 않도록 묶음 처리 */
+    .bw {
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    /* 교사용 정답 보기 모드 */
+    body.show-answers .blank {
+      color: #dc2626;
+      border-bottom-color: #dc2626;
+    }
+    .ans-text { display: none; color: #dc2626; font-weight: 700; }
+    body.show-answers .ans-text { display: inline; }
+
+    /* 표 테두리 통일 (첨부 이미지 스타일) */
+    .ws-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .ws-table th, .ws-table td {
+      border: 1px solid #94a3b8;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .ws-table thead th {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 800;
+      text-align: center;
+    }
+    .ws-table .label-col {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      color: #334155;
+    }
+
+    /* 오른쪽 사이드 퀴즈 박스 */
+    .side-panel {
+      background-color: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    /* 인쇄 설정 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-page {
+        margin: 0 !important;
+        box-shadow: none !important;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+      }
+      .a4-page:last-of-type {
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 컨트롤 바 (인쇄 시 숨김) -->
+  <div class="no-print sticky top-0 z-50 bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md">
+    <div class="flex items-center gap-2 text-sm font-bold">
+      <span class="px-2 py-0.5 rounded bg-sky-500 text-xs">A4 인쇄용</span>
+      <span>부설중학교 2학년 정보 · Ⅱ-1. 디지털 데이터의 표현 (학생용 활동지)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="toggleAnsBtn" type="button"
+        class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold transition">
+        👁 교사용 정답 보기
+      </button>
+      <button type="button" onclick="window.print()"
+        class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold transition">
+        🖨 인쇄 / PDF 저장
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 1: 1차시 데이터의 이해 + 2차시 비트/문자/이미지 + 이진수 기초 -->
+  <!-- ========================================================= -->
+  <div class="a4-page">
+    <!-- 상단 헤더 (첨부 이미지 스타일: 좌 단원·페이지 / 우 학교·학번·이름) -->
+    <header class="flex items-stretch justify-between gap-3 border-b-2 border-slate-700 pb-2.5">
+      <div class="flex items-center gap-2.5 flex-1">
+        <div class="text-4xl font-black text-slate-400 leading-none tracking-tighter select-none">01</div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 leading-tight">
+            Ⅱ. 데이터 &gt; 1. 디지털 데이터의 표현 &gt; 1-1. 데이터의 이해 · 1-2. 데이터의 표현
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight mt-0.5">
+            데이터의 이해와 디지털 표현(비트)
+          </h1>
+        </div>
+      </div>
+
+      <!-- 학생 인적사항 표 -->
+      <table class="border-collapse text-[11px] shrink-0 w-[68mm]">
+        <tr>
+          <td colspan="2" class="border border-slate-500 bg-slate-100 font-extrabold text-center py-0.5 text-slate-800">
+            부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번
+          </td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center w-14 py-0.5">이름</td>
+          <td class="border border-slate-500 py-0.5 px-2"></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center py-0.5">교과서</td>
+          <td class="border border-slate-500 py-0.5 text-center font-semibold">50 ~ 55쪽</td>
+        </tr>
+      </table>
+    </header>
+
+    <!-- 본문 2단 레이아웃 -->
+    <div class="grid grid-cols-12 gap-3 flex-1">
+      <!-- 왼쪽 (8칸): 핵심 개념 정리 표 -->
+      <div class="col-span-8 flex flex-col gap-3">
+        <!-- 1. 아날로그 vs 디지털 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">1. 데이터의 이해: 아날로그 vs. 디지털</h2>
+          <p class="text-[11px] text-slate-700 mb-1.5">
+            • <b>데이터(Data):</b> 숫자, 문자, 이미지, 소리, 동영상 등 다양한 형태로 표현된 (<span class="blank lg">사실이나 기록</span>)
+          </p>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-16">구분</th>
+                <th class="w-[44%]">아날로그 (Analog)</th>
+                <th class="w-[44%]">디지털 (Digital)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">표현<br/>방식</td>
+                <td>시간, 온도처럼 끊어짐 없이 (<span class="blank">연속적인</span>) 값으로 표현</td>
+                <td>분·초, 1℃/0.5℃처럼 (<span class="blank lg">띄엄띄엄 떨어진</span>) 값으로 표현 (컴퓨터는 <b>0과 1</b> 사용)</td>
+              </tr>
+              <tr>
+                <td class="label-col">생활<br/>예시</td>
+                <td>시곗바늘 시계, 수은식 온도계, LP판, 필름 카메라</td>
+                <td>디지털 시계, 디지털 체온계, 스마트폰 스트리밍, (<span class="blank">인터넷 뉴스</span>)</td>
+              </tr>
+              <tr>
+                <td class="label-col">장점·<br/>단점</td>
+                <td>원래 정보에 가까우나 (<span class="blank">노이즈(잡음)</span>)에 약하고 복제 시 변형됨</td>
+                <td>일정 간격으로 끊어 측정해 정보 손실이 생길 수 있으나, <b>노이즈에 강하고 안정적</b>임</td>
+              </tr>
+              <tr>
+                <td class="label-col">디지털<br/>가치</td>
+                <td colspan="2">
+                  조선왕조실록 웹 검색, 구례군 스마트 화장실 QR·센서, 스포츠 선수 데이터 분석, (<span class="blank lg">맞춤형 추천</span>) 서비스 등 새로운 가치를 창출함
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. 비트와 이진수 원리 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">2. 컴퓨팅 시스템의 데이터 표현 단위: 비트(bit)</h2>
+          <table class="ws-table">
+            <tbody>
+              <tr>
+                <td class="label-col w-20">비트(bit)</td>
+                <td>디지털 데이터의 기본 단위로, (<span class="blank sm">0</span>) 또는 (<span class="blank sm">1</span>) 두 가지 상태를 표현함.</td>
+              </tr>
+              <tr>
+                <td class="label-col">표현<br/>가짓수</td>
+                <td>
+                  비트가 <b>n개</b>일 때 <b>2ⁿ개</b>의 데이터를 표현할 수 있음.<br/>
+                  • 1비트 = <span class="blank sm">2</span>개 &nbsp;&nbsp;
+                  • 2비트 = <span class="blank sm">4</span>개 &nbsp;&nbsp;
+                  • 3비트 = <span class="blank sm">8</span>개 &nbsp;&nbsp;
+                  • 5비트 = <span class="blank sm">32</span>개
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">생활 비유</td>
+                <td>봉수대 2개로 4가지 신호(00, 01, 10, 11) 보내기, 손가락 5개를 접고(0) 펴서(1) 32가지 손 모양 만들기</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. 이진수 집중 변환 연습 (학생들이 약한 부분 집중 배치!) -->
+        <div class="flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-[13px] font-extrabold text-indigo-900">3. [집중 연습] 이진수 ↔ 십진수 변환 (총 8문제)</h2>
+            <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">자릿값(가중치): 16 - 8 - 4 - 2 - 1</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 flex-1">
+            <!-- (1) 10진수 -> 2진수 -->
+            <div class="border border-slate-400 rounded p-2 bg-slate-50/40">
+              <div class="text-[11px] font-extrabold text-slate-800 border-b border-slate-300 pb-1 mb-1.5">
+                (1) 10진수를 2진수로 바꾸기 <span class="font-normal text-slate-500">(2로 나누기)</span>
+              </div>
+              <div class="space-y-2 text-[11px]">
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>① <b>13</b><sub>(10)</sub></span><span>= (<span class="blank">1101</span>)<sub>(2)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">13=8+4+1</span></div>
+                </div>
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>② <b>19</b><sub>(10)</sub></span><span>= (<span class="blank">10011</span>)<sub>(2)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">19=16+2+1</span></div>
+                </div>
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>③ <b>26</b><sub>(10)</sub></span><span>= (<span class="blank">11010</span>)<sub>(2)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">26=16+8+2</span></div>
+                </div>
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>④ <b>42</b><sub>(10)</sub></span><span>= (<span class="blank">101010</span>)<sub>(2)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">42=32+8+2</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- (2) 2진수 -> 10진수 -->
+            <div class="border border-slate-400 rounded p-2 bg-slate-50/40">
+              <div class="text-[11px] font-extrabold text-slate-800 border-b border-slate-300 pb-1 mb-1.5">
+                (2) 2진수를 10진수로 바꾸기 <span class="font-normal text-slate-500">(가중치 합)</span>
+              </div>
+              <div class="space-y-2 text-[11px]">
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>⑤ <b>1010</b><sub>(2)</sub></span><span>= (<span class="blank sm">10</span>)<sub>(10)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">8+2 = 10</span></div>
+                </div>
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>⑥ <b>1100</b><sub>(2)</sub></span><span>= (<span class="blank sm">12</span>)<sub>(10)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">8+4 = 12</span></div>
+                </div>
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>⑦ <b>10101</b><sub>(2)</sub></span><span>= (<span class="blank sm">21</span>)<sub>(10)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">16+4+1 = 21</span></div>
+                </div>
+                <div class="bg-white border border-slate-300 rounded p-1.5">
+                  <div class="flex justify-between font-bold"><span>⑧ <b>11110</b><sub>(2)</sub></span><span>= (<span class="blank sm">30</span>)<sub>(10)</sub></span></div>
+                  <div class="h-7 border-t border-dashed border-slate-200 mt-1 text-[9px] text-slate-400">풀이: <span class="ans-text">16+8+4+2 = 30</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽 (4칸): 핵심 확인 문제 사이드 패널 -->
+      <aside class="col-span-4 side-panel flex flex-col gap-3">
+        <div class="text-xs font-extrabold text-sky-900 border-b border-sky-300 pb-1">
+          ✔ 개념 쏙쏙! 확인 문제
+        </div>
+
+        <p><b>❶</b> 숫자, 문자, 이미지, 소리, 동영상 등 다양한 형태로 표현하는 사실이나 기록을 <span class="bw">(<span class="blank">데이터</span>)</span>(이)라고 한다.</p>
+
+        <p><b>❷</b> <span class="bw">(<span class="blank">아날로그</span>)</span>은(는) 연속적인 값으로 표현하는 방식이며, <span class="bw">(<span class="blank">디지털</span>)</span>은(는) 서로 구분되는 값으로 표현하는 방식이다.</p>
+
+        <p><b>❸</b> 컴퓨팅 시스템에서 처리하는 디지털 데이터의 기본 단위는 <span class="bw">(<span class="blank sm">비트</span>)</span>이고, <b>0</b> 또는 <b>1</b>로 표현한다.</p>
+
+        <p><b>❹</b> <b>O / X 문제</b> (맞으면 O, 틀리면 X)</p>
+        <div class="space-y-2 pl-1 text-[10.5px]">
+          <div class="flex justify-between gap-1">
+            <span>(1) 수은 온도계는 디지털 방식이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(2) 디지털은 노이즈에 강하고 안정적이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(3) 4비트로 표현 가능한 가짓수는 8개이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(4) 종이 신문→인터넷 뉴스는 디지털 전환이다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+        </div>
+
+        <div class="mt-auto bg-white rounded border border-sky-200 p-2 text-[10px] leading-snug text-slate-600">
+          <b class="text-sky-800">💡 2진수 변환 꿀팁!</b><br/>
+          • <b>10→2진수:</b> 2로 계속 나누고 <b>나머지를 아래에서 위로</b> 적기<br/>
+          • <b>2→10진수:</b> 1이 있는 자리의 가중치(<b>32, 16, 8, 4, 2, 1</b>)만 더하기
+        </div>
+      </aside>
+    </div>
+
+    <footer class="text-[10px] text-slate-400 flex justify-between border-t border-slate-200 pt-1">
+      <span>부설중학교 2학년 정보 · 활동지 (1 / 2)</span>
+      <span>Ⅱ. 데이터 &gt; 1. 디지털 데이터의 표현</span>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 2: 2차시 문자·이미지 + 3차시 소리·동영상 + 중단원 정리 -->
+  <!-- ========================================================= -->
+  <div class="a4-page">
+    <!-- 상단 헤더 -->
+    <header class="flex items-stretch justify-between gap-3 border-b-2 border-slate-700 pb-2.5">
+      <div class="flex items-center gap-2.5 flex-1">
+        <div class="text-4xl font-black text-slate-400 leading-none tracking-tighter select-none">02</div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 leading-tight">
+            Ⅱ. 데이터 &gt; 1. 디지털 데이터의 표현 &gt; 1-2. 문자·이미지·소리·동영상
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight mt-0.5">
+            문자·이미지·소리·동영상의 디지털 표현
+          </h1>
+        </div>
+      </div>
+
+      <table class="border-collapse text-[11px] shrink-0 w-[68mm]">
+        <tr>
+          <td colspan="2" class="border border-slate-500 bg-slate-100 font-extrabold text-center py-0.5 text-slate-800">
+            부설중학교 2학년 ( &nbsp;&nbsp; )반 ( &nbsp;&nbsp; )번
+          </td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center w-14 py-0.5">이름</td>
+          <td class="border border-slate-500 py-0.5 px-2"></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-500 bg-slate-50 font-bold text-center py-0.5">교과서</td>
+          <td class="border border-slate-500 py-0.5 text-center font-semibold">56 ~ 61쪽</td>
+        </tr>
+      </table>
+    </header>
+
+    <!-- 본문 2단 레이아웃 -->
+    <div class="grid grid-cols-12 gap-3 flex-1">
+      <!-- 왼쪽 (8칸) -->
+      <div class="col-span-8 flex flex-col gap-3">
+        <!-- 1. 문자 & 이미지 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">4. 문자와 이미지의 디지털 표현</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-16">영역</th>
+                <th>핵심 개념 및 특징</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">문자<br/>표현</td>
+                <td>
+                  • <b>아스키(ASCII) 코드:</b> <b>7비트</b>(128개)로 영문·숫자·특수문자 표현 (한글·한자 불가)<br/>
+                  • <b>유니코드(Unicode):</b> 한글 11,172자, 한자, 이모티콘 등 (<span class="blank lg">전 세계 문자</span>) 표현
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">이미지<br/>표현</td>
+                <td>
+                  • <b>화소(pixel):</b> 디지털 이미지를 이루는 작은 (<span class="blank sm">점</span>)<br/>
+                  • <b>비트와 색상:</b> 1비트=2색, 2비트=<span class="blank sm">4</span>색 (비트 수가 많을수록 색이 다양함)<br/>
+                  • <b>해상도:</b> 가로×세로 화소 수로, 이미지의 (<span class="blank lg">세밀한 정도</span>)를 나타냄
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. 7x7 픽셀 아트 해독 -->
+        <div class="border border-slate-400 rounded p-2.5 bg-slate-50/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold text-slate-800">활동 1. 2비트 코드(00=흰색, 01=검정, 10=주황)로 그림 완성하기</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <!-- 왼쪽 코드 표 -->
+            <div class="font-mono text-[10px] leading-relaxed bg-white border border-slate-300 rounded px-2.5 py-1.5 tracking-wider">
+              00 01 01 01 00<br/>
+              01 00 01 00 01<br/>
+              01 00 10 00 01<br/>
+              01 00 00 00 01<br/>
+              00 10 00 10 00
+            </div>
+            <!-- 오른쪽 5x5 손으로 색칠할 격자 -->
+            <table class="border-collapse">
+              <tbody>
+                <tr><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td></tr>
+                <tr><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td></tr>
+                <tr><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td></tr>
+                <tr><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td></tr>
+                <tr><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td><td class="w-6 h-6 border border-slate-500"></td></tr>
+              </tbody>
+            </table>
+            <div class="text-[10px] text-slate-600 leading-snug">
+              <b>색상 규칙</b><br/>
+              • 00 → 흰색<br/>
+              • 01 → 검정색<br/>
+              • 10 → 주황색<br/>
+              <span class="ans-text text-[10px] block mt-1">정답: 작은 펭귄 얼굴!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 소리 & 동영상 -->
+        <div>
+          <h2 class="text-[13px] font-extrabold text-slate-900 mb-1">5. 소리와 동영상의 디지털 표현</h2>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th class="w-16">구분</th>
+                <th>디지털 변환 원리 및 특징</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-col">소리<br/>(3단계)</td>
+                <td>
+                  ① (<span class="blank">표본화</span>): 일정한 시간 간격으로 소리 파형 값을 추출<br/>
+                  ② (<span class="blank">양자화</span>): 추출한 값을 가장 가까운 <b>정수</b>로 근사화<br/>
+                  ③ (<span class="blank">부호화</span>): 양자화된 정수 값을 <b>0과 1의 비트</b>로 변환<br/>
+                  <span class="text-slate-600">※ 간격이 좁고 정수 범위가 클수록 고음질이지만 <b>용량도 커짐</b></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="label-col">동영상<br/>(FPS)</td>
+                <td>
+                  • 정지된 이미지(<span class="blank">프레임</span>)를 빠르게 연속 재생해 움직임을 표현<br/>
+                  • <b>FPS(Frames Per Second):</b> 1초에 재생하는 프레임 수 (영화 24FPS)<br/>
+                  • FPS가 높을수록 움직임이 더욱 (<span class="blank">부드럽게</span>) 보임
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 4. 스스로 점검 -->
+        <div class="mt-auto border border-slate-300 rounded p-2.5 bg-amber-50/50 text-[11px]">
+          <div class="font-extrabold text-amber-900 mb-1">📝 오늘 수업 후 나의 한 줄 정리 (성찰하기)</div>
+          <div class="h-9 border-b border-dashed border-amber-400"></div>
+        </div>
+      </div>
+
+      <!-- 오른쪽 (4칸): 핵심 확인 문제 -->
+      <aside class="col-span-4 side-panel flex flex-col gap-3">
+        <div class="text-xs font-extrabold text-sky-900 border-b border-sky-300 pb-1">
+          ✔ 개념 쏙쏙! 확인 문제
+        </div>
+
+        <p><b>❺</b> <span class="bw">(<span class="blank lg">아스키 코드</span>)</span>은(는) 7비트로 알파벳·숫자 등을 표현하고, <span class="bw">(<span class="blank">유니코드</span>)</span>은(는) 전 세계의 모든 문자를 표현하는 표준 코드이다.</p>
+
+        <p><b>❻</b> 이미지를 이루는 작은 점을 <span class="bw">(<span class="blank sm">화소</span>)</span>(이)라고 하며, 이미지의 세밀한 정도를 <span class="bw">(<span class="blank">해상도</span>)</span>(이)라고 한다.</p>
+
+        <p><b>❼</b> 소리를 디지털로 바꾸는 3단계 순서를 쓰시오.<br/>
+          <span class="bw">(<span class="blank sm">표본화</span>) → (<span class="blank sm">양자화</span>) → (<span class="blank sm">부호화</span>)</span>
+        </p>
+
+        <p><b>❽</b> 1초에 연속 재생하는 정지 이미지의 수를 무엇이라고 하는가?<br/>
+          → <span class="bw">(<span class="blank xl">FPS(초당 프레임 수)</span>)</span>
+        </p>
+
+        <p><b>❾ O / X 문제</b></p>
+        <div class="space-y-2 pl-1 text-[10.5px]">
+          <div class="flex justify-between gap-1">
+            <span>(1) 아스키 코드로 한글을 표현할 수 있다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(2) 화소당 비트 수가 많으면 색이 다양하다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">O</span><span class="print-space">O / X</span> )</span>
+          </div>
+          <div class="flex justify-between gap-1">
+            <span>(3) 표본화 간격이 좁을수록 용량이 작아진다.</span>
+            <span class="shrink-0 font-bold">( <span class="ans-text">X</span><span class="print-space">O / X</span> )</span>
+          </div>
+        </div>
+
+        <div class="mt-auto bg-white rounded border border-emerald-200 p-2 text-[10px] leading-snug text-slate-600">
+          <b class="text-emerald-800">🏆 중단원 체크리스트</b><br/>
+          □ 아날로그와 디지털 차이를 알 수 있다.<br/>
+          □ 10진수와 2진수를 서로 바꿀 수 있다.<br/>
+          □ 문자·이미지·소리·동영상 원리를 설명할 수 있다.
+        </div>
+      </aside>
+    </div>
+
+    <footer class="text-[10px] text-slate-400 flex justify-between border-t border-slate-200 pt-1">
+      <span>부설중학교 2학년 정보 · 활동지 (2 / 2)</span>
+      <span>Ⅱ. 데이터 &gt; 1. 디지털 데이터의 표현</span>
+    </footer>
+  </div>
+
+  <script>
+    // 교사용 정답 보기/가리기 토글
+    const toggleBtn = document.getElementById('toggleAnsBtn');
+    toggleBtn.addEventListener('click', () => {
+      const showing = document.body.classList.toggle('show-answers');
+      toggleBtn.textContent = showing ? '🙈 정답 숨기기 (학생용)' : '👁 교사용 정답 보기';
+      toggleBtn.className = showing
+        ? 'px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold transition'
+        : 'px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold transition';
+    });
+  </script>
+</body>
+</html>

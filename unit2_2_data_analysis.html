@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중학교 정보 · Ⅱ. 데이터 &gt; 2. 데이터의 수집과 분석 | 부설중 안성진</title>
+  <style>
+    /* ==========================================================================
+       1. 파스텔 톤 디자인 토큰 (구글 사이트 삽입 & 전자칠판 가독성 최적화)
+       ========================================================================== */
+    :root {
+      --bg: #f4f7fc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+
+      --primary: #4f7df3;
+      --primary-soft: #eef3ff;
+      --primary-dark: #3761cc;
+      --mint: #10b981;
+      --mint-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --rose: #f43f5e;
+      --rose-soft: #fff1f2;
+      --purple: #8b5cf6;
+      --purple-soft: #f5f3ff;
+      --sky: #0ea5e9;
+      --sky-soft: #f0f9ff;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #f0f5fc 0%, #f7f9fc 45%, #f3f6fb 100%);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; transition: all 0.2s ease; }
+
+    /* ==========================================================================
+       2. 상단 고정 헤더 & 1~7차시 탭 메뉴
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6b93ff, #8b75f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 10px rgba(79, 125, 243, 0.25);
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+    .author-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid #d5e2ff;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .btn-header:hover { background: var(--primary-soft); border-color: #c7d7fe; color: var(--primary-dark); }
+
+    .lesson-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
+    .lesson-tab {
+      flex: 0 0 auto;
+      padding: 7px 14px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lesson-tab:hover { background: var(--primary-soft); color: var(--primary-dark); }
+    .lesson-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(79, 125, 243, 0.28);
+    }
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--primary-dark);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .lesson-tab.active .tab-num { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+    /* ==========================================================================
+       3. 메인 컨테이너 & 공통 섹션 카드
+       ========================================================================== */
+    .main-container { max-width: 1240px; margin: 0 auto; padding: 20px 18px 56px; }
+    .lesson-panel { display: none; flex-direction: column; gap: 20px; animation: fadeSlideUp 0.3s ease; }
+    .lesson-panel.active { display: flex; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lesson-hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 100%);
+      border: 1px solid #dce6fa;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .hero-meta {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .lesson-hero h2 { font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .lesson-hero .hero-goal { color: var(--text-muted); font-size: 1rem; }
+    .hero-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+    .section-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .badge-open { background: var(--amber-soft); color: #b45309; }
+    .badge-concept { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-lab { background: var(--purple-soft); color: #6d28d9; }
+    .badge-quiz { background: var(--mint-soft); color: #047857; }
+    .badge-sum { background: var(--sky-soft); color: #0369a1; }
+
+    .open-story {
+      background: linear-gradient(135deg, #fffdf5 0%, #fff7e6 100%);
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+    .open-question {
+      background: #fff;
+      border-left: 5px solid var(--amber);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: #92400e;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 1024px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } .section-card { padding: 18px; } }
+
+    .info-card {
+      background: #f9fbff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .info-card h4 { font-size: 1rem; font-weight: 800; color: #0f172a; }
+    .info-card p { font-size: 0.92rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-action {
+      padding: 9px 15px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-action:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .btn-action.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-mint { background: var(--mint); border-color: var(--mint); color: #fff; }
+    .btn-mint:hover { background: #059669; color: #fff; }
+    .btn-rose { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-rose:hover { background: #e11d48; color: #fff; }
+
+    .btn-entry {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      margin-top: 12px;
+      border-radius: 12px;
+      background: #03c75a;
+      border: 1.5px solid #02b150;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(3, 199, 90, 0.25);
+    }
+    .btn-entry:hover { background: #02b150; transform: translateY(-1px); }
+
+    .lab-stage {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    /* 퀴즈 & 핵심 정리 */
+    .quiz-list { display: flex; flex-direction: column; gap: 12px; }
+    .quiz-item { background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 18px; }
+    .quiz-q { font-size: 0.98rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .quiz-options { margin: 6px 0 10px; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--text-muted); font-size: 0.93rem; }
+    .btn-answer {
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: var(--mint-soft);
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .quiz-ans {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #fff;
+      border-left: 4px solid var(--mint);
+      font-size: 0.92rem;
+    }
+    .quiz-ans.show { display: block; }
+
+    .summary-banner {
+      background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .lesson-footer-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .btn-nav {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-nav:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ==========================================================================
+       4. 시뮬레이터 전용 스타일
+       ========================================================================== */
+    .doc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 1024px) { .doc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .doc-grid { grid-template-columns: 1fr; } }
+    .doc-card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 11px; transition: all 0.25s ease; }
+    .doc-tag { font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); display: inline-block; margin-bottom: 5px; }
+    .doc-title { font-size: 0.88rem; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+    .doc-desc { font-size: 0.78rem; color: var(--text-muted); }
+    .doc-card.filtered-out { opacity: 0.2; transform: scale(0.94); filter: grayscale(1); }
+    .doc-card.matched { border-color: var(--primary); background: #f5f8ff; }
+
+    .photo-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .photo-group-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .photo-group-title { font-weight: 800; font-size: 0.92rem; color: var(--primary-dark); margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    .photo-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .photo-card { background: var(--surface-soft); border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px; text-align: center; }
+    .photo-card .emoji { font-size: 1.45rem; display: block; margin-bottom: 3px; }
+    .photo-card .p-title { font-size: 0.78rem; font-weight: 700; }
+    .photo-card .p-meta { font-size: 0.68rem; color: var(--text-muted); }
+
+    .data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 0.9rem; }
+    .data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+    .data-table th { background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; }
+    .data-table tr.highlight-row td { background: #fef3c7 !important; font-weight: 800; color: #92400e; }
+    .data-table td.highlight-cell { background: #fee2e2; color: #b91c1c; font-weight: 800; animation: blinkRed 0.9s infinite; }
+    .data-table td.cleaned-cell { background: #ecfdf5; color: #047857; font-weight: 800; }
+    @keyframes blinkRed { 0%, 100% { background: #fee2e2; } 50% { background: #fca5a5; } }
+
+    .entry-box {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+    .entry-box h4 { color: #065f46; font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+    .entry-box p { color: #1e293b; font-size: 0.93rem; }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 고정 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon">정</div>
+          <h1 class="brand-title">중학교 정보 · Ⅱ. 데이터 &gt; 2. 데이터의 수집과 분석</h1>
+          <span class="author-badge">부설중 안성진</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-header" id="btnToggleAllAns" onclick="toggleAllAnswers()">✅ 전체 정답 열기/닫기</button>
+          <button type="button" class="btn-header" id="btnFullscreen" onclick="toggleFullscreen()">⛶ 전체화면</button>
+        </div>
+      </div>
+
+      <nav class="lesson-tabs" aria-label="차시 메뉴">
+        <button type="button" class="lesson-tab active" data-lesson="1" onclick="goLesson(1)"><span class="tab-num">1</span>데이터 수집</button>
+        <button type="button" class="lesson-tab" data-lesson="2" onclick="goLesson(2)"><span class="tab-num">2</span>주의점·관리</button>
+        <button type="button" class="lesson-tab" data-lesson="3" onclick="goLesson(3)"><span class="tab-num">3</span>구조화 방법</button>
+        <button type="button" class="lesson-tab" data-lesson="4" onclick="goLesson(4)"><span class="tab-num">4</span>구조화 실습</button>
+        <button type="button" class="lesson-tab" data-lesson="5" onclick="goLesson(5)"><span class="tab-num">5</span>전처리 과정</button>
+        <button type="button" class="lesson-tab" data-lesson="6" onclick="goLesson(6)"><span class="tab-num">6</span>데이터 시각화</button>
+        <button type="button" class="lesson-tab" data-lesson="7" onclick="goLesson(7)"><span class="tab-num">7</span>분석 프로젝트</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- 1차시 -->
+    <section class="lesson-panel active" id="lesson-1">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">1차시 · 교과서 64~65쪽 · 45분</span>
+          <h2>데이터 수집의 중요성과 4가지 방법</h2>
+          <p class="hero-goal">문제 해결에서 데이터 수집의 역할을 이해하고, 상황에 적합한 수집 방법을 선택할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">🔎</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-open">생각 열기</span> 학령 인구 감소 뉴스</h3>
+        <div class="open-story">뉴스에서 <strong>“학령 인구 감소로 문을 닫는 학교가 늘어나고 있습니다.”</strong>라는 보도를 본 두 학생이 우리 학교 학년별 학생 수와 우리 동네 연령별 인구수를 알아보려 합니다.</div>
+        <div class="open-question">❓ 우리나라의 인구 변화와 내가 사는 지역의 인구 변화를 조사하려면 어떤 데이터를 수집해야 할까?</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-concept">핵심 개념</span> 데이터 수집 방법 4가지</h3>
+        <div class="grid-4">
+          <div class="info-card"><h4>1. 관찰</h4><p>눈으로 보거나 센서로 직접 측정하여 수집합니다.</p></div>
+          <div class="info-card"><h4>2. 설문 조사</h4><p>질문지를 배포해 주관적 생각·선호도를 수집합니다.</p></div>
+          <div class="info-card"><h4>3. 웹 검색</h4><p>검색 연산자("", +, -, |)와 웹크롤링을 활용합니다.</p></div>
+          <div class="info-card"><h4>4. 공공 데이터</h4><p>공공 기관이 공개한 자료(jumin.mois.go.kr)를 활용합니다.</p></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-lab">시뮬레이터</span> 검색 연산자("", +, -, |) 필터링</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-action active" onclick="filterDocs('all', this)">전체 문서 (10)</button>
+          <button type="button" class="btn-action" onclick="filterDocs('exact', this)">"인구 감소" (정확한 일치)</button>
+          <button type="button" class="btn-action" onclick="filterDocs('plus', this)">+학령 (필수 포함)</button>
+          <button type="button" class="btn-action" onclick="filterDocs('minus', this)">-감소 (제외)</button>
+          <button type="button" class="btn-action" onclick="filterDocs('or', this)">서울 | 부산 (하나 이상)</button>
+        </div>
+        <p id="l1Count" style="font-size:0.9rem; font-weight:700; color:var(--primary-dark); margin-bottom:10px;">일치하는 문서: 10 / 10</p>
+        <div class="lab-stage"><div class="doc-grid" id="docGrid"></div></div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 다음 중 데이터의 수집 방법 4가지에 해당하지 않는 것은?</div>
+            <div class="quiz-options"><span>① 관찰</span><span>② 설문 조사</span><span>③ 웹 검색</span><span>④ 데이터 암호화</span><span>⑤ 공공 데이터 활용</span></div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: ④ 데이터 암호화</strong> — 데이터 수집 방법은 관찰, 설문 조사, 웹 검색, 공공 데이터 활용 4가지입니다.</div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 사람들의 주관적인 생각이나 선호도를 효율적으로 수집할 때 가장 적합한 방법은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 설문 조사</strong> — 질문지를 배포해 주관적 의견을 모으는 데 적합합니다.</div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 웹 검색에서 특정 단어를 제외하고 싶을 때 단어 앞에 붙이는 연산자는?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: -</strong> — ""(정확한 일치), +(필수 포함), -(제외), |(하나 이상 포함).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 문제에 적합한 데이터를 수집하면 직관보다 객관적이고 합리적인 결정을 내릴 수 있습니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" disabled>← 이전 차시</button>
+        <button type="button" class="btn-nav" onclick="goLesson(2)">다음 차시 (2차시) →</button>
+      </div>
+    </section>
+
+    <!-- 2차시 -->
+    <section class="lesson-panel" id="lesson-2">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">2차시 · 교과서 66~67쪽 · 45분</span>
+          <h2>데이터 수집 시 주의할 점과 분류·관리</h2>
+          <p class="hero-goal">수집한 데이터를 4가지 기준으로 검증하고, 폴더 구조와 메타 데이터로 관리할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">🗂️</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-open">생각 열기</span> 믿고 쓸 수 있는 자료일까?</h3>
+        <div class="open-story">내려받은 인구 파일에 연령별 인구가 빠져 있거나 10년 전 자료라면 어떤 문제가 생길까요?</div>
+        <div class="open-question">❓ 수집한 데이터가 내 문제를 해결하는 데 정말 믿고 쓸 수 있는 자료인지 어떻게 확인할까?</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-concept">핵심 개념</span> 주의할 점 4가지</h3>
+        <div class="grid-4">
+          <div class="info-card"><h4>1. 목적 적합성</h4><p>문제와 관련성이 높은 데이터인지 검토합니다.</p></div>
+          <div class="info-card"><h4>2. 정확성·신뢰성</h4><p>오류 여부와 출처를 확인하고 교차 검증합니다.</p></div>
+          <div class="info-card"><h4>3. 충분성·비편향성</h4><p>양이 충분하고 한쪽으로 치우치지 않아야 합니다.</p></div>
+          <div class="info-card"><h4>4. 최신성</h4><p>빠르게 변하는 현실을 반영한 자료인지 봅니다.</p></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-lab">시뮬레이터</span> 폴더 구조(고정) vs 메타 데이터(실시간 재배치)</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-action active" onclick="renderPhotos('folder', this)">📁 폴더 구조 (단일 기준)</button>
+          <button type="button" class="btn-action" onclick="renderPhotos('date', this)">📅 날짜별 보기</button>
+          <button type="button" class="btn-action" onclick="renderPhotos('place', this)">📍 장소별 보기</button>
+          <button type="button" class="btn-action" onclick="renderPhotos('person', this)">👥 인물별 보기</button>
+        </div>
+        <div class="lab-stage"><div class="photo-groups" id="photoGroups"></div></div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 데이터 수집 시 주의할 점으로 옳지 않은 것은?</div>
+            <div class="quiz-options"><span>① 목적에 맞아야 한다.</span><span>② 출처가 불명확해도 양이 많으면 쓴다.</span><span>③ 편향되지 않아야 한다.</span><span>④ 최신 자료인지 확인한다.</span></div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: ②</strong> — 출처와 오류 여부를 반드시 교차 검증해야 합니다.</div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 사진의 용량, 촬영 날짜, 장소, 인물처럼 '데이터에 대한 정보를 설명하는 데이터'는?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 메타 데이터</strong> — 다양한 기준으로 데이터를 분류·관리할 수 있게 해줍니다.</div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 데이터를 분류하고 관리하는 두 가지 대표적인 방법은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 폴더 구조 활용, 메타 데이터 활용</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 4가지 검증 기준으로 신뢰성을 확인하고, 폴더 구조와 메타 데이터로 효율적으로 관리합니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" onclick="goLesson(1)">← 이전 차시 (1차시)</button>
+        <button type="button" class="btn-nav" onclick="goLesson(3)">다음 차시 (3차시) →</button>
+      </div>
+    </section>
+
+    <!-- 3차시 -->
+    <section class="lesson-panel" id="lesson-3">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">3차시 · 교과서 68~69쪽 · 45분</span>
+          <h2>데이터 구조화의 의미와 4가지 방법</h2>
+          <p class="hero-goal">리스트, 표, 트리, 그래프의 특징과 활용 사례를 구분할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">🧱</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-open">생각 열기</span> 흩어진 생일 쪽지</h3>
+        <div class="open-story">반 친구들에게 생일을 물어보니 쪽지가 사방에 쌓여 누가 언제 생일인지 찾기 어렵습니다.</div>
+        <div class="open-question">❓ 친구들의 생일 데이터를 한눈에 알아보기 쉽게 하려면 어떤 방법으로 표현해야 할까?</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-concept">핵심 개념</span> 데이터 구조화 4가지 비교 카드</h3>
+        <div class="grid-4">
+          <div class="info-card"><h4>📋 리스트</h4><p>1개 속성 기준으로 정렬해 나열 (예: 오늘 할 일 목록)</p></div>
+          <div class="info-card"><h4>📊 표(테이블)</h4><p>행(대상)과 열(속성)으로 정리 (예: 친구 명단)</p></div>
+          <div class="info-card"><h4>🌳 트리</h4><p>부모-자식 노드로 상하·포함 관계 표현 (예: 가계도)</p></div>
+          <div class="info-card"><h4>🕸️ 그래프</h4><p>점(노드)과 선으로 복잡한 연결 표현 (예: 노선도)</p></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 4가지 데이터 구조화 방법을 모두 쓰시오.</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 리스트, 표(테이블), 트리, 그래프</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 부모 노드와 자식 노드로 상하·포함 관계를 표현하는 데 효과적인 방법은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 트리</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 지하철 노선도나 도로망처럼 복잡한 연결 관계를 점과 선으로 표현하는 방법은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 그래프</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 단일 나열은 리스트, 다중 속성은 표, 상하 관계는 트리, 연결망은 그래프를 사용합니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" onclick="goLesson(2)">← 이전 차시 (2차시)</button>
+        <button type="button" class="btn-nav" onclick="goLesson(4)">다음 차시 (4차시) →</button>
+      </div>
+    </section>
+
+    <!-- 4차시 -->
+    <section class="lesson-panel" id="lesson-4">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">4차시 · 교과서 70~71쪽 · 45분</span>
+          <h2>표 vs 트리 구조화 실습 (조선 왕조 1~12대)</h2>
+          <p class="hero-goal">같은 데이터를 표와 트리로 표현하고 각 구조의 장단점을 비교할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">⚖️</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-lab">시뮬레이터</span> 질문 응답 강점 비교 (표 vs 트리)</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-action active" onclick="compareJoseon('reset', this)">초기화</button>
+          <button type="button" class="btn-action" onclick="compareJoseon('reign', this)">"재위 기간이 가장 긴 왕은?"</button>
+          <button type="button" class="btn-action" onclick="compareJoseon('son', this)">"세조의 아들은 누구인가?"</button>
+        </div>
+        <p id="joseonMsg" style="font-weight:700; color:var(--primary-dark); margin-bottom:10px;">버튼을 눌러 어떤 구조가 더 빠르게 답을 찾는지 비교해 보세요.</p>
+        <div class="grid-2">
+          <div class="lab-stage">
+            <h4 style="margin-bottom:8px;">📊 표(테이블) 구조</h4>
+            <table class="data-table" id="joseonTable">
+              <thead><tr><th>대수</th><th>왕</th><th>재위 기간</th></tr></thead>
+              <tbody>
+                <tr><td>1대</td><td>태조</td><td>6년</td></tr>
+                <tr><td>4대</td><td>세종</td><td>32년</td></tr>
+                <tr><td>7대</td><td>세조</td><td>13년</td></tr>
+                <tr><td>8대</td><td>예종</td><td>1년</td></tr>
+                <tr><td>11대</td><td>중종</td><td>38년</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="lab-stage" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <h4 style="margin-bottom:8px;">🌳 트리(계보) 구조</h4>
+            <svg viewBox="0 0 320 175" width="100%" style="max-width:320px;">
+              <line x1="160" y1="35" x2="160" y2="85" stroke="#94a3b8" stroke-width="3"/>
+              <line id="line-sejo-yejong" x1="160" y1="105" x2="160" y2="145" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="115" y="10" width="90" height="30" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+              <text x="160" y="30" text-anchor="middle" font-size="12" font-weight="700">4대 세종</text>
+              <rect id="node-sejo" x="115" y="75" width="90" height="30" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+              <text x="160" y="95" text-anchor="middle" font-size="12" font-weight="700">7대 세조</text>
+              <rect id="node-yejong" x="115" y="135" width="90" height="30" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+              <text x="160" y="155" text-anchor="middle" font-size="12" font-weight="700">8대 예종</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 표에서 행과 열은 각각 무엇을 의미하는가?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 행은 대상의 전체 정보, 열은 대상의 각 속성을 의미합니다.</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 조선 왕조 데이터를 표로 구조화했을 때의 장점은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 왕조의 순서와 재위 기간을 쉽게 비교할 수 있습니다.</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 트리로 구조화했을 때의 장점은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 왕 사이의 가족관계(상하·계보 관계)를 한눈에 파악할 수 있습니다.</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 표는 순서·기간 비교에 강점이 있고, 트리는 가족·계보 관계 파악에 강점이 있습니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" onclick="goLesson(3)">← 이전 차시 (3차시)</button>
+        <button type="button" class="btn-nav" onclick="goLesson(5)">다음 차시 (5차시) →</button>
+      </div>
+    </section>
+
+    <!-- 5차시 -->
+    <section class="lesson-panel" id="lesson-5">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">5차시 · 교과서 72~73쪽 · 45분</span>
+          <h2>데이터 분석 3단계와 데이터 전처리</h2>
+          <p class="hero-goal">이상치·결측치·잡음을 이해하고, 목적에 맞게 전처리하는 이유를 설명할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">🧹</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-concept">핵심 개념</span> 데이터 분석 3단계</h3>
+        <div class="grid-3">
+          <div class="info-card"><h4>1단계: 데이터 수집</h4><p>문제 해결에 필요한 원시 자료를 모읍니다.</p></div>
+          <div class="info-card"><h4>2단계: 데이터 전처리</h4><p>이상치·결측치·잡음을 제거·가공합니다.</p></div>
+          <div class="info-card"><h4>3단계: 데이터 시각화</h4><p>그래프로 표현해 의미를 해석합니다.</p></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-lab">시뮬레이터</span> 중학생 키 데이터 전처리 (이상치 215cm · 결측치)</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-action btn-rose" onclick="detectOutliers()">1. 이상치·결측치 탐지</button>
+          <button type="button" class="btn-action btn-mint" onclick="cleanOutliers()">2. 제거 및 평균 계산</button>
+          <button type="button" class="btn-action" onclick="resetHeightLab()">초기화</button>
+        </div>
+        <div class="lab-stage">
+          <p id="heightAvgBadge" style="font-size:1.1rem; font-weight:800; color:var(--rose); margin-bottom:10px;">현재 평균 키: 173.8 cm (왜곡됨)</p>
+          <table class="data-table">
+            <thead><tr><th>이름</th><th>민수</th><th>지민</th><th>철수</th><th>영희</th><th>서준</th></tr></thead>
+            <tbody><tr><td>키(cm)</td><td>158</td><td>162</td><td id="cell-outlier">215</td><td id="cell-missing">(빈칸)</td><td>160</td></tr></tbody>
+          </table>
+          <p id="heightExplain" style="margin-top:10px; font-weight:600; color:var(--text-muted);">철수(215cm)가 평균을 크게 끌어올렸고 영희의 값이 누락되어 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 일반적인 데이터 분석 과정을 순서대로 나열하시오.</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 데이터 수집 → 데이터 전처리 → 데이터 시각화</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 중학생 키 조사에서 '215cm'처럼 크게 동떨어진 값은 무엇인가?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 이상치(Outlier)</strong> — 오류는 수정/제거, 실제 극단값은 분석 목적에 따라 결정합니다.</div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 설문 응답이 빠져 비어 있는 데이터를 무엇이라고 하는가?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 결측치(Missing Value)</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 전처리 단계에서 이상치·결측치·잡음을 걸러내야 왜곡 없는 결과를 얻습니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" onclick="goLesson(4)">← 이전 차시 (4차시)</button>
+        <button type="button" class="btn-nav" onclick="goLesson(6)">다음 차시 (6차시) →</button>
+      </div>
+    </section>
+
+    <!-- 6차시 -->
+    <section class="lesson-panel" id="lesson-6">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">6차시 · 교과서 74~75쪽 · 45분</span>
+          <h2>데이터 시각화의 유형과 엔트리 실습</h2>
+          <p class="hero-goal">데이터 종류와 목적에 맞는 시각화 방법(선·원·막대·산점도)을 선택해 해석할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">📊</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-lab">시뮬레이터</span> 목적별 차트 변환기 (SVG)</h3>
+        <div class="btn-row">
+          <button type="button" class="btn-action" onclick="renderChart('line', this)">📈 시간 변화 (선그래프)</button>
+          <button type="button" class="btn-action" onclick="renderChart('pie', this)">🥧 비율 비교 (원그래프)</button>
+          <button type="button" class="btn-action" onclick="renderChart('bar', this)">📊 크기 비교 (막대 그래프)</button>
+          <button type="button" class="btn-action active" onclick="renderChart('scatter', this)">🔵 두 변수 관계 (산점도)</button>
+        </div>
+        <div class="lab-stage" style="display:flex; flex-direction:column; align-items:center;">
+          <svg id="chartSvg" viewBox="0 0 560 280" width="100%" style="max-width:600px; background:#fff; border-radius:14px; border:1px solid #e2e8f0;"></svg>
+          <p id="chartCaption" style="margin-top:12px; font-weight:700; color:var(--primary-dark); text-align:center;"></p>
+        </div>
+
+        <div class="entry-box">
+          <h4>🧩 엔트리 실습 절차 해보기 ('스스로 해 보기')</h4>
+          <p>엔트리 &gt; <strong>데이터 분석</strong> &gt; 테이블 불러오기 &gt; 데이터 추가하기 &gt; <strong>월평균 미세 먼지 농도</strong> &gt; 차트 &gt; 선그래프(가로축: 연도, 계열: 전국) 실행!</p>
+          <a href="https://playentry.org/" target="_blank" rel="noopener noreferrer" class="btn-entry">🚀 엔트리 바로 열기 (새 창)</a>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 시간 간격에 따른 데이터의 변화 추세에 가장 적합한 그래프는?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 선그래프</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 두 축을 가진 좌표평면에 점을 찍어 두 속성(학생 수·교사 수)의 관계를 보는 그래프는?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 산점도</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 전체에 대한 각 항목의 비율(백분율)을 비교하기에 가장 알맞은 그래프는?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 원그래프</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 시간 변화는 선그래프, 비율은 원그래프, 크기 비교는 막대 그래프, 두 변수 관계는 산점도입니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" onclick="goLesson(5)">← 이전 차시 (5차시)</button>
+        <button type="button" class="btn-nav" onclick="goLesson(7)">다음 차시 (7차시) →</button>
+      </div>
+    </section>
+
+    <!-- 7차시 -->
+    <section class="lesson-panel" id="lesson-7">
+      <div class="lesson-hero">
+        <div>
+          <span class="hero-meta">7차시 · 교과서 76~79쪽 · 45분</span>
+          <h2>공공 데이터 분석 프로젝트 및 중단원 정리</h2>
+          <p class="hero-goal">공공 데이터를 수집·전처리·시각화하여 의미를 해석하고 한계와 보완점을 도출할 수 있다.</p>
+        </div>
+        <div class="hero-icon-box">🏆</div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-concept">프로젝트</span> 우리 지역 10대 인구 분석 3단계 &amp; 한계점</h3>
+        <div class="grid-3">
+          <div class="info-card"><h4>1단계: 수집</h4><p>jumin.mois.go.kr → 연령별 인구현황 → '남·여 구분' 해제, 10~19세(.xlsx) 다운로드</p></div>
+          <div class="info-card"><h4>2단계: 전처리</h4><p>불필요 행·열 삭제 + 텍스트 형식 숫자를 <strong>'숫자로 변환'</strong></p></div>
+          <div class="info-card"><h4>3단계: 시각화·한계</h4><p>파이차트(강남구 최다, 중구 최소). <strong>한계:</strong> 전체 인구 대비 10대 비율(%)은 알 수 없음</p></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title"><span class="section-badge badge-quiz">확인 문제</span> 3문항 점검</h3>
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <div class="quiz-q">1. 공공 데이터(.xlsx)에서 텍스트 형식으로 저장된 숫자를 엔트리용으로 바꾸는 작업은?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 범위를 지정하여 '숫자로 변환'을 선택한다.</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">2. 서울시 구별 10~19세 인구수만 비교했을 때의 분석 한계는?</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: 전체 인구 대비 10대가 차지하는 비중(비율)이 가장 높은 지역은 알 수 없다.</strong></div>
+          </div>
+          <div class="quiz-item">
+            <div class="quiz-q">3. 수집한 데이터를 가공하는 과정은 ( ① ), 시각적으로 표현하는 방법은 ( ② )이다.</div>
+            <button type="button" class="btn-answer" onclick="toggleAnswer(this)">정답 및 해설 보기</button>
+            <div class="quiz-ans"><strong>정답: ① 데이터 전처리, ② 데이터 시각화</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-banner">📌 핵심 정리: 공공 데이터를 전처리·시각화한 뒤에는 결과의 의미뿐만 아니라 한계와 보완점까지 비판적으로 점검합니다.</div>
+      <div class="lesson-footer-nav">
+        <button type="button" class="btn-nav" onclick="goLesson(6)">← 이전 차시 (6차시)</button>
+        <button type="button" class="btn-nav" disabled>마지막 차시입니다 🎉</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function goLesson(num) {
+      document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('lesson-' + num).classList.add('active');
+      document.querySelector(`.lesson-tab[data-lesson="${num}"]`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    let allAnsOpen = false;
+    function toggleAllAnswers() {
+      allAnsOpen = !allAnsOpen;
+      document.querySelectorAll('.quiz-ans').forEach(a => a.classList.toggle('show', allAnsOpen));
+      document.querySelectorAll('.btn-answer').forEach(b => b.textContent = allAnsOpen ? '정답 및 해설 숨기기' : '정답 및 해설 보기');
+    }
+
+    function toggleAnswer(btn) {
+      const ans = btn.nextElementSibling;
+      const shown = ans.classList.toggle('show');
+      btn.textContent = shown ? '정답 및 해설 숨기기' : '정답 및 해설 보기';
+    }
+
+    function setActiveBtn(btn) {
+      btn.parentElement.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    /* 1차시: 검색 연산자 필터링 */
+    const sampleDocs = [
+      { title: "서울 학령 인구 감소 추세", desc: "초중고 학생 수 변화 분석", tag: "공공데이터" },
+      { title: "부산 지역 인구 이동 현황", desc: "청년층 인구 유출입 리포트", tag: "통계" },
+      { title: "우리 학교 학년별 학생 수", desc: "학령 인구 관련 교내 설문", tag: "설문조사" },
+      { title: "제주도 관광객 증가 추이", desc: "연도별 방문객 관찰 기록", tag: "관찰" },
+      { title: "서울 미세먼지 농도 측정", desc: "센서 기반 대기질 데이터", tag: "공공데이터" },
+      { title: "전국 출생아 수 인구 통계", desc: "행정안전부 인구 현황 자료", tag: "공공데이터" },
+      { title: "중학생 스마트폰 사용 시간", desc: "청소년 미디어 설문 결과", tag: "설문조사" },
+      { title: "부산 해운대 여름철 인구", desc: "피서객 감소 및 변화 요약", tag: "뉴스" },
+      { title: "학령 기 아동 도서관 이용", desc: "독서 프로그램 참여율", tag: "웹검색" },
+      { title: "프로야구 선수 타율 데이터", desc: "수비 전략 수립용 기록", tag: "스포츠" }
+    ];
+
+    function initDocs() {
+      document.getElementById('docGrid').innerHTML = sampleDocs.map((d, i) => `
+        <div class="doc-card" id="doc-${i}">
+          <span class="doc-tag">${d.tag}</span>
+          <div class="doc-title">${d.title}</div>
+          <div class="doc-desc">${d.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function filterDocs(mode, btn) {
+      setActiveBtn(btn);
+      let count = 0;
+      sampleDocs.forEach((d, i) => {
+        const text = d.title + " " + d.desc;
+        let match = true;
+        if (mode === 'exact') match = text.includes('인구 감소');
+        if (mode === 'plus') match = text.includes('학령');
+        if (mode === 'minus') match = !text.includes('감소');
+        if (mode === 'or') match = text.includes('서울') || text.includes('부산');
+        const el = document.getElementById('doc-' + i);
+        el.classList.toggle('matched', match && mode !== 'all');
+        el.classList.toggle('filtered-out', !match);
+        if (match) count++;
+      });
+      document.getElementById('l1Count').textContent = `일치하는 문서: ${count} / ${sampleDocs.length}`;
+    }
+
+    /* 2차시: 폴더 vs 메타 데이터 */
+    const photos = [
+      { emoji: "🏔️", title: "한라산 등반", date: "2025년 여름", place: "제주도", person: "가족" },
+      { emoji: "🌊", title: "협재 해변", date: "2025년 여름", place: "제주도", person: "친구들" },
+      { emoji: "🌸", title: "벚꽃 축제", date: "2026년 봄", place: "진주", person: "가족" },
+      { emoji: "🎡", title: "테마파크", date: "2026년 봄", place: "서울", person: "친구들" },
+      { emoji: "🏯", title: "경복궁 나들이", date: "2026년 가을", place: "서울", person: "가족" },
+      { emoji: "🍜", title: "맛집 탐방", date: "2026년 가을", place: "진주", person: "친구들" }
+    ];
+
+    function renderPhotos(mode, btn) {
+      if (btn) setActiveBtn(btn);
+      const groups = {};
+      photos.forEach(p => {
+        const key = mode === 'folder' ? '📁 내 사진 (고정 폴더)' : p[mode];
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(p);
+      });
+      document.getElementById('photoGroups').innerHTML = Object.entries(groups).map(([k, items]) => `
+        <div class="photo-group-box">
+          <div class="photo-group-title">${k} (${items.length})</div>
+          <div class="photo-mini-grid">
+            ${items.map(p => `<div class="photo-card"><span class="emoji">${p.emoji}</span><div class="p-title">${p.title}</div><div class="p-meta">${p.date} · ${p.place}</div></div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* 4차시: 조선 왕조 표 vs 트리 */
+    function compareJoseon(type, btn) {
+      setActiveBtn(btn);
+      document.querySelectorAll('#joseonTable tbody tr').forEach(r => r.classList.remove('highlight-row'));
+      document.getElementById('line-sejo-yejong').setAttribute('stroke', '#94a3b8');
+      document.getElementById('line-sejo-yejong').setAttribute('stroke-width', '3');
+      document.getElementById('node-sejo').setAttribute('fill', '#f1f5f9');
+      document.getElementById('node-yejong').setAttribute('fill', '#f1f5f9');
+
+      const msg = document.getElementById('joseonMsg');
+      if (type === 'reign') {
+        document.querySelectorAll('#joseonTable tbody tr')[4].classList.add('highlight-row');
+        msg.textContent = "✅ 표 구조 승리! '재위 기간' 열을 비교해 중종(38년)을 즉시 찾을 수 있습니다.";
+      } else if (type === 'son') {
+        document.getElementById('line-sejo-yejong').setAttribute('stroke', '#f59e0b');
+        document.getElementById('line-sejo-yejong').setAttribute('stroke-width', '5');
+        document.getElementById('node-sejo').setAttribute('fill', '#fef3c7');
+        document.getElementById('node-yejong').setAttribute('fill', '#fef3c7');
+        msg.textContent = "✅ 트리 구조 승리! 연결선을 따라 세조의 아들(예종)을 한눈에 찾을 수 있습니다.";
+      } else {
+        msg.textContent = "버튼을 눌러 어떤 구조가 더 빠르게 답을 찾는지 비교해 보세요.";
+      }
+    }
+
+    /* 5차시: 키 데이터 전처리 */
+    function detectOutliers() {
+      document.getElementById('cell-outlier').className = 'highlight-cell';
+      document.getElementById('cell-missing').className = 'highlight-cell';
+      document.getElementById('heightExplain').textContent = "⚠️ 탐지 완료! 215cm(이상치)와 빈칸(결측치)이 빨간색으로 표시되었습니다.";
+    }
+    function cleanOutliers() {
+      const o = document.getElementById('cell-outlier');
+      const m = document.getElementById('cell-missing');
+      o.className = 'cleaned-cell'; o.textContent = '제거됨';
+      m.className = 'cleaned-cell'; m.textContent = '제외됨';
+      document.getElementById('heightAvgBadge').textContent = "현재 평균 키: 160.0 cm (정상화 완료!)";
+      document.getElementById('heightAvgBadge').style.color = "var(--mint)";
+      document.getElementById('heightExplain').textContent = "✅ 정상 데이터(158, 162, 160)의 평균 160.0cm로 안정화되었습니다.";
+    }
+    function resetHeightLab() {
+      const o = document.getElementById('cell-outlier');
+      const m = document.getElementById('cell-missing');
+      o.className = ''; o.textContent = '215';
+      m.className = ''; m.textContent = '(빈칸)';
+      document.getElementById('heightAvgBadge').textContent = "현재 평균 키: 173.8 cm (왜곡됨)";
+      document.getElementById('heightAvgBadge').style.color = "var(--rose)";
+      document.getElementById('heightExplain').textContent = "철수(215cm)가 평균을 크게 끌어올렸고 영희의 값이 누락되어 있습니다.";
+    }
+
+    /* 6차시: 목적별 차트 변환기 (산점도 Y축 '교사 수 (명)' 명확히 표시) */
+    function renderChart(type, btn) {
+      if (btn) setActiveBtn(btn);
+      const svg = document.getElementById('chartSvg');
+      const cap = document.getElementById('chartCaption');
+      if (type === 'line') {
+        svg.innerHTML = `
+          <line x1="80" y1="225" x2="500" y2="225" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="80" y1="45" x2="80" y2="225" stroke="#94a3b8" stroke-width="2"/>
+          <polyline fill="none" stroke="#4f7df3" stroke-width="4" points="120,185 210,160 300,145 390,105 470,80"/>
+          <circle cx="120" cy="185" r="6" fill="#4f7df3"/><circle cx="210" cy="160" r="6" fill="#4f7df3"/>
+          <circle cx="300" cy="145" r="6" fill="#4f7df3"/><circle cx="390" cy="105" r="6" fill="#4f7df3"/><circle cx="470" cy="80" r="6" fill="#4f7df3"/>
+          <text x="120" y="248" text-anchor="middle" font-size="13">2021</text>
+          <text x="210" y="248" text-anchor="middle" font-size="13">2022</text>
+          <text x="300" y="248" text-anchor="middle" font-size="13">2023</text>
+          <text x="390" y="248" text-anchor="middle" font-size="13">2024</text>
+          <text x="470" y="248" text-anchor="middle" font-size="13">2025</text>
+          <text x="290" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">연도별 연평균 기온 변화 (선그래프)</text>`;
+        cap.textContent = "선그래프: 시간 간격에 따른 변화 추세를 파악할 때 가장 적합합니다.";
+      } else if (type === 'pie') {
+        svg.innerHTML = `
+          <circle cx="280" cy="148" r="88" fill="#4f7df3"/>
+          <path d="M280,148 L280,60 A88,88 0 0,1 364,174 Z" fill="#10b981"/>
+          <path d="M280,148 L364,174 A88,88 0 0,1 232,222 Z" fill="#f59e0b"/>
+          <text x="220" y="138" fill="#fff" font-weight="800" font-size="14">55%</text>
+          <text x="315" y="122" fill="#fff" font-weight="800" font-size="14">28%</text>
+          <text x="285" y="198" fill="#fff" font-weight="800" font-size="14">17%</text>
+          <text x="280" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">항목별 비율 비교 (원그래프)</text>`;
+        cap.textContent = "원그래프: 전체에 대한 각 항목의 비율(백분율)을 비교할 때 적합합니다.";
+      } else if (type === 'bar') {
+        svg.innerHTML = `
+          <line x1="80" y1="225" x2="500" y2="225" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="120" y="90" width="60" height="135" rx="6" fill="#4f7df3"/>
+          <rect x="215" y="125" width="60" height="100" rx="6" fill="#10b981"/>
+          <rect x="310" y="150" width="60" height="75" rx="6" fill="#f59e0b"/>
+          <rect x="405" y="175" width="60" height="50" rx="6" fill="#8b5cf6"/>
+          <text x="150" y="248" text-anchor="middle" font-size="13" font-weight="700">치킨</text>
+          <text x="245" y="248" text-anchor="middle" font-size="13" font-weight="700">피자</text>
+          <text x="340" y="248" text-anchor="middle" font-size="13" font-weight="700">떡볶이</text>
+          <text x="435" y="248" text-anchor="middle" font-size="13" font-weight="700">라면</text>
+          <text x="290" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">좋아하는 음식 조사 (막대 그래프)</text>`;
+        cap.textContent = "막대 그래프: 항목 간 많고 적음(크기) 비교에 알맞습니다.";
+      } else {
+        svg.innerHTML = `
+          <line x1="92" y1="222" x2="510" y2="222" stroke="#64748b" stroke-width="2"/>
+          <line x1="92" y1="44" x2="92" y2="222" stroke="#64748b" stroke-width="2"/>
+          <text x="34" y="133" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a" transform="rotate(-90 34 133)">교사 수 (명)</text>
+          <text x="301" y="258" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">학생 수 (명)</text>
+          <circle cx="145" cy="192" r="7" fill="#8b5cf6"/>
+          <circle cx="195" cy="172" r="7" fill="#8b5cf6"/>
+          <circle cx="245" cy="152" r="7" fill="#8b5cf6"/>
+          <circle cx="300" cy="130" r="7" fill="#8b5cf6"/>
+          <circle cx="355" cy="108" r="7" fill="#8b5cf6"/>
+          <circle cx="410" cy="86" r="7" fill="#8b5cf6"/>
+          <circle cx="460" cy="68" r="7" fill="#8b5cf6"/>
+          <text x="301" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">2023년 서울시 중학교 학생 수와 교사 수 (산점도)</text>`;
+        cap.textContent = "산점도: 가로축(학생 수)과 세로축(교사 수)의 비례 관계를 한눈에 파악합니다.";
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDocs();
+      renderPhotos('folder');
+      renderChart('scatter');
+    });
+  </script>
+</body>
+</html>

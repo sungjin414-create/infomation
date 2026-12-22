@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중학교 정보 : Ⅱ. 데이터 > 1. 디지털 데이터의 표현</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: '#1e293b',
+            skysoft: '#e0f2fe',
+            mintsoft: '#d1fae5',
+            purplesoft: '#ede9fe',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      scroll-behavior: smooth;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* 부드러운 페이드 전환 */
+    .tab-panel {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 전구 글로우 효과 */
+    .bulb-on {
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+      background: linear-gradient(135deg, #fef08a 0%, #facc15 100%);
+      border-color: #eab308;
+    }
+
+    /* 가리기 모드 (정답/해설 블러 처리) */
+    .hide-answers .answer-reveal {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.2s ease;
+    }
+    .answer-reveal {
+      transition: filter 0.2s ease;
+    }
+
+    /* 토스트 알림 */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 타이틀 & 서브텍스트 -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 via-sky-700 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg lg:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              중학교 정보
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <span class="text-xs sm:text-sm font-semibold text-sky-700">부설중 안성진</span>
+              <span class="text-slate-300">|</span>
+              <span class="text-xs text-slate-500">Ⅱ. 데이터 &gt; 1. 디지털 데이터의 표현 (3차시)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 발표 도구 버튼 -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="toggleAnswersBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span id="toggleAnswersText">정답·해설 보이기</span>
+          </button>
+
+          <button id="fullscreenBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-800 text-white hover:bg-slate-700 active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"/>
+            </svg>
+            <span id="fullscreenText">전체화면</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3차시 탭 전환 바 -->
+      <nav class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="차시 탭">
+        <button data-tab="lesson1" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-sm">
+          1차시: 데이터의 이해
+        </button>
+        <button data-tab="lesson2" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700">
+          2차시: 비트·문자·이미지
+        </button>
+        <button data-tab="lesson3" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
+          3차시: 소리·동영상·정리
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 공통 성취기준 배지 -->
+    <div class="rounded-2xl bg-gradient-to-r from-sky-50 via-indigo-50 to-emerald-50 border border-sky-200/80 p-4 flex flex-col sm:flex-row sm:items-center gap-3 shadow-sm">
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-white shrink-0 w-fit">
+        성취기준 [9정02-01]
+      </span>
+      <p class="text-sm sm:text-[15px] font-medium text-slate-700 leading-relaxed">
+        실생활의 데이터가 디지털 형태로 변환되어 활용되는 긍정적 가치를 탐색하고, 다양한 데이터를 디지털 형태로 표현한다.
+      </p>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- 1차시: 데이터의 이해 -->
+    <!-- ===================================================== -->
+    <section id="lesson1" class="tab-panel space-y-6">
+      <!-- 차시 배너 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">1차시 · 교과서 50~53쪽</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">1-1. 데이터의 이해</h2>
+          <p class="text-sm text-slate-500 mt-1">학습 목표: 아날로그와 디지털의 개념·차이점을 알고, 디지털 데이터의 긍정적 가치를 탐색한다.</p>
+        </div>
+        <div class="flex gap-2 text-xs font-semibold text-slate-600">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">⏱ 45분 수업</span>
+          <span class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700">시뮬레이터 1종</span>
+        </div>
+      </div>
+
+      <!-- 1. 생각 열기 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">1</span>
+          <h3 class="text-lg font-extrabold text-slate-900">생각 열기</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 flex items-start gap-4">
+            <div class="text-4xl select-none">📻</div>
+            <div>
+              <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">과거 (아날로그)</span>
+              <h4 class="font-bold text-slate-800 mt-1">할아버지의 LP판(축음기)</h4>
+              <p class="text-sm text-slate-600 mt-1">LP판의 홈에 바늘을 올려 공기의 진동으로 음악을 감상했어요. 시간이 지나면 긁히거나 잡음이 생기기 쉬웠죠.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 flex items-start gap-4">
+            <div class="text-4xl select-none">📱</div>
+            <div>
+              <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">현재 (디지털)</span>
+              <h4 class="font-bold text-slate-800 mt-1">손주들의 스마트폰 스트리밍</h4>
+              <p class="text-sm text-slate-600 mt-1">언제 어디서나 수많은 곡을 검색하고, 내 취향에 맞는 플레이리스트를 추천받아 깨끗한 음질로 들을 수 있어요.</p>
+            </div>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-800 text-white px-4 py-3 text-sm sm:text-base font-semibold flex items-center gap-2">
+          <span class="text-amber-300">💬 발문</span>
+          <span>“데이터를 활용하는 방법이 어떻게 달라졌을까?”</span>
+        </div>
+      </div>
+
+      <!-- 2. 핵심 개념 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">2</span>
+          <h3 class="text-lg font-extrabold text-slate-900">핵심 개념 정리</h3>
+        </div>
+
+        <!-- 데이터란? -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <h4 class="font-extrabold text-slate-900 mb-2">📌 데이터(Data)란?</h4>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            숫자, 문자, 이미지, 소리, 동영상 등 다양한 형태로 표현된 <strong>사실이나 기록</strong>을 말합니다.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm">
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <span class="font-bold text-slate-700">📝 일상생활 데이터</span>
+              <p class="text-slate-600 text-xs mt-1">교실 인원수, 친구와 나눈 대화, 수기 장부 기록</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-sky-200">
+              <span class="font-bold text-sky-700">🌐 인터넷상 데이터</span>
+              <p class="text-slate-600 text-xs mt-1">스마트폰 사진·영상, 실시간 위치·날씨·스트리밍 수집</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 아날로그 vs 디지털 비교표 -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse rounded-2xl overflow-hidden border border-slate-200">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-3 text-left w-28">구분</th>
+                <th class="p-3 text-left bg-amber-600/90">아날로그 (Analog)</th>
+                <th class="p-3 text-left bg-sky-700">디지털 (Digital)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td class="p-3 font-bold bg-slate-50">표현 방식</td>
+                <td class="p-3">시간, 온도처럼 끊어짐 없이 <strong>연속적인 값</strong></td>
+                <td class="p-3">분·초, 1℃/0.5℃처럼 <strong>띄엄띄엄 떨어진 값 (0과 1)</strong></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold bg-slate-50">대표 예시</td>
+                <td class="p-3">시곗바늘 시계, 수은식 온도계, 필름 카메라</td>
+                <td class="p-3">디지털 시계, 디지털 체온계, 스마트폰 카메라</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold bg-slate-50">특징·장단점</td>
+                <td class="p-3">원래 정보에 가까우나 <strong>노이즈(잡음)에 약함</strong></td>
+                <td class="p-3">변환 시 정보 손실 가능, <strong>노이즈에 강하고 안정적</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 디지털 데이터의 가치 사례 -->
+        <div>
+          <h4 class="font-extrabold text-slate-900 mb-3">✨ 디지털 데이터의 긍정적 가치 (실생활 사례)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-violet-50 border border-violet-200 p-4">
+              <div class="text-2xl mb-1">📜</div>
+              <h5 class="font-bold text-slate-900 text-sm">조선왕조실록 웹</h5>
+              <p class="text-xs text-slate-600 mt-1">포쇄(바람·햇볕 쐬기) 보관에서 <b>sillok.history.go.kr</b> 즉시 검색으로 전환</p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <div class="text-2xl mb-1">🚻</div>
+              <h5 class="font-bold text-slate-900 text-sm">구례군 스마트 화장실</h5>
+              <p class="text-xs text-slate-600 mt-1">QR 코드 점검표와 입출입 센서 데이터로 효율적인 위생·시설 관리</p>
+            </div>
+            <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <div class="text-2xl mb-1">⚽</div>
+              <h5 class="font-bold text-slate-900 text-sm">스포츠 데이터 분석</h5>
+              <p class="text-xs text-slate-600 mt-1">선수 움직임·패스 성공률을 분석해 전술과 경기력 향상</p>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+              <div class="text-2xl mb-1">🎯</div>
+              <h5 class="font-bold text-slate-900 text-sm">맞춤형 추천 서비스</h5>
+              <p class="text-xs text-slate-600 mt-1">시청·구매 기록을 분석해 나에게 맞는 영상·메뉴를 자동 추천</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 인터랙티브 시뮬레이터: 아날로그 vs 디지털 온도 비교 -->
+      <div class="rounded-2xl bg-white border-2 border-sky-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">3</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">시뮬레이터: 아날로그 vs 디지털 온도 비교</h3>
+              <p class="text-xs text-slate-500">연속적으로 변하는 수은 온도계(좌)와 측정 단위 간격으로 끊어 표시하는 디지털 온도계(우)를 비교해 보세요.</p>
+            </div>
+          </div>
+          <!-- 컨트롤 버튼 -->
+          <div class="flex flex-wrap gap-2">
+            <button id="tempPlayBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 transition">▶ 재생</button>
+            <button id="tempResetBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">↺ 초기화</button>
+            <button id="tempStepBtn" class="px-3 py-1.5 rounded-xl bg-violet-100 text-violet-700 text-xs font-bold hover:bg-violet-200 transition">측정 단위: 1.0℃</button>
+            <button id="tempNoiseBtn" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold hover:bg-amber-200 transition">노이즈 추가: OFF</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- 아날로그 수은 온도계 -->
+          <div class="lg:col-span-3 rounded-2xl bg-amber-50/60 border border-amber-200 p-4 flex flex-col items-center justify-between">
+            <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">아날로그 (연속)</span>
+            <div class="flex items-end gap-3 my-4 h-44">
+              <div class="w-10 h-full bg-white border-2 border-slate-300 rounded-full p-1 flex flex-col justify-end relative overflow-hidden">
+                <div id="analogBar" class="w-full rounded-full bg-gradient-to-t from-rose-600 to-amber-400 transition-all duration-75" style="height: 10%;"></div>
+              </div>
+              <div class="flex flex-col justify-between h-full text-[11px] font-mono text-slate-500 py-1">
+                <span>35.0℃</span>
+                <span>33.5℃</span>
+                <span>32.0℃</span>
+                <span>30.5℃</span>
+                <span>29.0℃</span>
+              </div>
+            </div>
+            <div class="text-center">
+              <div id="analogVal" class="text-2xl font-extrabold text-amber-700 font-mono">29.00℃</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">부드럽게 연속 상승</p>
+            </div>
+          </div>
+
+          <!-- 실시간 그래프 -->
+          <div class="lg:col-span-6 rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700">실시간 온도 변화 그래프 (29.0℃ ~ 35.0℃)</span>
+              <div class="flex items-center gap-3 text-[11px] font-semibold">
+                <span class="flex items-center gap-1"><span class="w-3 h-1 bg-rose-500 rounded"></span>아날로그 곡선</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-1 bg-sky-600 rounded"></span>디지털 계단</span>
+              </div>
+            </div>
+            <div class="flex-1 min-h-[200px] relative">
+              <canvas id="tempCanvas" class="w-full h-full rounded-xl bg-white border border-slate-200"></canvas>
+            </div>
+          </div>
+
+          <!-- 디지털 표시창 -->
+          <div class="lg:col-span-3 rounded-2xl bg-sky-50/70 border border-sky-200 p-4 flex flex-col items-center justify-between">
+            <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">디지털 (이산)</span>
+            <div class="my-4 w-full bg-slate-900 rounded-2xl p-4 border-4 border-slate-700 shadow-inner text-center">
+              <div class="text-[10px] tracking-widest text-emerald-400/80 font-mono mb-1">DIGITAL SENSOR</div>
+              <div id="digitalVal" class="text-4xl font-extrabold font-mono text-emerald-400 tracking-wider">29.0℃</div>
+              <div id="digitalLoss" class="text-[11px] text-amber-300 font-mono mt-2">측정 오차: 0.00℃</div>
+            </div>
+            <div class="text-center">
+              <p class="text-xs font-semibold text-sky-800">계단식 반올림 갱신</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">노이즈에도 값이 안정적 유지</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 확인 문제 3문항 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold">4</span>
+          <h3 class="text-lg font-extrabold text-slate-900">1차시 확인 문제 (즉시 채점)</h3>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Q1 -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="font-bold text-slate-800 text-sm sm:text-base">Q1. 숫자나 문자, 이미지, 소리, 동영상 등 다양한 형태로 표현하는 사실이나 기록 등을 무엇이라고 하는가?</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="l1q1" type="text" placeholder="정답 입력" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <button onclick="checkTextQ('l1q1', ['데이터'], 'l1q1fb')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">채점하기</button>
+              <span id="l1q1fb" class="text-xs font-bold"></span>
+            </div>
+            <div class="answer-reveal text-xs text-slate-600 bg-white rounded-xl p-2.5 border border-slate-200">
+              <b>정답:</b> 데이터 · <b>해설:</b> 일상생활에서 발견되는 다양한 형태의 사실이나 기록을 통틀어 데이터라고 합니다.
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="font-bold text-slate-800 text-sm sm:text-base">Q2. ( ① )은(는) 연속적인 값으로 데이터를 표현하는 방식이며, ( ② )은(는) 서로 구분되는 값으로 데이터를 표현하는 방식이다.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="l1q2a" type="text" placeholder="① 입력" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <input id="l1q2b" type="text" placeholder="② 입력" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <button onclick="checkMultiQ(['l1q2a','l1q2b'], ['아날로그','디지털'], 'l1q2fb')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">채점하기</button>
+              <span id="l1q2fb" class="text-xs font-bold"></span>
+            </div>
+            <div class="answer-reveal text-xs text-slate-600 bg-white rounded-xl p-2.5 border border-slate-200">
+              <b>정답:</b> ① 아날로그, ② 디지털 · <b>해설:</b> 시곗바늘·수은 온도계처럼 끊어짐 없이 변하면 아날로그, 일정 단위로 끊어 표현하면 디지털입니다.
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="font-bold text-slate-800 text-sm sm:text-base">Q3. 다음 중 일상생활에서 아날로그 방식이 디지털 방식으로 바뀐 예시로 짝지어진 것은?</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="checkChoiceQ(true, 'l1q3fb')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-medium hover:bg-sky-50 hover:border-sky-400">① 종이 신문 읽기 → 인터넷 뉴스 읽기</button>
+              <button onclick="checkChoiceQ(false, 'l1q3fb')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-medium hover:bg-sky-50 hover:border-sky-400">② 수은 온도계 → 시곗바늘 시계</button>
+              <button onclick="checkChoiceQ(false, 'l1q3fb')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-medium hover:bg-sky-50 hover:border-sky-400">③ 디지털 체온계 → 필름 카메라</button>
+            </div>
+            <div id="l1q3fb" class="text-xs font-bold"></div>
+            <div class="answer-reveal text-xs text-slate-600 bg-white rounded-xl p-2.5 border border-slate-200">
+              <b>정답:</b> ① · <b>해설:</b> 종이 신문이나 필름 카메라 등 아날로그 방식이 인터넷 뉴스, 디지털카메라 등의 디지털 방식으로 전환되고 있습니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 핵심 정리 박스 -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-800 to-sky-900 text-white p-5 shadow-sm">
+        <div class="flex items-center gap-2 text-sky-300 text-xs font-extrabold mb-1">💡 1차시 핵심 정리</div>
+        <p class="text-sm sm:text-base leading-relaxed">
+          데이터는 다양한 형태로 표현된 사실이나 기록이며, 연속적인 <b>아날로그</b>와 띄엄띄엄 떨어진 값을 쓰는 <b>디지털</b>로 구분됩니다. 디지털 방식은 변환 과정에서 정보 손실이 발생할 수 있으나 노이즈에 강하고 빠르고 정확한 처리가 가능해 새로운 가치를 창출합니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 2차시: 비트·문자·이미지 -->
+    <!-- ===================================================== -->
+    <section id="lesson2" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-full">2차시 · 교과서 54~57쪽</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">1-2. 데이터의 표현 (비트·문자·이미지)</h2>
+          <p class="text-sm text-slate-500 mt-1">학습 목표: 비트(bit)의 원리를 이해하고, 문자와 이미지 데이터를 디지털 형태로 표현할 수 있다.</p>
+        </div>
+        <div class="flex gap-2 text-xs font-semibold text-slate-600">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">⏱ 45분 수업</span>
+          <span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700">시뮬레이터 2종</span>
+        </div>
+      </div>
+
+      <!-- 1. 생각 열기 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">1</span>
+          <h3 class="text-lg font-extrabold text-slate-900">생각 열기</h3>
+        </div>
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div class="text-4xl bg-white rounded-2xl px-4 py-3 border border-indigo-200 font-mono tracking-widest text-indigo-700 font-bold select-none">
+            · · · — — — · · ·
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900">모스 부호 구조 신호 (SOS)</h4>
+            <p class="text-sm text-slate-600 mt-1">짧은 신호 <b>점(·)</b>과 긴 신호 <b>선(-)</b> 두 가지 조합만으로도 전 세계 사람들이 이해하는 구조 신호(SOS)를 보낼 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-800 text-white px-4 py-3 text-sm sm:text-base font-semibold flex items-center gap-2">
+          <span class="text-amber-300">💬 발문</span>
+          <span>“신호만으로 서로 소통할 수 있을까? 컴퓨팅 시스템에서 데이터를 어떻게 디지털로 표현할까?”</span>
+        </div>
+      </div>
+
+      <!-- 2. 핵심 개념 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">2</span>
+          <h3 class="text-lg font-extrabold text-slate-900">핵심 개념 정리</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 비트 -->
+          <div class="rounded-2xl bg-amber-50/60 border border-amber-200 p-4 space-y-2">
+            <span class="text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">비트 (bit)</span>
+            <p class="text-sm text-slate-700">디지털 데이터의 기본 단위로 <b>0 또는 1</b>을 표현합니다. 비트가 <b>n개</b>이면 <b>2ⁿ개</b>의 데이터를 표현합니다.</p>
+            <ul class="text-xs text-slate-600 space-y-1 bg-white rounded-xl p-2.5 border border-amber-100">
+              <li>• 봉수대 2개 → 4가지 신호 (00, 01, 10, 11)</li>
+              <li>• 손가락 5개 → 2⁵ = <b>32가지</b> 손 모양</li>
+            </ul>
+          </div>
+          <!-- 문자 표현 -->
+          <div class="rounded-2xl bg-sky-50/60 border border-sky-200 p-4 space-y-2">
+            <span class="text-xs font-extrabold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">문자의 디지털 표현</span>
+            <ul class="text-xs text-slate-700 space-y-1.5">
+              <li>• <b>아스키(ASCII) 코드:</b> 7비트(128개), 영문·숫자·특수문자 (한글 불가)</li>
+              <li>• <b>유니코드(Unicode):</b> 전 세계 문자, 현대 한글 11,172자·이모티콘 포함</li>
+            </ul>
+            <div class="bg-white rounded-xl p-2.5 border border-sky-200 text-xs font-mono text-sky-800">
+              예) <b>김</b> → <span class="font-bold">AE40</span>(16진수)<br/>→ 1010 1110 0100 0000(2진수)
+            </div>
+          </div>
+          <!-- 이미지 표현 -->
+          <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-4 space-y-2">
+            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">이미지의 디지털 표현</span>
+            <ul class="text-xs text-slate-700 space-y-1.5">
+              <li>• <b>화소(pixel):</b> 디지털 이미지를 이루는 작은 점</li>
+              <li>• <b>비트와 색상:</b> 1비트=2색, 2비트=4색 (많을수록 다양한 색)</li>
+              <li>• <b>해상도:</b> 가로×세로 화소 수 (예: 1,920×1,080)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 시뮬레이터 A: 비트 가짓수 확장 -->
+      <div class="rounded-2xl bg-white border-2 border-amber-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">1</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">시뮬레이터 1-1: 비트 스위치 &amp; 가중치(16, 8, 4, 2, 1) 전구</h3>
+              <p class="text-xs text-slate-500">비트 수(1~5)를 조절하고 전구를 클릭해 2진수, 10진수 가중치 합계, 표현 가능 가짓수(2ⁿ)를 확인해 보세요.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="text-xs font-bold text-slate-600">비트 수:</label>
+            <input id="bitSlider" type="range" min="1" max="5" value="5" class="accent-amber-500 w-24" />
+            <span id="bitCountLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">5 비트</span>
+            <button id="bitAutoBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition">▶ 자동 순회</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center justify-between gap-5 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+          <div id="bulbContainer" class="flex items-center justify-center gap-3 flex-wrap"></div>
+          <div class="text-center md:text-right bg-white rounded-2xl border border-slate-200 px-5 py-3 min-w-[230px]">
+            <div class="text-xs text-slate-500 font-semibold">현재 2진수 (10진수 합계)</div>
+            <div id="bitBinaryDisplay" class="text-2xl font-extrabold font-mono text-slate-900 mt-0.5">00000 (0)</div>
+            <div id="bitWeightFormula" class="text-[11px] font-mono text-amber-700 mt-0.5">0</div>
+            <div id="bitTotalDisplay" class="text-xs font-bold text-indigo-700 mt-1">표현 가능 가짓수: 2⁵ = 32가지</div>
+          </div>
+        </div>
+
+        <!-- 1-2: 10진수 → 2진수 나눗셈 변환기 -->
+        <div class="pt-4 border-t border-amber-100 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">🔄 시뮬레이터 1-2: 10진수 → 2진수 변환기 (나눗셈 과정)</h4>
+              <p class="text-xs text-slate-500">0~255 사이의 10진수를 입력하면 2로 나누는 과정(몫·나머지)과 최종 2진수를 단계별로 보여줍니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="decInput" type="number" min="0" max="255" value="19"
+                class="w-24 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <button id="decConvertBtn" class="px-4 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">변환하기</button>
+            </div>
+          </div>
+          <div id="decStepsContainer" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-amber-50/40 border border-amber-200/70 rounded-2xl p-4">
+            <div class="md:col-span-7 overflow-x-auto">
+              <table class="w-full text-xs text-center border-collapse bg-white rounded-xl overflow-hidden border border-amber-200">
+                <thead>
+                  <tr class="bg-amber-600 text-white">
+                    <th class="p-2">나눗셈 식</th>
+                    <th class="p-2">몫</th>
+                    <th class="p-2">나머지 (비트)</th>
+                  </tr>
+                </thead>
+                <tbody id="decStepsBody" class="divide-y divide-amber-100 font-mono"></tbody>
+              </table>
+            </div>
+            <div class="md:col-span-5 bg-white rounded-xl border border-amber-200 p-4 text-center space-y-1">
+              <div class="text-xs font-bold text-slate-500">아래에서 위로 나머지를 읽기 ↑</div>
+              <div id="decBinaryResult" class="text-2xl font-extrabold font-mono text-indigo-700 tracking-wider">10011₂</div>
+              <div id="decCheckSum" class="text-[11px] text-slate-500 font-mono">19₁₀ = 10011₂</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 시뮬레이터 2: 문자 유니코드 변환 -->
+      <div class="rounded-2xl bg-white border-2 border-sky-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">2</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">시뮬레이터 2: 문자 유니코드(Unicode) 변환기</h3>
+              <p class="text-xs text-slate-500">한글·영문·이모티콘 등 원하는 한 글자를 입력하거나 버튼을 눌러 16진수 코드와 2진수 비트를 확인해 보세요.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-char="김" class="uni-preset px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold hover:bg-sky-200">김</button>
+            <button data-char="이" class="uni-preset px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold hover:bg-sky-200">이</button>
+            <button data-char="박" class="uni-preset px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold hover:bg-sky-200">박</button>
+            <button data-char="안" class="uni-preset px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold hover:bg-sky-200">안</button>
+            <button data-char="한" class="uni-preset px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold hover:bg-sky-200">한</button>
+            <button data-char="A" class="uni-preset px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold hover:bg-indigo-200">A</button>
+            <button data-char="😀" class="uni-preset px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold hover:bg-amber-200">😀</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-sky-50/60 border border-sky-200 rounded-2xl p-4">
+          <div class="md:col-span-4 flex flex-col items-center gap-2">
+            <label for="uniInput" class="text-xs font-bold text-slate-600">변환할 문자 입력 (1글자)</label>
+            <input id="uniInput" type="text" value="김" maxlength="2"
+              class="w-24 h-20 text-center text-4xl font-extrabold rounded-2xl border-2 border-sky-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+          <div class="md:col-span-8 bg-white rounded-2xl border border-sky-200 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span class="font-bold text-slate-600">유니코드 (16진수)</span>
+              <span id="uniHexOut" class="font-mono font-extrabold text-sky-700 text-lg">U+AE40 (AE40)</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm border-t border-slate-100 pt-2">
+              <span class="font-bold text-slate-600">10진수 코드 값</span>
+              <span id="uniDecOut" class="font-mono font-bold text-slate-700">44608</span>
+            </div>
+            <div class="border-t border-slate-100 pt-2">
+              <div class="text-xs font-bold text-slate-600 mb-1">2진수 표현 (비트)</div>
+              <div id="uniBinOut" class="font-mono font-extrabold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2 text-sm sm:text-base tracking-widest text-center">1010 1110 0100 0000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 시뮬레이터 B: 2비트 7x7 펭귄 픽셀 아트 디코더 -->
+      <div class="rounded-2xl bg-white border-2 border-indigo-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">3</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">시뮬레이터 3: 2비트 7×7 펭귄 픽셀 아트 디코더</h3>
+              <p class="text-xs text-slate-500">2비트 색상 코드(00=흰색, 01=검정, 10=주황, 11=하늘)로 7×7 펭귄 그림을 한 칸씩 디코딩하거나 직접 클릭해 수정해 보세요.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <span id="pxCoordInfo" class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">진행: 0 / 49</span>
+            <button id="pxStepBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">한 칸 그리기</button>
+            <button id="pxAllBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 transition">전체 완성</button>
+            <button id="pxResetBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">↺ 초기화</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-indigo-50/40 border border-indigo-100 rounded-2xl p-4">
+          <div class="md:col-span-6 flex flex-col items-center gap-3">
+            <div id="pixelGrid" class="grid grid-cols-7 gap-1 w-64 h-64 bg-slate-200 p-2 rounded-2xl shadow-inner"></div>
+            <div class="flex flex-wrap justify-center gap-2 text-[11px] font-bold">
+              <span class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200"><span class="w-3 h-3 bg-white border border-slate-400 rounded-sm"></span>00</span>
+              <span class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200"><span class="w-3 h-3 bg-slate-900 rounded-sm"></span>01</span>
+              <span class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200"><span class="w-3 h-3 bg-orange-400 rounded-sm"></span>10</span>
+              <span class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200"><span class="w-3 h-3 bg-sky-200 rounded-sm"></span>11</span>
+            </div>
+          </div>
+          <div class="md:col-span-6 bg-slate-900 rounded-2xl p-4 border border-slate-700 shadow-inner">
+            <div class="text-xs font-bold text-indigo-300 mb-2">현재 2비트 이미지 데이터 (7×7)</div>
+            <pre id="pixelCodeOut" class="font-mono text-xs sm:text-sm text-emerald-400 leading-relaxed overflow-x-auto"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 핵심 정리 -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-900 to-slate-800 text-white p-5 shadow-sm">
+        <div class="flex items-center gap-2 text-indigo-300 text-xs font-extrabold mb-1">💡 2차시 핵심 정리</div>
+        <p class="text-sm sm:text-base leading-relaxed">
+          컴퓨팅 시스템은 <b>비트(0과 1)</b>를 기본 단위로 n개 비트로 2ⁿ가지를 표현합니다. 문자는 <b>아스키 코드·유니코드</b>로, 이미지는 작은 점인 <b>화소(픽셀)</b>마다 비트를 할당해 색상과 해상도를 표현합니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 3차시: 소리·동영상·정리 -->
+    <!-- ===================================================== -->
+    <section id="lesson3" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">3차시 · 교과서 58~61쪽</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">1-2. 소리·동영상의 디지털 표현 및 정리</h2>
+          <p class="text-sm text-slate-500 mt-1">학습 목표: 소리와 동영상의 디지털 표현 원리를 알고, 데이터 손실과 용량의 관계를 설명할 수 있다.</p>
+        </div>
+        <div class="flex gap-2 text-xs font-semibold text-slate-600">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">⏱ 45분 수업</span>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700">시뮬레이터 2종</span>
+        </div>
+      </div>
+
+      <!-- 1. 생각 열기 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">1</span>
+          <h3 class="text-lg font-extrabold text-slate-900">생각 열기</h3>
+        </div>
+        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 flex items-center gap-4">
+          <div class="text-4xl select-none">🎧🎬</div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            스마트폰으로 좋아하는 노래를 스트리밍하거나 짧은 애니메이션을 재생할 때, 공기의 진동인 <b>소리</b>와 움직이는 <b>영상</b>은 과연 어떻게 컴퓨터 안에 저장되어 있을까요?
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-800 text-white px-4 py-3 text-sm sm:text-base font-semibold flex items-center gap-2">
+          <span class="text-amber-300">💬 발문</span>
+          <span>“공기의 진동인 '소리'와 움직이는 '영상'은 0과 1밖에 모르는 컴퓨터에 어떻게 저장될까?”</span>
+        </div>
+      </div>
+
+      <!-- 2. 핵심 개념 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">2</span>
+          <h3 class="text-lg font-extrabold text-slate-900">핵심 개념 정리</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 소리 변환 3단계 -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <h4 class="font-extrabold text-slate-900">🔊 소리의 디지털 변환 3단계</h4>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800">① 표본화 (시간 간격 추출)</span>
+              <span>→</span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800">② 양자화 (가까운 정수 근사)</span>
+              <span>→</span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800">③ 부호화 (0과 1 비트 변환)</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              표본화 간격을 <b>짧게</b> 하고 양자화 정수 범위를 <b>크게</b> 할수록 아날로그에 가까운 고음질을 얻지만, <b>데이터 용량도 커집니다.</b>
+            </p>
+          </div>
+          <!-- 동영상 표현 -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <h4 class="font-extrabold text-slate-900">🎬 동영상의 디지털 표현</h4>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              정지된 이미지(<b>프레임</b>)를 짧은 시간 안에 빠르게 연속 재생하여 움직이는 것처럼 표현합니다.
+            </p>
+            <div class="bg-white rounded-xl p-3 border border-slate-200 text-xs text-slate-600">
+              • <b>FPS(Frames Per Second):</b> 1초에 재생하는 프레임 수 (예: 영화 24FPS)<br/>
+              • 실습 연계: <b>Piskel</b>(piskelapp.com)에서 프레임 추가 및 FPS 슬라이더 비교
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 시뮬레이터 A: 소리 표본화·양자화·부호화 -->
+      <div class="rounded-2xl bg-white border-2 border-emerald-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">A</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">시뮬레이터 A: 소리 표본화 → 양자화 → 부호화</h3>
+              <p class="text-xs text-slate-500">x=0~4 구간에서 곡선 위 점을 추출(표본화)하고 가장 가까운 정수로 근사화(양자화)한 뒤 2진수(부호화)로 바꿉니다.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="sndStepBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">다음 단계 실행</button>
+            <button id="sndAutoBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 transition">▶ 자동 재생</button>
+            <button id="sndResetBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">↺ 초기화</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7">
+            <canvas id="soundCanvas" class="w-full h-56 rounded-2xl bg-slate-50 border border-slate-200"></canvas>
+          </div>
+          <div class="lg:col-span-5">
+            <table class="w-full text-xs text-center border-collapse rounded-2xl overflow-hidden border border-slate-200">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-2">시간 (x)</th>
+                  <th class="p-2">표본화(실수)</th>
+                  <th class="p-2">양자화(정수 y)</th>
+                  <th class="p-2">부호화(2진수)</th>
+                </tr>
+              </thead>
+              <tbody id="soundTableBody" class="divide-y divide-slate-200 bg-white font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 시뮬레이터 B: 동영상 FPS 체험 -->
+      <div class="rounded-2xl bg-white border-2 border-violet-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold">B</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">시뮬레이터 B: 동영상 FPS 체험</h3>
+              <p class="text-xs text-slate-500">초당 프레임 수(FPS)를 바꿔 가며 캐릭터 움직임의 부드러움 차이를 비교해 보세요.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-fps="2" class="fps-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-violet-100">2 FPS</button>
+            <button data-fps="6" class="fps-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-violet-100">6 FPS</button>
+            <button data-fps="12" class="fps-btn px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">12 FPS</button>
+            <button data-fps="24" class="fps-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-violet-100">24 FPS</button>
+          </div>
+        </div>
+
+        <div class="relative rounded-2xl bg-gradient-to-r from-sky-100 via-indigo-50 to-violet-100 border border-violet-200 h-32 overflow-hidden flex items-center">
+          <div class="absolute bottom-3 left-0 right-0 h-1 bg-slate-300/70"></div>
+          <div id="fpsRunner" class="absolute bottom-4 left-4 text-5xl select-none transition-none">🏃</div>
+          <div class="absolute top-3 right-4 bg-white/90 px-3 py-1 rounded-full text-xs font-extrabold text-violet-700 border border-violet-200">
+            현재 속도: <span id="fpsLabel">12</span> FPS
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 확인 문제 3문항 -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold">4</span>
+          <h3 class="text-lg font-extrabold text-slate-900">3차시 확인 문제 (즉시 채점)</h3>
+        </div>
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="font-bold text-slate-800 text-sm sm:text-base">Q1. 아날로그 소리 데이터를 디지털 데이터로 변환하는 3단계 과정을 순서대로 쓰시오.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="l3q1a" type="text" placeholder="1단계" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <span class="font-bold text-slate-400">→</span>
+              <input id="l3q1b" type="text" placeholder="2단계" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <span class="font-bold text-slate-400">→</span>
+              <input id="l3q1c" type="text" placeholder="3단계" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <button onclick="checkMultiQ(['l3q1a','l3q1b','l3q1c'], ['표본화','양자화','부호화'], 'l3q1fb')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">채점하기</button>
+              <span id="l3q1fb" class="text-xs font-bold"></span>
+            </div>
+            <div class="answer-reveal text-xs text-slate-600 bg-white rounded-xl p-2.5 border border-slate-200">
+              <b>정답:</b> 표본화 → 양자화 → 부호화 · <b>해설:</b> 일정 간격으로 추출하고, 가까운 정수로 근사화한 뒤, 0과 1의 비트로 변환합니다.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="font-bold text-slate-800 text-sm sm:text-base">Q2. 위 그래프에서 시간 x가 0, 1, 2, 3, 4일 때 가장 가까운 정수로 양자화한 값 y를 순서대로 쓰시오. (쉼표로 구분)</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="l3q2" type="text" placeholder="예: 0, 1, 2, 3, 3" class="w-48 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <button onclick="checkTextQ('l3q2', ['0,1,2,3,3','0, 1, 2, 3, 3','01233'], 'l3q2fb')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">채점하기</button>
+              <span id="l3q2fb" class="text-xs font-bold"></span>
+            </div>
+            <div class="answer-reveal text-xs text-slate-600 bg-white rounded-xl p-2.5 border border-slate-200">
+              <b>정답:</b> 0, 1, 2, 3, 3 · <b>해설:</b> 각 시간에서 곡선의 높이를 읽고 가장 가까운 정수 눈금으로 근사화한 값입니다.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="font-bold text-slate-800 text-sm sm:text-base">Q3. 1초에 연속적으로 재생하는 프레임(정지 이미지)의 수를 무엇이라고 하며, 이 값이 커질수록 영상은 어떻게 변하는가?</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="l3q3" type="text" placeholder="약자 또는 명칭 (예: FPS)" class="w-52 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <button onclick="checkTextQ('l3q3', ['fps','초당프레임수','초당 프레임 수'], 'l3q3fb')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">채점하기</button>
+              <span id="l3q3fb" class="text-xs font-bold"></span>
+            </div>
+            <div class="answer-reveal text-xs text-slate-600 bg-white rounded-xl p-2.5 border border-slate-200">
+              <b>정답:</b> 초당 프레임 수(FPS) / 움직임이 더욱 부드럽게 보인다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 핵심 정리 & 완료 배지 -->
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-900 to-slate-800 text-white p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-emerald-300 text-xs font-extrabold mb-1">💡 3차시 핵심 정리</div>
+          <p class="text-sm sm:text-base leading-relaxed">
+            소리는 <b>표본화–양자화–부호화</b>를 거쳐 비트로 변환되며, 측정 간격이 좁고 정수 범위가 클수록 고음질이지만 용량이 커집니다. 동영상은 프레임을 빠르게 연속 재생하며 <b>FPS</b>가 높을수록 부드럽습니다.
+          </p>
+        </div>
+        <div class="shrink-0 bg-emerald-500/20 border border-emerald-400/50 rounded-2xl px-4 py-3 text-center">
+          <div class="text-2xl">🏆</div>
+          <div class="text-xs font-extrabold text-emerald-200 mt-1">3차시 중단원 학습 완료!</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-400">
+    중학교 2학년 정보 · Ⅱ. 데이터 &gt; 1. 디지털 데이터의 표현 · 부설중 안성진
+  </footer>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none translate-y-2"></div>
+
+  <script>
+    // =====================================================
+    // 공통 유틸: 토스트, 탭 전환, 전체화면, 정답 가리기/보이기
+    // =====================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    // 탭 전환
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== target));
+        tabBtns.forEach(b => {
+          b.className = 'tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ' +
+            (b === btn ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700');
+        });
+        // 전환 시 캔버스 리사이즈 재그리기
+        if (target === 'lesson1') drawTempGraph();
+        if (target === 'lesson3') drawSoundGraph();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // 정답·해설 가리기/보이기 (초기: 가리기 상태)
+    let answersHidden = true;
+    document.body.classList.add('hide-answers');
+    document.getElementById('toggleAnswersBtn').addEventListener('click', () => {
+      answersHidden = !answersHidden;
+      document.body.classList.toggle('hide-answers', answersHidden);
+      document.getElementById('toggleAnswersText').textContent = answersHidden ? '정답·해설 보이기' : '정답·해설 가리기';
+      showToast(answersHidden ? '정답·해설을 가렸습니다.' : '정답·해설을 표시합니다.');
+    });
+
+    // 전체화면 토글
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        document.getElementById('fullscreenText').textContent = '전체화면 종료';
+      } else {
+        document.exitFullscreen?.();
+        document.getElementById('fullscreenText').textContent = '전체화면';
+      }
+    });
+
+    // 공통 채점 함수
+    function normalize(str) {
+      return (str || '').toLowerCase().replace(/\s+/g, '').trim();
+    }
+    function checkTextQ(id, validList, fbId) {
+      const val = normalize(document.getElementById(id).value);
+      const ok = validList.some(v => normalize(v) === val);
+      const fb = document.getElementById(fbId);
+      fb.textContent = ok ? '✅ 정답입니다!' : '❌ 다시 생각해 보세요.';
+      fb.className = 'text-xs font-bold ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+    }
+    function checkMultiQ(ids, validList, fbId) {
+      const ok = ids.every((id, i) => normalize(document.getElementById(id).value) === normalize(validList[i]));
+      const fb = document.getElementById(fbId);
+      fb.textContent = ok ? '✅ 모두 정답입니다!' : '❌ 빈칸을 다시 확인해 보세요.';
+      fb.className = 'text-xs font-bold ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+    }
+    function checkChoiceQ(isCorrect, fbId) {
+      const fb = document.getElementById(fbId);
+      fb.textContent = isCorrect ? '✅ 정답입니다!' : '❌ 오답입니다. 다시 선택해 보세요.';
+      fb.className = 'text-xs font-bold ' + (isCorrect ? 'text-emerald-600' : 'text-rose-600');
+    }
+
+    // =====================================================
+    // 1차시 시뮬레이터: 아날로그 vs 디지털 온도 비교
+    // =====================================================
+    let tempRunning = false;
+    let tempTimer = null;
+    let tempStepUnit = 1.0;
+    let tempNoise = false;
+    let tempTime = 0;
+    let analogTemp = 29.0;
+    let tempHistory = [];
+
+    function updateTempUI() {
+      const noiseVal = tempNoise ? (Math.sin(tempTime * 3.7) * 0.25 + (Math.random() - 0.5) * 0.2) : 0;
+      const displayAnalog = Math.min(35, Math.max(29, analogTemp + noiseVal));
+      const digitalTemp = Math.round(displayAnalog / tempStepUnit) * tempStepUnit;
+      const loss = Math.abs(displayAnalog - digitalTemp);
+
+      const pct = ((displayAnalog - 29) / 6) * 100;
+      document.getElementById('analogBar').style.height = Math.max(4, pct) + '%';
+      document.getElementById('analogVal').textContent = displayAnalog.toFixed(2) + '℃';
+      document.getElementById('digitalVal').textContent = digitalTemp.toFixed(1) + '℃';
+      document.getElementById('digitalLoss').textContent = '측정 오차: ' + loss.toFixed(2) + '℃';
+
+      tempHistory.push({ a: displayAnalog, d: digitalTemp });
+      if (tempHistory.length > 60) tempHistory.shift();
+      drawTempGraph();
+    }
+
+    function drawTempGraph() {
+      const canvas = document.getElementById('tempCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * devicePixelRatio;
+      canvas.height = rect.height * devicePixelRatio;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+      const w = rect.width, h = rect.height;
+      const pad = 26;
+
+      ctx.clearRect(0, 0, w, h);
+      // 격자선
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 6; i++) {
+        const y = pad + (h - pad * 2) * (i / 6);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - 10, y); ctx.stroke();
+      }
+      if (tempHistory.length < 2) return;
+
+      const xStep = (w - pad - 14) / 59;
+      const toY = v => h - pad - ((v - 29) / 6) * (h - pad * 2);
+
+      // 아날로그 곡선
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      tempHistory.forEach((pt, idx) => {
+        const x = pad + idx * xStep, y = toY(pt.a);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 디지털 계단형
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      tempHistory.forEach((pt, idx) => {
+        const x = pad + idx * xStep, y = toY(pt.d);
+        if (idx === 0) ctx.moveTo(x, y);
+        else { ctx.lineTo(x, toY(tempHistory[idx - 1].d)); ctx.lineTo(x, y); }
+      });
+      ctx.stroke();
+    }
+
+    document.getElementById('tempPlayBtn').addEventListener('click', (e) => {
+      tempRunning = !tempRunning;
+      e.target.textContent = tempRunning ? '⏸ 일시정지' : '▶ 재생';
+      if (tempRunning) {
+        tempTimer = setInterval(() => {
+          tempTime += 0.15;
+          analogTemp = 29 + ((Math.sin(tempTime * 0.45 - Math.PI / 2) + 1) / 2) * 6;
+          updateTempUI();
+        }, 120);
+      } else {
+        clearInterval(tempTimer);
+      }
+    });
+    document.getElementById('tempResetBtn').addEventListener('click', () => {
+      tempRunning = false;
+      clearInterval(tempTimer);
+      document.getElementById('tempPlayBtn').textContent = '▶ 재생';
+      tempTime = 0; analogTemp = 29.0; tempHistory = [];
+      updateTempUI();
+    });
+    document.getElementById('tempStepBtn').addEventListener('click', (e) => {
+      tempStepUnit = tempStepUnit === 1.0 ? 0.5 : 1.0;
+      e.target.textContent = '측정 단위: ' + tempStepUnit.toFixed(1) + '℃';
+      updateTempUI();
+    });
+    document.getElementById('tempNoiseBtn').addEventListener('click', (e) => {
+      tempNoise = !tempNoise;
+      e.target.textContent = '노이즈 추가: ' + (tempNoise ? 'ON' : 'OFF');
+      updateTempUI();
+    });
+
+    // =====================================================
+    // 2차시 시뮬레이터 A: 비트 가짓수 확장 (전구 스위치)
+    // =====================================================
+    let bitCount = 5;
+    let bitState = [0, 0, 0, 0, 0];
+    let bitAutoTimer = null;
+
+    function renderBulbs() {
+      const box = document.getElementById('bulbContainer');
+      box.innerHTML = '';
+      const weights = [];
+      let sum = 0;
+      const activeParts = [];
+      for (let i = 0; i < bitCount; i++) {
+        const weight = Math.pow(2, bitCount - 1 - i);
+        weights.push(weight);
+        const isOn = bitState[i] === 1;
+        if (isOn) {
+          sum += weight;
+          activeParts.push(weight);
+        }
+        const btn = document.createElement('button');
+        btn.className = `w-14 h-24 rounded-2xl border-2 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${isOn ? 'bulb-on text-slate-900' : 'bg-white border-slate-300 text-slate-400 hover:border-amber-300'}`;
+        btn.innerHTML = `<span class="text-[11px] font-mono font-bold ${isOn ? 'text-amber-900' : 'text-slate-400'}">${weight}</span><span class="text-2xl">${isOn ? '💡' : '⚫'}</span><span class="font-mono font-extrabold text-sm">${isOn ? '1' : '0'}</span>`;
+        btn.onclick = () => { bitState[i] = isOn ? 0 : 1; renderBulbs(); };
+        box.appendChild(btn);
+      }
+      const binStr = bitState.slice(0, bitCount).join('');
+      document.getElementById('bitCountLabel').textContent = `${bitCount} 비트`;
+      document.getElementById('bitBinaryDisplay').textContent = `${binStr} (${sum})`;
+      document.getElementById('bitWeightFormula').textContent = activeParts.length ? activeParts.join(' + ') + ' = ' + sum : '켜진 비트가 없습니다 (0)';
+      document.getElementById('bitTotalDisplay').textContent = `표현 가능 가짓수: 2^${bitCount} = ${Math.pow(2, bitCount)}가지`;
+    }
+
+    // 10진수 → 2진수 변환기 (나눗셈 과정)
+    function convertDecToBin() {
+      const inputEl = document.getElementById('decInput');
+      let num = parseInt(inputEl.value, 10);
+      if (isNaN(num) || num < 0) num = 0;
+      if (num > 255) num = 255;
+      inputEl.value = num;
+
+      const tbody = document.getElementById('decStepsBody');
+      tbody.innerHTML = '';
+      if (num === 0) {
+        tbody.innerHTML = `<tr><td class="p-2">0 ÷ 2</td><td class="p-2">0</td><td class="p-2 font-bold text-indigo-700">0</td></tr>`;
+        document.getElementById('decBinaryResult').textContent = '0₂';
+        document.getElementById('decCheckSum').textContent = '0₁₀ = 0₂';
+        return;
+      }
+
+      let cur = num;
+      const rems = [];
+      while (cur > 0) {
+        const q = Math.floor(cur / 2);
+        const r = cur % 2;
+        rems.push(r);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="p-2">${cur} ÷ 2</td><td class="p-2 font-semibold">${q}</td><td class="p-2 font-extrabold text-indigo-700 bg-indigo-50/60">${r}</td>`;
+        tbody.appendChild(tr);
+        cur = q;
+      }
+      const bin = rems.reverse().join('');
+      document.getElementById('decBinaryResult').textContent = `${bin}₂`;
+      document.getElementById('decCheckSum').textContent = `${num}₁₀ = ${bin}₂ (${bin.length}비트)`;
+    }
+
+    // 문자 유니코드 변환기
+    function updateUnicodeConverter(ch) {
+      if (!ch) return;
+      const firstChar = Array.from(ch)[0];
+      const code = firstChar.codePointAt(0);
+      const hex = code.toString(16).toUpperCase().padStart(4, '0');
+      let bin = code.toString(2);
+      const padLen = Math.ceil(bin.length / 4) * 4;
+      bin = bin.padStart(Math.max(16, padLen), '0').replace(/(.{4})/g, '$1 ').trim();
+
+      document.getElementById('uniInput').value = firstChar;
+      document.getElementById('uniHexOut').textContent = `U+${hex} (${hex})`;
+      document.getElementById('uniDecOut').textContent = code.toString();
+      document.getElementById('uniBinOut').textContent = bin;
+    }
+
+    document.getElementById('decConvertBtn').addEventListener('click', convertDecToBin);
+    document.getElementById('decInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') convertDecToBin();
+    });
+    document.getElementById('uniInput').addEventListener('input', (e) => {
+      updateUnicodeConverter(e.target.value);
+    });
+    document.querySelectorAll('.uni-preset').forEach(btn => {
+      btn.addEventListener('click', () => updateUnicodeConverter(btn.dataset.char));
+    });
+    document.getElementById('bitSlider').addEventListener('input', (e) => {
+      bitCount = Number(e.target.value);
+      renderBulbs();
+    });
+    document.getElementById('bitAutoBtn').addEventListener('click', (e) => {
+      if (bitAutoTimer) {
+        clearInterval(bitAutoTimer);
+        bitAutoTimer = null;
+        e.target.textContent = '▶ 자동 순회';
+        return;
+      }
+      let cur = parseInt(bitState.slice(0, bitCount).join(''), 2);
+      const max = Math.pow(2, bitCount);
+      e.target.textContent = '⏸ 정지';
+      bitAutoTimer = setInterval(() => {
+        cur = (cur + 1) % max;
+        const bin = cur.toString(2).padStart(bitCount, '0');
+        for (let i = 0; i < bitCount; i++) bitState[i] = Number(bin[i]);
+        renderBulbs();
+      }, 450);
+    });
+
+    // =====================================================
+    // 2차시 시뮬레이터 B: 2비트 7x7 펭귄 픽셀 아트 디코더
+    // =====================================================
+    const penguinData = [
+      '11','11','01','01','01','11','11',
+      '11','01','01','01','01','01','11',
+      '11','01','00','01','00','01','11',
+      '11','01','00','10','00','01','11',
+      '01','01','00','00','00','01','01',
+      '11','01','00','00','00','01','11',
+      '11','10','10','11','10','10','11'
+    ];
+    const colorMap = {
+      '00': 'bg-white',
+      '01': 'bg-slate-900',
+      '10': 'bg-orange-400',
+      '11': 'bg-sky-200'
+    };
+    const nextCode = { '00': '01', '01': '10', '10': '11', '11': '00' };
+    let currentPixels = Array(49).fill('00');
+    let drawCursor = 0;
+
+    function renderPixels() {
+      const grid = document.getElementById('pixelGrid');
+      grid.innerHTML = '';
+      currentPixels.forEach((code, idx) => {
+        const cell = document.createElement('button');
+        cell.className = `rounded-md border border-slate-300/60 transition hover:scale-105 ${colorMap[code]}`;
+        cell.title = `(${idx % 7}, ${Math.floor(idx / 7)}) = ${code}`;
+        cell.onclick = () => {
+          currentPixels[idx] = nextCode[currentPixels[idx]];
+          renderPixels();
+        };
+        grid.appendChild(cell);
+      });
+      let codeTxt = '';
+      for (let r = 0; r < 7; r++) {
+        codeTxt += currentPixels.slice(r * 7, r * 7 + 7).join(' ') + '\n';
+      }
+      document.getElementById('pixelCodeOut').textContent = codeTxt.trim();
+      document.getElementById('pxCoordInfo').textContent = `진행: ${drawCursor} / 49`;
+    }
+
+    document.getElementById('pxStepBtn').addEventListener('click', () => {
+      if (drawCursor < 49) {
+        currentPixels[drawCursor] = penguinData[drawCursor];
+        drawCursor++;
+        renderPixels();
+      } else {
+        showToast('49칸을 모두 그렸습니다!');
+      }
+    });
+    document.getElementById('pxAllBtn').addEventListener('click', () => {
+      currentPixels = [...penguinData];
+      drawCursor = 49;
+      renderPixels();
+    });
+    document.getElementById('pxResetBtn').addEventListener('click', () => {
+      currentPixels = Array(49).fill('00');
+      drawCursor = 0;
+      renderPixels();
+    });
+
+    // =====================================================
+    // 3차시 시뮬레이터 A: 소리 표본화·양자화·부호화
+    // =====================================================
+    const soundSamples = [
+      { x: 0, real: 0.2, q: 0, bin: '00' },
+      { x: 1, real: 1.3, q: 1, bin: '01' },
+      { x: 2, real: 2.1, q: 2, bin: '10' },
+      { x: 3, real: 2.8, q: 3, bin: '11' },
+      { x: 4, real: 3.1, q: 3, bin: '11' }
+    ];
+    let sndProgress = 0;
+    let sndAutoTimer = null;
+
+    function drawSoundGraph() {
+      const canvas = document.getElementById('soundCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * devicePixelRatio;
+      canvas.height = rect.height * devicePixelRatio;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+      const w = rect.width, h = rect.height;
+      const pad = 32;
+      const toX = x => pad + (x / 4) * (w - pad * 2);
+      const toY = y => h - pad - (y / 3.5) * (h - pad * 2);
+
+      ctx.clearRect(0, 0, w, h);
+      // 정수 눈금 격자
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px monospace';
+      for (let y = 0; y <= 3; y++) {
+        ctx.beginPath(); ctx.moveTo(pad, toY(y)); ctx.lineTo(w - pad, toY(y)); ctx.stroke();
+        ctx.fillText(y, 12, toY(y) + 4);
+      }
+      for (let x = 0; x <= 4; x++) {
+        ctx.beginPath(); ctx.moveTo(toX(x), pad); ctx.lineTo(toX(x), h - pad); ctx.stroke();
+        ctx.fillText('x=' + x, toX(x) - 10, h - 10);
+      }
+
+      // 아날로그 연속 곡선
+      ctx.strokeStyle = '#0ea5e9';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const xv = (i / 80) * 4;
+        const yv = 0.2 + xv * 1.05 - xv * xv * 0.08;
+        if (i === 0) ctx.moveTo(toX(xv), toY(yv));
+        else ctx.lineTo(toX(xv), toY(yv));
+      }
+      ctx.stroke();
+
+      // 표본화 막대 & 양자화 점
+      for (let i = 0; i < sndProgress; i++) {
+        const s = soundSamples[i];
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(toX(s.x), h - pad); ctx.lineTo(toX(s.x), toY(s.real)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 실수 점
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.arc(toX(s.x), toY(s.real), 4.5, 0, Math.PI * 2); ctx.fill();
+
+        // 양자화 정수 점
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.arc(toX(s.x), toY(s.q), 6.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function renderSoundTable() {
+      const tbody = document.getElementById('soundTableBody');
+      tbody.innerHTML = '';
+      soundSamples.forEach((s, idx) => {
+        const shown = idx < sndProgress;
+        const tr = document.createElement('tr');
+        tr.className = shown ? 'bg-emerald-50/40' : 'text-slate-300';
+        tr.innerHTML = `<td class="p-2 font-bold">${s.x}</td><td class="p-2">${shown ? s.real.toFixed(1) : '-'}</td><td class="p-2 font-bold text-emerald-700">${shown ? s.q : '-'}</td><td class="p-2 font-bold text-sky-700">${shown ? s.bin : '-'}</td>`;
+        tbody.appendChild(tr);
+      });
+      drawSoundGraph();
+    }
+
+    document.getElementById('sndStepBtn').addEventListener('click', () => {
+      if (sndProgress < soundSamples.length) {
+        sndProgress++;
+        renderSoundTable();
+      } else {
+        showToast('모든 구간의 변환이 완료되었습니다!');
+      }
+    });
+    document.getElementById('sndAutoBtn').addEventListener('click', () => {
+      if (sndAutoTimer) clearInterval(sndAutoTimer);
+      sndProgress = 0; renderSoundTable();
+      sndAutoTimer = setInterval(() => {
+        if (sndProgress < soundSamples.length) { sndProgress++; renderSoundTable(); }
+        else { clearInterval(sndAutoTimer); sndAutoTimer = null; }
+      }, 650);
+    });
+    document.getElementById('sndResetBtn').addEventListener('click', () => {
+      clearInterval(sndAutoTimer); sndAutoTimer = null;
+      sndProgress = 0; renderSoundTable();
+    });
+
+    // =====================================================
+    // 3차시 시뮬레이터 B: 동영상 FPS 체험
+    // =====================================================
+    let currentFps = 12;
+    let runnerX = 0;
+    let fpsTimer = null;
+    const runnerEl = document.getElementById('fpsRunner');
+
+    function startFpsLoop() {
+      clearInterval(fpsTimer);
+      const intervalMs = 1000 / currentFps;
+      fpsTimer = setInterval(() => {
+        const parentW = runnerEl.parentElement?.clientWidth || 400;
+        const speedPerSec = 140;
+        runnerX = (runnerX + speedPerSec / currentFps) % (parentW - 40);
+        runnerEl.style.left = runnerX + 'px';
+      }, intervalMs);
+    }
+
+    document.querySelectorAll('.fps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFps = Number(btn.dataset.fps);
+        document.getElementById('fpsLabel').textContent = currentFps;
+        document.querySelectorAll('.fps-btn').forEach(b => {
+          b.className = 'fps-btn px-3 py-1.5 rounded-xl text-xs font-bold ' +
+            (b === btn ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-violet-100');
+        });
+        startFpsLoop();
+      });
+    });
+
+    // =====================================================
+    // 초기화
+    // =====================================================
+    window.addEventListener('load', () => {
+      updateTempUI();
+      renderBulbs();
+      convertDecToBin();
+      updateUnicodeConverter('김');
+      renderPixels();
+      renderSoundTable();
+      startFpsLoop();
+    });
+    window.addEventListener('resize', () => {
+      drawTempGraph();
+      drawSoundGraph();
+    });
+  </script>
+</body>
+</html>
