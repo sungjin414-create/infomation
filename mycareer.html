@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중학생 희망 직업 변화로 읽는 미래 사회와 AI 시대 진로 탐색 (2021~2026)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-dark: #1d4ed8;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --up: #dc2626;
+      --up-bg: #fef2f2;
+      --down: #2563eb;
+      --down-bg: #eff6ff;
+      --guess-bg: #fef3c7;
+      --guess-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0d9488 100%);
+      color: #ffffff;
+      padding: 36px 20px 30px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(30, 58, 138, 0.18);
+    }
+
+    header .badge-top {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    header h1 {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.98rem;
+      opacity: 0.92;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin: -22px auto 26px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      max-width: 760px;
+      position: relative;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 11px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Year Selector */
+    .year-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .year-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .year-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .year-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .year-btn.new-tag::after {
+      content: '최신';
+      font-size: 0.7rem;
+      background: #f59e0b;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Rank List */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .rank-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .rank-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-item.top3 .rank-num {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .job-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .job-meta {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Chart Box */
+    .chart-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chart-job-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .chart-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Trend Filter & Table */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .filter-btn.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .badge-up {
+      display: inline-block;
+      background: var(--up-bg);
+      color: var(--up);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .badge-down {
+      display: inline-block;
+      background: var(--down-bg);
+      color: var(--down);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .badge-keep {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .badge-guess {
+      display: inline-block;
+      background: var(--guess-bg);
+      color: var(--guess-text);
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    /* Discussion Flip/Accordion Cards */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .insight-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .insight-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .insight-card.open {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .insight-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .insight-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .insight-toggle-hint {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .insight-body {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .insight-card.open .insight-body {
+      display: block;
+    }
+
+    .insight-card.open .insight-toggle-hint {
+      display: none;
+    }
+
+    .stat-banner {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      min-width: 200px;
+      background: var(--accent-light);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .stat-pill .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-pill .desc {
+      font-size: 0.86rem;
+      color: #115e59;
+      font-weight: 600;
+    }
+
+    /* Student Activity Tab */
+    .vote-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"], textarea, select {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .vote-chip {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      color: var(--primary-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .vote-chip span.count {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Quiz */
+    .quiz-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-weight: 800;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      text-align: left;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+    }
+
+    .quiz-opt.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .quiz-opt.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Career Card Builder */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .builder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .preview-card {
+      background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    }
+
+    .preview-card .pc-tag {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .preview-card .pc-job {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .preview-card .pc-name {
+      font-size: 0.95rem;
+      opacity: 0.88;
+      margin-bottom: 16px;
+    }
+
+    .preview-card .pc-reason {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .note-footer {
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-top">중학교 진로·정보 교과 연계 수업 자료</div>
+    <h1>중학생 희망 직업 변화로 읽는 미래 사회와 AI 시대 진로 탐색</h1>
+    <p>교육부·한국직업능력연구원 「초·중등 진로교육 현황조사」(2021~2026) 데이터 기반 인터랙티브 수업 웹앱</p>
+  </header>
+
+  <div class="container">
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-data">📊 1. 2021~2026 데이터 탐색기</button>
+      <button class="tab-btn" data-tab="tab-discuss">💬 2. 데이터로 토론하기</button>
+      <button class="tab-btn" data-tab="tab-activity">✍️ 3. 학생 참여형 활동지</button>
+    </nav>
+
+    <!-- TAB 1: DATA EXPLORER -->
+    <section id="tab-data" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">연도별 중학생 희망 직업 순위 &amp; 6년 추이 그래프</div>
+        <div class="card-sub">연도를 선택해 순위를 확인하고, 목록에서 <strong>직업을 클릭</strong>하면 오른쪽 그래프에서 2021~2026년 순위 변화를 볼 수 있습니다.</div>
+
+        <div class="year-bar" id="yearButtons"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="rank-list" id="rankList"></div>
+            <p id="yearFootnote" style="font-size:0.82rem; color:var(--text-muted); margin-top:10px;"></p>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-header">
+              <div class="chart-job-title" id="chartJobTitle">교사 (2021~2026 순위 추이)</div>
+              <div class="chart-hint">※ 위쪽에 있을수록 높은 순위 (1위~10위)</div>
+            </div>
+            <div id="svgChartContainer"></div>
+            <p id="chartJobSummary" style="font-size:0.9rem; color:var(--text-muted); margin-top:12px; background:#fff; padding:12px; border-radius:8px; border:1px solid var(--border);"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rise & Fall Comparison Table -->
+      <div class="card">
+        <div class="card-title">2021년 대비 주요 순위 변동 직업 및 원인 분석</div>
+        <div class="card-sub">통계 수치로 확인되는 변동 결과와, 자료만으로 알 수 없는 추정 배경(<span class="badge-guess">추측</span>)을 구분하여 살펴봅시다.</div>
+
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all">전체 보기</button>
+          <button class="filter-btn" data-filter="up">▲ 순위 상승 · 신규 진입</button>
+          <button class="filter-btn" data-filter="down">▼ 순위 하락 · 이탈</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%;">직업명</th>
+                <th style="width:12%;">2021년</th>
+                <th style="width:12%;">2025년</th>
+                <th style="width:14%;">2026년 (최신)</th>
+                <th style="width:14%;">변동 추세</th>
+                <th>주요 배경 및 추정 원인</th>
+              </tr>
+            </thead>
+            <tbody id="trendTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DISCUSSION -->
+    <section id="tab-discuss" class="tab-panel">
+      <div class="card">
+        <div class="card-title">토론 주제 ① 교권 추락 뉴스가 많은데, 왜 '교사'는 12년 연속 1위일까?</div>
+        <div class="card-sub">모둠별로 먼저 이유를 추론해 본 뒤, 각 카드를 클릭해 핵심 분석 내용을 확인해 보세요.</div>
+
+        <div class="insight-grid" id="teacherInsights"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">토론 주제 ② 2026년 최신 조사로 본 AI 시대 청소년 진로 트렌드</div>
+        <div class="card-sub">2026년 12월 7일 발표된 최신 현황조사에서 드러난 4가지 핵심 변화입니다. 카드를 눌러 내용을 펼쳐보세요.</div>
+
+        <div class="insight-grid" id="trend2026Insights"></div>
+
+        <div class="stat-banner">
+          <div class="stat-pill">
+            <div class="num">8.0%</div>
+            <div class="desc">2026년 중학생 희망 직업 1위 '교사' 비율 (전년 7.5% 대비 +0.5%p 상승)</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num">8위 → 3위</div>
+            <div class="desc">뷰티디자이너 1년 만에 5계단 수직 상승 (AI 대체 불가 손기술·감성 직종 약진)</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num">75.4%</div>
+            <div class="desc">중학교 교사의 진로교육 내 AI 도구 활용률 (고교 교사 79.9%)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STUDENT ACTIVITY -->
+    <section id="tab-activity" class="tab-panel">
+      <!-- 1. Class Live Poll -->
+      <div class="card">
+        <div class="card-title">활동 1. 우리 반 실시간 희망 직업 보드</div>
+        <div class="card-sub">나의 희망 직업을 입력해 추가하거나, 친구가 올린 직업 태그를 클릭해 공감(투표)해 보세요!</div>
+
+        <div class="vote-form">
+          <input type="text" id="newJobInput" placeholder="예: 웹툰작가, AI엔지니어, 교사, 파티시에..." style="flex:1; min-width:220px;" />
+          <button class="btn-primary" id="addJobBtn">+ 직업 추가하기</button>
+        </div>
+
+        <div class="tag-cloud" id="voteCloud"></div>
+      </div>
+
+      <!-- 2. Data Literacy Quiz -->
+      <div class="card">
+        <div class="card-title">활동 2. 통계 데이터 문해력 퀴즈 (3문항)</div>
+        <div class="card-sub">앞에서 살펴본 2021~2026년 진로교육 현황조사 데이터를 바탕으로 정답을 맞혀 보세요.</div>
+
+        <div id="quizContainer"></div>
+      </div>
+
+      <!-- 3. Career Card Generator -->
+      <div class="card">
+        <div class="card-title">활동 3. AI 시대 나만의 진로 강점 카드 만들기</div>
+        <div class="card-sub">AI가 발전하는 시대에도 빛날 나만의 강점과 희망 직업을 정리하고, 과제 게시판에 제출할 텍스트를 복사해 보세요.</div>
+
+        <div class="builder-grid">
+          <div>
+            <div class="form-group">
+              <label for="stuInfo">학번 · 이름</label>
+              <input type="text" id="stuInfo" placeholder="예: 2학년 3반 15번 김하늘" />
+            </div>
+            <div class="form-group">
+              <label for="stuJob">나의 희망 직업 (또는 관심 분야)</label>
+              <input type="text" id="stuJob" placeholder="예: 뷰티디자이너 / 소프트웨어개발자 / 교사" />
+            </div>
+            <div class="form-group">
+              <label for="stuStrength">AI가 대신할 수 없는 나만의 인간적 강점</label>
+              <select id="stuStrength">
+                <option value="공감과 소통 능력 (사람의 마음을 이해하고 위로하는 힘)">공감과 소통 능력 (사람의 마음을 이해하고 위로하는 힘)</option>
+                <option value="섬세한 손기술과 감각 (현장에서 직접 표현하는 기술)">섬세한 손기술과 감각 (현장에서 직접 표현하는 기술)</option>
+                <option value="창의적 스토리텔링 (새로운 세계관과 아이디어를 만드는 힘)">창의적 스토리텔링 (새로운 세계관과 아이디어를 만드는 힘)</option>
+                <option value="질문하는 힘과 문제 해결력 (AI 도구를 지휘해 문제를 푸는 힘)">질문하는 힘과 문제 해결력 (AI 도구를 지휘해 문제를 푸는 힘)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stuReason">이 직업을 선택한 이유와 다짐</label>
+              <textarea id="stuReason" rows="3" placeholder="예: 사람들의 개성을 살려주는 일을 하고 싶고, AI 디자인 도구를 활용해 나만의 스타일을 만들고 싶습니다."></textarea>
+            </div>
+            <button class="btn-primary" id="copyCardBtn">📋 제출용 텍스트 복사하기</button>
+            <span id="copyMsg" style="font-size:0.86rem; color:var(--accent); font-weight:700; margin-left:10px;"></span>
+          </div>
+
+          <div class="preview-card">
+            <div>
+              <div class="pc-tag">2026 미래 진로 탐색 포트폴리오</div>
+              <div class="pc-job" id="prevJob">나의 희망 직업</div>
+              <div class="pc-name" id="prevName">학번 · 이름</div>
+            </div>
+            <div class="pc-reason">
+              <div style="font-size:0.8rem; color:#93c5fd; font-weight:700; margin-bottom:4px;">✨ 나만의 핵심 강점</div>
+              <div id="prevStrength" style="font-weight:700; margin-bottom:10px;">공감과 소통 능력 (사람의 마음을 이해하고 위로하는 힘)</div>
+              <div style="font-size:0.8rem; color:#93c5fd; font-weight:700; margin-bottom:4px;">📝 선택 이유 및 다짐</div>
+              <div id="prevReason">왼쪽 입력칸에 내용을 작성하면 카드가 실시간으로 완성됩니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="note-footer">
+      출처: 교육부 · 한국직업능력연구원 「초·중등 진로교육 현황조사」 (2021~2026) | 수업용 인터랙티브 학습 자료
+    </div>
+  </div>
+
+  <script>
+    // 1. Yearly Rank Data (2021 - 2026)
+    const yearlyData = {
+      "2021": {
+        note: "2021년 중학생 희망 직업 Top 10 전체 순위",
+        items: [
+          { rank: 1, name: "교사", meta: "1위" },
+          { rank: 2, name: "의사", meta: "2위" },
+          { rank: 3, name: "경찰관/수사관", meta: "3위" },
+          { rank: 4, name: "운동선수", meta: "4위" },
+          { rank: 5, name: "군인", meta: "5위" },
+          { rank: 6, name: "공무원", meta: "6위" },
+          { rank: 7, name: "요리사/조리사", meta: "7위" },
+          { rank: 8, name: "컴퓨터공학자/소프트웨어개발자", meta: "8위" },
+          { rank: 9, name: "뷰티디자이너", meta: "9위" },
+          { rank: 10, name: "CEO/경영자", meta: "10위" }
+        ]
+      },
+      "2022": {
+        note: "2022년 중학생 희망 직업 Top 10 전체 순위",
+        items: [
+          { rank: 1, name: "교사", meta: "1위" },
+          { rank: 2, name: "의사", meta: "2위" },
+          { rank: 3, name: "운동선수", meta: "3위" },
+          { rank: 4, name: "경찰관/수사관", meta: "4위" },
+          { rank: 5, name: "컴퓨터공학자/소프트웨어개발자", meta: "5위" },
+          { rank: 6, name: "군인", meta: "6위" },
+          { rank: 7, name: "시각디자이너", meta: "7위" },
+          { rank: 8, name: "요리사/조리사", meta: "8위" },
+          { rank: 9, name: "뷰티디자이너", meta: "9위" },
+          { rank: 10, name: "공무원", meta: "10위" }
+        ]
+      },
+      "2023": {
+        note: "2023년 중학생 희망 직업 Top 10 전체 순위",
+        items: [
+          { rank: 1, name: "교사", meta: "1위" },
+          { rank: 2, name: "의사", meta: "2위" },
+          { rank: 3, name: "운동선수", meta: "3위" },
+          { rank: 4, name: "경찰관/수사관", meta: "4위" },
+          { rank: 5, name: "컴퓨터공학자/소프트웨어개발자", meta: "5위" },
+          { rank: 6, name: "군인", meta: "6위" },
+          { rank: 7, name: "CEO/경영자", meta: "7위" },
+          { rank: 8, name: "배우/모델", meta: "8위" },
+          { rank: 9, name: "요리사/조리사", meta: "9위" },
+          { rank: 10, name: "시각디자이너", meta: "10위" }
+        ]
+      },
+      "2024": {
+        note: "2024년 중학생 희망 직업 Top 10 전체 순위",
+        items: [
+          { rank: 1, name: "교사", meta: "1위" },
+          { rank: 2, name: "운동선수", meta: "2위" },
+          { rank: 3, name: "의사", meta: "3위" },
+          { rank: 4, name: "경찰관/수사관", meta: "4위" },
+          { rank: 5, name: "약사", meta: "5위" },
+          { rank: 6, name: "간호사", meta: "6위" },
+          { rank: 7, name: "회사원", meta: "7위" },
+          { rank: 8, name: "요리사/조리사", meta: "8위" },
+          { rank: 9, name: "뷰티디자이너", meta: "9위" },
+          { rank: 10, name: "군인", meta: "10위" }
+        ]
+      },
+      "2025": {
+        note: "2025년 중학생 희망 직업 Top 10 전체 순위",
+        items: [
+          { rank: 1, name: "교사", meta: "1위 (7.5%)" },
+          { rank: 2, name: "운동선수", meta: "2위" },
+          { rank: 3, name: "의사", meta: "3위" },
+          { rank: 4, name: "경찰관/수사관", meta: "4위" },
+          { rank: 5, name: "간호사", meta: "5위" },
+          { rank: 6, name: "군인", meta: "6위" },
+          { rank: 7, name: "배우/모델", meta: "7위" },
+          { rank: 8, name: "뷰티디자이너", meta: "8위 (2.5%)" },
+          { rank: 9, name: "제과·제빵원", meta: "9위" },
+          { rank: 10, name: "약사", meta: "10위" }
+        ]
+      },
+      "2026": {
+        note: "※ 2026년 12월 발표 기준 주요 순위(1~6위, 10위) 반영",
+        items: [
+          { rank: 1, name: "교사", meta: "1위 (8.0%)" },
+          { rank: 2, name: "운동선수", meta: "2위 (5.2%)" },
+          { rank: 3, name: "뷰티디자이너", meta: "3위 (3.7% ▲5)" },
+          { rank: 4, name: "간호사", meta: "4위 (3.6% ▲1)" },
+          { rank: 5, name: "의사", meta: "5위 (3.3% ▼2)" },
+          { rank: 6, name: "제과·제빵원", meta: "6위 (▲3)" },
+          { rank: 10, name: "만화가·웹툰작가", meta: "10위 (13위→10위 재진입)" }
+        ]
+      }
+    };
+
+    const years = ["2021", "2022", "2023", "2024", "2025", "2026"];
+    let currentYear = "2026";
+    let selectedJob = "교사";
+
+    // Job summaries for chart
+    const jobNotes = {
+      "교사": "2015년 국가승인통계 작성 이래 2026년까지 12년 연속 중학생 희망 직업 1위를 지켰습니다. 2026년 희망 비율도 8.0%로 전년(7.5%)보다 상승했습니다.",
+      "운동선수": "2021년 4위에서 2022년 3위, 2024~2026년 연속 2위(5.2%)를 기록하며 남학생 1위(8.9%) 희망 직업으로 자리 잡았습니다.",
+      "뷰티디자이너": "2021~2025년 8~9위권에 머물다가 2026년 3위(3.7%)로 5계단 수직 상승했습니다. K-뷰티 인기와 AI가 대체하기 어려운 손기술·감성 직종 선호가 반영되었습니다.",
+      "의사": "2021~2023년 2위, 2024~2025년 3위를 유지했으나 2026년에는 간호사(4위)에게도 밀리며 5위(3.3%)로 하락했습니다.",
+      "간호사": "2021~2023년 10위권 밖이었으나 2024년 6위, 2025년 5위, 2026년 4위(3.6%)로 꾸준히 상승세를 이어가고 있습니다.",
+      "제과·제빵원": "2025년 9위로 Top 10에 신규 진입한 데 이어, 2026년 6위로 3계단 더 도약하며 손기술·디저트 분야의 인기를 보여주었습니다.",
+      "컴퓨터공학자/소프트웨어개발자": "2022~2023년 5위까지 올랐으나 2024년부터 10위권 밖으로 이탈했습니다. IT 채용 축소 및 생성형 AI 발전에 따른 직무 변화 영향으로 추정됩니다.",
+      "공무원": "2021년 6위, 2022년 10위를 끝으로 2023년부터 10위권 밖으로 이탈했습니다. 보수 수준과 조직 문화에 대한 인식 변화가 원인으로 추정됩니다.",
+      "만화가·웹툰작가": "2025년 13위에서 2026년 10위로 재진입했습니다. K-웹툰의 글로벌 인기와 창의적 스토리텔링 직종에 대한 관심이 반영되었습니다."
+    };
+
+    function getJobRankHistory(jobName) {
+      return years.map(y => {
+        const found = yearlyData[y].items.find(item => item.name === jobName);
+        return found ? found.rank : null;
+      });
+    }
+
+    function renderYearButtons() {
+      const container = document.getElementById("yearButtons");
+      container.innerHTML = "";
+      years.forEach(y => {
+        const btn = document.createElement("button");
+        btn.className = "year-btn" + (y === currentYear ? " active" : "") + (y === "2026" ? " new-tag" : "");
+        btn.textContent = y + "년";
+        btn.onclick = () => {
+          currentYear = y;
+          renderYearButtons();
+          renderRankList();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRankList() {
+      const listEl = document.getElementById("rankList");
+      const noteEl = document.getElementById("yearFootnote");
+      const data = yearlyData[currentYear];
+      noteEl.textContent = data.note;
+      listEl.innerHTML = "";
+
+      data.items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "rank-item" + (item.rank <= 3 ? " top3" : "") + (item.name === selectedJob ? " selected" : "");
+        div.innerHTML = `
+          <div class="rank-left">
+            <span class="rank-num">${item.rank}</span>
+            <span class="job-name">${item.name}</span>
+          </div>
+          <span class="job-meta">${item.meta}</span>
+        `;
+        div.onclick = () => {
+          selectedJob = item.name;
+          renderRankList();
+          renderSvgChart(item.name);
+        };
+        listEl.appendChild(div);
+      });
+    }
+
+    function renderSvgChart(jobName) {
+      document.getElementById("chartJobTitle").textContent = `${jobName} (2021~2026 순위 추이)`;
+      const ranks = getJobRankHistory(jobName);
+      const summaryEl = document.getElementById("chartJobSummary");
+      summaryEl.textContent = jobNotes[jobName] || `${jobName}의 2021~2026년 10위권 내 순위 변동 추이입니다. 그래프의 점이 없는 연도는 10위권 밖(또는 미발표 순위)을 의미합니다.`;
+
+      const w = 520, h = 250;
+      const padL = 48, padR = 28, padT = 28, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xStep = plotW / (years.length - 1);
+      const yForRank = r => padT + ((r - 1) / 9) * plotH;
+
+      let gridLines = "";
+      [1, 3, 5, 8, 10].forEach(r => {
+        const y = yForRank(r);
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+        gridLines += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">${r}위</text>`;
+      });
+
+      let xLabels = "";
+      years.forEach((yr, idx) => {
+        const x = padL + idx * xStep;
+        xLabels += `<text x="${x}" y="${h - 10}" text-anchor="middle" font-size="12" fill="#334155" font-weight="700">${yr}</text>`;
+      });
+
+      // Build line segments between consecutive known points
+      let pathD = "";
+      let pointsSvg = "";
+      ranks.forEach((r, idx) => {
+        const x = padL + idx * xStep;
+        if (r !== null) {
+          const y = yForRank(r);
+          pathD += (pathD === "" ? `M ${x} ${y}` : ` L ${x} ${y}`);
+          pointsSvg += `
+            <circle cx="${x}" cy="${y}" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="2.5" />
+            <rect x="${x - 18}" y="${y - 24}" width="36" height="17" rx="5" fill="#1e3a8a" />
+            <text x="${x}" y="${y - 12}" text-anchor="middle" font-size="10.5" fill="#ffffff" font-weight="700">${r}위</text>
+          `;
+        } else {
+          // Dashed break indicator
+          pointsSvg += `
+            <circle cx="${x}" cy="${h - padB + 4}" r="3.5" fill="#cbd5e1" />
+            <text x="${x}" y="${h - padB - 4}" text-anchor="middle" font-size="9.5" fill="#94a3b8">권외</text>
+          `;
+        }
+      });
+
+      const svg = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0;">
+          ${gridLines}
+          ${xLabels}
+          <path d="${pathD}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${pointsSvg}
+        </svg>
+      `;
+      document.getElementById("svgChartContainer").innerHTML = svg;
+    }
+
+    // 2. Trend Comparison Table Data
+    const trendRows = [
+      { name: "뷰티디자이너", y21: "9위", y25: "8위", y26: "3위 (3.7%)", type: "up", badge: "▲ 6계단 급상승", reason: "K-뷰티 산업 성장 및 AI 대체가 어려운 손기술·감성 직종 선호", guess: true },
+      { name: "운동선수", y21: "4위", y25: "2위", y26: "2위 (5.2%)", type: "up", badge: "▲ 2계단 상승", reason: "국제 대회 성과, 스포츠 스타의 미디어 노출 증가 및 인플루언서화", guess: true },
+      { name: "간호사", y21: "순위권 밖", y25: "5위", y26: "4위 (3.6%)", type: "up", badge: "신규 진입 후 상승", reason: "보건·의료 분야에 대한 사회적 관심 증가 및 안정적 전문직 선호", guess: true },
+      { name: "제과·제빵원", y21: "순위권 밖", y25: "9위", y26: "6위", type: "up", badge: "신규 진입 후 도약", reason: "디저트 문화 확산 및 전문 손기술·창업에 대한 관심 증가", guess: true },
+      { name: "배우/모델", y21: "순위권 밖", y25: "7위", y26: "-", type: "up", badge: "신규 진입", reason: "K-콘텐츠(OTT·드라마 등)의 글로벌 흥행과 미디어 영향력 확대", guess: true },
+      { name: "약사", y21: "순위권 밖", y25: "10위", y26: "-", type: "up", badge: "신규 진입", reason: "의약학 계열 선호 현상 및 고소득 전문직에 대한 관심 반영", guess: true },
+      { name: "의사", y21: "2위", y25: "3위", y26: "5위 (3.3%)", type: "down", badge: "▼ 3계단 하락", reason: "운동선수·뷰티디자이너·간호사 등의 인기도 상승에 따른 상대적 순위 하락", guess: true },
+      { name: "경찰관/수사관", y21: "3위", y25: "4위", y26: "-", type: "down", badge: "▼ 하락 추세", reason: "공공·안전 직군 전반의 선호도 정체 또는 타 직업군으로의 관심 분산", guess: true },
+      { name: "군인", y21: "5위", y25: "6위", y26: "-", type: "down", badge: "▼ 1계단 하락", reason: "처우·복무 환경에 대한 인식 변화 및 직업 선택지 다양화", guess: true },
+      { name: "공무원", y21: "6위", y25: "순위권 밖", y26: "-", type: "down", badge: "순위 이탈", reason: "낮은 보수 수준과 경직된 조직 문화로 인한 청소년 선호도 하락", guess: true },
+      { name: "컴퓨터공학자/SW개발자", y21: "8위", y25: "순위권 밖", y26: "-", type: "down", badge: "순위 이탈", reason: "IT 업계 채용 축소 소식 및 생성형 AI 발전에 따른 직무 대체 우려", guess: true },
+      { name: "요리사/조리사", y21: "7위", y25: "순위권 밖", y26: "-", type: "down", badge: "순위 이탈", reason: "'쿡방' 열풍 진정 및 제과·제빵원 등 세부 직종으로의 관심 분산", guess: true },
+      { name: "CEO/경영자", y21: "10위", y25: "순위권 밖", y26: "-", type: "down", badge: "순위 이탈", reason: "경기 불확실성 증가에 따른 창업 리스크 부담 인식", guess: true }
+    ];
+
+    function renderTrendTable(filter = "all") {
+      const tbody = document.getElementById("trendTableBody");
+      tbody.innerHTML = "";
+      trendRows
+        .filter(row => filter === "all" || row.type === filter)
+        .forEach(row => {
+          const tr = document.createElement("tr");
+          const badgeClass = row.type === "up" ? "badge-up" : "badge-down";
+          tr.innerHTML = `
+            <td><strong>${row.name}</strong></td>
+            <td>${row.y21}</td>
+            <td>${row.y25}</td>
+            <td><strong>${row.y26}</strong></td>
+            <td><span class="${badgeClass}">${row.badge}</span></td>
+            <td>${row.reason}${row.guess ? '<span class="badge-guess">추측</span>' : ''}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTrendTable(btn.dataset.filter);
+      };
+    });
+
+    // 3. Discussion Cards
+    const teacherData = [
+      {
+        num: "POINT 01",
+        title: "가장 가깝고 구체적인 역할 모델",
+        body: "중·고등학생은 하루 중 가장 많은 시간을 학교에서 보내며 교사의 일상을 직접 관찰합니다. 다른 직업은 미디어나 간접 경험으로만 접해야 하지만, 교사는 업무 방식과 역할을 가장 직관적으로 이해할 수 있는 대상입니다."
+      },
+      {
+        num: "POINT 02",
+        title: "언론 보도와 교실 체감도의 괴리",
+        body: "뉴스에서 접하는 심각한 교권 침해 사례와 달리, 학생 본인이 매일 마주하는 교실 환경과 존경하는 선생님과의 유대감에서 긍정적인 롤모델을 발견하는 경우가 많습니다."
+      },
+      {
+        num: "POINT 03",
+        title: "불확실한 시대의 '안정성' 선호",
+        body: "경기 침체와 AI 도입으로 민간 기업의 고용 불안정이 커지면서, 정년이 보장되고 사회적 지위가 안정적인 직업에 대한 선호가 여전히 강합니다. 일반 공무원의 인기는 하락했지만 방학 등 근무 여건과 전문성을 갖춘 교사는 매력적인 직업으로 인식됩니다."
+      },
+      {
+        num: "POINT 04",
+        title: "아직 탐색 중인 중학생의 진로 발달 단계",
+        body: "중학생의 약 37%가 '희망 직업이 없다'고 답할 만큼 진로가 구체화되는 시기입니다. 자신이 잘 알지 못하는 신산업 직군보다 부모님과 주변 어른들이 긍정적으로 평가하는 익숙한 대표 직업을 선택하는 경향이 큽니다."
+      }
+    ];
+
+    const trend2026Data = [
+      {
+        num: "TREND 01",
+        title: "교사의 굳건한 1위와 선호도 반등 (8.0%)",
+        body: "교사는 12년 연속 1위를 지켰을 뿐 아니라 희망 비율도 전년(7.5%)보다 +0.5%p 상승했습니다. 성별로는 중학교 여학생 1위는 교사(8.2%), 남학생 1위는 운동선수(8.9%)로 나타났습니다."
+      },
+      {
+        num: "TREND 02",
+        title: "'AI 대체 불가' 손기술·감성 직종의 약진",
+        body: "뷰티디자이너(8위→3위), 제과·제빵원(9위→6위), 만화가·웹툰작가(13위→10위)가 일제히 상승했습니다. K-컬처의 인기와 함께 AI가 대신하기 어려운 고유의 손기술·창의 영역에 대한 관심이 높아졌습니다."
+      },
+      {
+        num: "TREND 03",
+        title: "의사 선호도의 상대적 하락 (3위 → 5위)",
+        body: "2년 연속 3위를 유지하던 의사가 간호사(4위)에게도 밀리며 5위(3.3%)로 내려앉았습니다. 고등학생 순위에서는 10위권 밖으로 밀려나며 청소년들의 희망 직업 다변화가 나타났습니다."
+      },
+      {
+        num: "TREND 04",
+        title: "진로 구체화 및 AI 활용 진로교육 확산",
+        body: "'희망 직업이 없다'는 응답 비율이 줄며 진로 선택이 구체화되었습니다. 또한 학교 진로교육에서 AI 도구를 활용하는 비율이 중학교 교사 75.4%, 고등학교 교사 79.9%에 달했습니다."
+      }
+    ];
+
+    function renderInsightCards(list, containerId) {
+      const container = document.getElementById(containerId);
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "insight-card";
+        card.innerHTML = `
+          <div class="insight-num">${item.num}</div>
+          <div class="insight-title">${item.title}</div>
+          <div class="insight-toggle-hint">👆 클릭하여 핵심 분석 보기</div>
+          <div class="insight-body">${item.body}</div>
+        `;
+        card.onclick = () => card.classList.toggle("open");
+        container.appendChild(card);
+      });
+    }
+
+    // 4. Live Class Vote Board
+    let classVotes = [
+      { job: "교사", count: 5 },
+      { job: "운동선수", count: 4 },
+      { job: "뷰티디자이너", count: 4 },
+      { job: "SW개발자/AI전문가", count: 3 },
+      { job: "웹툰작가", count: 3 },
+      { job: "간호사", count: 2 }
+    ];
+
+    function renderVotes() {
+      const cloud = document.getElementById("voteCloud");
+      cloud.innerHTML = "";
+      classVotes.sort((a, b) => b.count - a.count).forEach(v => {
+        const chip = document.createElement("div");
+        chip.className = "vote-chip";
+        chip.innerHTML = `${v.job} <span class="count">+${v.count}</span>`;
+        chip.title = "클릭하면 1표 추가됩니다";
+        chip.onclick = () => {
+          v.count += 1;
+          renderVotes();
+        };
+        cloud.appendChild(chip);
+      });
+    }
+
+    document.getElementById("addJobBtn").onclick = () => {
+      const input = document.getElementById("newJobInput");
+      const val = input.value.trim();
+      if (!val) return;
+      const existing = classVotes.find(v => v.job === val);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        classVotes.push({ job: val, count: 1 });
+      }
+      input.value = "";
+      renderVotes();
+    };
+
+    // 5. Quiz Data
+    const quizzes = [
+      {
+        q: "Q1. 2021년부터 2026년까지 중학생 희망 직업 조사에서 12년 연속 1위를 차지한 직업은 무엇인가요?",
+        options: ["의사", "교사", "운동선수", "소프트웨어개발자"],
+        answer: 1,
+        explanation: "정답은 '교사'입니다. 2015년 국가승인통계 작성 이래 2026년까지 12년 연속 1위를 유지했으며, 2026년 비율도 8.0%로 상승했습니다."
+      },
+      {
+        q: "Q2. 2026년 조사에서 전년(8위) 대비 5계단 급상승하며 중학생 희망 직업 3위(3.7%)에 오른 직업은 무엇인가요?",
+        options: ["뷰티디자이너", "제과·제빵원", "간호사", "만화가·웹툰작가"],
+        answer: 0,
+        explanation: "정답은 '뷰티디자이너'입니다. K-뷰티의 인기와 AI가 대체하기 어려운 고유의 손기술·감성 직종 선호가 반영되었습니다."
+      },
+      {
+        q: "Q3. 2026년 조사에서 처음 집계된 중학교 교사의 진로교육 내 AI 도구 활용률은 얼마일까요?",
+        options: ["25.4%", "50.2%", "75.4%", "95.0%"],
+        answer: 2,
+        explanation: "정답은 '75.4%'입니다. 중학교 교사 75.4%, 고등학교 교사 79.9%가 수업 자료 제작과 직업·학과 탐색에 AI 도구를 활용하고 있습니다."
+      }
+    ];
+
+    function renderQuizzes() {
+      const container = document.getElementById("quizContainer");
+      quizzes.forEach((item, qIdx) => {
+        const div = document.createElement("div");
+        div.className = "quiz-item";
+        div.innerHTML = `
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => `<button class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${oIdx + 1}. ${opt}</button>`).join("")}
+          </div>
+          <div class="quiz-feedback" id="fb-${qIdx}"></div>
+        `;
+        container.appendChild(div);
+      });
+
+      document.querySelectorAll(".quiz-opt").forEach(btn => {
+        btn.onclick = () => {
+          const qIdx = Number(btn.dataset.q);
+          const oIdx = Number(btn.dataset.o);
+          const quiz = quizzes[qIdx];
+          const siblings = btn.parentElement.querySelectorAll(".quiz-opt");
+          siblings.forEach(s => s.classList.remove("correct", "wrong"));
+
+          const fb = document.getElementById(`fb-${qIdx}`);
+          if (oIdx === quiz.answer) {
+            btn.classList.add("correct");
+            fb.style.color = "#15803d";
+            fb.textContent = "✅ " + quiz.explanation;
+          } else {
+            btn.classList.add("wrong");
+            fb.style.color = "#b91c1c";
+            fb.textContent = "❌ 다시 한 번 생각해 보세요! 힌트: 데이터 탐색기 또는 토론 탭에서 확인할 수 있어요.";
+          }
+        };
+      });
+    }
+
+    // 6. Career Card Live Preview & Copy
+    const stuInfo = document.getElementById("stuInfo");
+    const stuJob = document.getElementById("stuJob");
+    const stuStrength = document.getElementById("stuStrength");
+    const stuReason = document.getElementById("stuReason");
+
+    function updatePreview() {
+      document.getElementById("prevName").textContent = stuInfo.value.trim() || "학번 · 이름";
+      document.getElementById("prevJob").textContent = stuJob.value.trim() || "나의 희망 직업";
+      document.getElementById("prevStrength").textContent = stuStrength.value;
+      document.getElementById("prevReason").textContent = stuReason.value.trim() || "왼쪽 입력칸에 내용을 작성하면 카드가 실시간으로 완성됩니다.";
+    }
+
+    [stuInfo, stuJob, stuStrength, stuReason].forEach(el => {
+      el.addEventListener("input", updatePreview);
+      el.addEventListener("change", updatePreview);
+    });
+
+    document.getElementById("copyCardBtn").onclick = () => {
+      const text = `[2026 미래 진로 탐색 카드]
+- 학생: ${stuInfo.value || "미입력"}
+- 희망 직업: ${stuJob.value || "미입력"}
+- AI 시대 나만의 강점: ${stuStrength.value}
+- 선택 이유 및 다짐: ${stuReason.value || "미입력"}`;
+      navigator.clipboard.writeText(text).then(() => {
+        const msg = document.getElementById("copyMsg");
+        msg.textContent = "복사 완료! 클래스룸/패들렛에 붙여넣기 하세요.";
+        setTimeout(() => { msg.textContent = ""; }, 3500);
+      });
+    };
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    // Init
+    renderYearButtons();
+    renderRankList();
+    renderSvgChart(selectedJob);
+    renderTrendTable("all");
+    renderInsightCards(teacherData, "teacherInsights");
+    renderInsightCards(trend2026Data, "trend2026Insights");
+    renderVotes();
+    renderQuizzes();
+  </script>
+</body>
+</html>

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ⅴ. 디지털 문화 (총 8차시) — 중학교 2학년 정보 디지털교과서</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --side-w: 272px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.present {
+      font-size: 20px;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-light: #1e3a8a;
+      --primary-dark: #93c5fd;
+      --accent: #2dd4bf;
+      --accent-light: #134e4a;
+      --warn-bg: #451a03;
+      --warn: #fcd34d;
+      --ok-bg: #052e16;
+      --ok: #86efac;
+      --danger-bg: #450a0a;
+      --danger: #fca5a5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* Layout */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--side-w);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px 14px;
+      overflow-y: auto;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+    }
+    body.present .sidebar { display: none; }
+    .brand { font-size: 1.15rem; font-weight: 800; padding: 0 8px 4px; color: #fff; }
+    .brand-sub { font-size: 0.82rem; color: #94a3b8; padding: 0 8px 14px; border-bottom: 1px solid #334155; }
+    .toc-list { list-style: none; margin: 14px 0; display: flex; flex-direction: column; gap: 6px; }
+    .toc-btn {
+      width: 100%; text-align: left; background: transparent; border: none;
+      color: #cbd5e1; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      display: flex; gap: 10px; align-items: flex-start; transition: 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .toc-btn:hover { background: #1e293b; color: #fff; }
+    .toc-btn.active { background: #1d4ed8; color: #fff; border-left-color: #93c5fd; font-weight: 800; }
+    .toc-num {
+      flex: 0 0 24px; height: 24px; border-radius: 6px;
+      background: rgba(255,255,255,0.12); display: inline-flex;
+      align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800;
+    }
+    .toc-meta { display: block; font-size: 0.75rem; opacity: 0.8; font-weight: 400; margin-top: 2px; }
+    .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
+    .side-action {
+      width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #475569;
+      background: #1e293b; color: #f8fafc; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .side-action:hover { background: #334155; }
+
+    .main-wrap { margin-left: var(--side-w); min-height: 100vh; display: flex; flex-direction: column; }
+    body.present .main-wrap { margin-left: 0; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 700; color: var(--text-muted); }
+    .progress-bar { width: 120px; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .nav-btns { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); color: #fff; }
+    body.present .btn-primary { color: #0f172a; }
+
+    /* Content */
+    .content { max-width: 1080px; width: 100%; margin: 0 auto; padding: 26px 22px 60px; flex: 1; }
+    .lesson-header { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 3px solid var(--primary); }
+    .lesson-unit { font-size: 0.86rem; font-weight: 800; color: var(--primary); letter-spacing: 0.02em; }
+    .lesson-title { font-size: clamp(1.5rem, 2.8vw, 2.05rem); font-weight: 800; margin: 4px 0 6px; }
+    .lesson-pages { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
+
+    .section-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .sec-badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px; background: var(--primary-light);
+      color: var(--primary-dark); margin-bottom: 8px;
+    }
+    .sec-title { font-size: 1.22rem; font-weight: 800; margin-bottom: 12px; }
+
+    .concept-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-left: 5px solid var(--primary); border-radius: 10px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .concept-box h4 { font-size: 1.05rem; margin-bottom: 6px; color: var(--primary-dark); }
+    .concept-box ul { padding-left: 20px; margin-top: 6px; }
+    .concept-box li { margin: 4px 0; }
+
+    .think-box {
+      background: var(--accent-light); border: 1.5px solid var(--accent);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .think-q { font-weight: 800; margin-top: 8px; color: var(--accent); }
+
+    /* Step Animation Player */
+    .anim-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+    .code-pane {
+      background: #0f172a; color: #e2e8f0; border-radius: 12px;
+      padding: 14px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88rem;
+    }
+    .code-line {
+      padding: 6px 10px; border-radius: 6px; margin: 3px 0;
+      display: flex; gap: 10px; transition: background 0.2s;
+    }
+    .code-line.active { background: #1d4ed8; color: #fff; font-weight: 700; }
+    .ln { opacity: 0.5; user-select: none; min-width: 20px; }
+    .state-pane {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .var-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .var-chip {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.88rem; font-weight: 700;
+      transition: all 0.25s;
+    }
+    .var-chip.changed { border-color: #f59e0b; background: #fef3c7; color: #92400e; transform: scale(1.04); }
+    .output-box {
+      background: var(--surface); border: 1px dashed var(--primary);
+      border-radius: 10px; padding: 12px; min-height: 60px; margin-bottom: 10px; font-weight: 700;
+    }
+    .bars-wrap { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; }
+    .bar-track { flex: 1; height: 14px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-val { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .anim-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .speed-sel { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .quiz-q { font-weight: 800; margin-bottom: 10px; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      text-align: left; padding: 10px 14px; border-radius: 9px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      font-weight: 600; cursor: pointer; font-size: 0.94rem;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 800; }
+    .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .quiz-fb { margin-top: 8px; font-size: 0.9rem; font-weight: 700; }
+
+    /* Summary */
+    .summary-box {
+      background: var(--warn-bg); border: 1.5px solid var(--warn);
+      border-radius: 12px; padding: 18px; font-weight: 600;
+    }
+
+    /* Embedded Webapp Area (1차시 digital, 2~3차시 mycareer) */
+    .embed-box {
+      border: 2px solid var(--primary); border-radius: 14px;
+      background: var(--surface); overflow: hidden; margin-top: 12px;
+    }
+    .embed-head {
+      background: var(--primary); color: #fff; padding: 12px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-weight: 800; font-size: 0.96rem;
+    }
+    .embed-body { padding: 18px; }
+    .mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .mini-card {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      background: var(--surface-alt); text-align: left; cursor: pointer; width: 100%; color: var(--text);
+    }
+    .mini-card:hover { border-color: var(--primary); }
+    .mini-card .t { font-weight: 800; font-size: 0.98rem; display: block; }
+    .mini-card .d { font-size: 0.85rem; color: var(--text-muted); display: block; margin-top: 3px; }
+    .mini-card .back { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.85rem; }
+    .mini-card.open .back { display: block; }
+    .pill { display: inline-block; font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
+    .pill-real { background: #1d4ed8; color: #fff; }
+    .pill-part { background: #dbeafe; color: #1e40af; }
+    .pill-not { background: #e2e8f0; color: #475569; }
+
+    .career-year-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .career-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+    .rank-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+      background: var(--surface-alt); margin-bottom: 6px; cursor: pointer; font-weight: 700; font-size: 0.92rem;
+    }
+    .rank-row.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+    .vote-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .vote-chip {
+      background: var(--primary-light); color: var(--primary-dark);
+      border: 1px solid #bfdbfe; border-radius: 999px; padding: 6px 12px;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+
+    .bottom-nav {
+      margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      body.menu-open .sidebar { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-block; }
+      .anim-grid, .career-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Ⅴ. 디지털 문화</div>
+    <div class="brand-sub">중학교 2학년 정보 · 총 8차시</div>
+    <ul class="toc-list" id="tocList"></ul>
+    <div class="side-footer">
+      <button type="button" class="side-action" id="sidePresentBtn">🖥️ 발표 모드 전환</button>
+      <button type="button" class="side-action" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-toggle" id="menuToggle">☰ 목차</button>
+        <div class="progress-wrap">
+          <span id="progressText">1 / 8차시</span>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:12.5%"></div></div>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <button type="button" class="btn" id="presentBtn">🖥️ 발표 모드</button>
+        <button type="button" class="btn" id="prevTop">← 이전</button>
+        <button type="button" class="btn btn-primary" id="nextTop">다음 →</button>
+      </div>
+    </header>
+
+    <main class="content" id="appMain"></main>
+  </div>
+
+<script>
+// =========================================================
+// 수업 데이터 분리 객체 (lessons)
+// =========================================================
+const lessons = [
+  {
+    id: 1,
+    unit: "1. 디지털 사회",
+    subUnit: "1-1. 디지털 기술 발전과 디지털 사회",
+    title: "1차시. 디지털 기술 발전과 디지털 사회",
+    pages: "206~209쪽",
+    goal: "디지털 기술의 시대별 발전 과정과 디지털 사회의 5가지 특성을 설명할 수 있다.",
+    think: {
+      scene: "로봇 팔이 프라이팬으로 요리를 하고, VR 기기를 쓰고 경복궁을 가상으로 함께 여행하는 일상 장면",
+      question: "오늘날 우리의 생활 모습이 과거와 비교해 달라진 이유는 무엇일까?"
+    },
+    concepts: [
+      {
+        heading: "디지털 기술과 시대별 발전",
+        points: [
+          "0과 1의 디지털 데이터로 하드웨어를 제어하고 소프트웨어를 처리하는 기술",
+          "1980년대(PC) → 1990년대(인터넷) → 2000년대(스마트폰) → 2010년대 이후(AI·IoT·드론)"
+        ]
+      },
+      {
+        heading: "디지털 사회의 특성 5가지",
+        points: [
+          "① 편리한 정보 접근, ② 로봇에 의한 자동화, ③ 빅데이터 사용, ④ 빠른 속도의 기술 발전, ⑤ 온라인 의사소통"
+        ]
+      }
+    ],
+    anim: {
+      title: "시대별 디지털 기술 타임라인",
+      code: [
+        "연대 = 1980",
+        "만약 연대 == 1980 이라면: 기기 = 'PC(개인용 컴퓨터)'",
+        "연대 = 1990",
+        "만약 연대 == 1990 이라면: 기기 = '인터넷·웹'",
+        "연대 = 2000",
+        "만약 연대 == 2000 이라면: 기기 = '스마트폰'",
+        "연대 = 2010",
+        "만약 연대 == 2010 이라면: 기기 = 'AI · IoT · 드론 · 로봇'"
+      ],
+      steps: [
+        { line: 0, vars: { 연대: "1980년대", 기기: "대기 중", 활성특성수: 0 }, out: "타임라인 시작: 1980년대", desc: "연대 변수를 1980년대로 설정합니다.", bars: [["정보접근",20],["자동화",10],["빅데이터",10],["기술속도",25],["온라인소통",10]] },
+        { line: 1, vars: { 연대: "1980년대", 기기: "PC(개인용 컴퓨터)", 활성특성수: 1 }, out: "대표 기기: PC 보급", desc: "개인이 컴퓨터를 문서·계산에 활용하기 시작했습니다.", bars: [["정보접근",35],["자동화",20],["빅데이터",15],["기술속도",40],["온라인소통",15]] },
+        { line: 3, vars: { 연대: "1990년대", 기기: "인터넷·웹", 활성특성수: 2 }, out: "대표 기기: 인터넷 연결", desc: "전 세계 네트워크가 연결되어 정보 검색이 편리해졌습니다.", bars: [["정보접근",65],["자동화",35],["빅데이터",30],["기술속도",60],["온라인소통",55]] },
+        { line: 5, vars: { 연대: "2000년대", 기기: "스마트폰", 활성특성수: 4 }, out: "대표 기기: 스마트폰 대중화", desc: "언제 어디서나 온라인 의사소통이 가능해졌습니다.", bars: [["정보접근",85],["자동화",55],["빅데이터",65],["기술속도",80],["온라인소통",90]] },
+        { line: 7, vars: { 연대: "2010년대+", 기기: "AI · IoT · 드론 · 로봇", 활성특성수: 5 }, out: "5대 특성 모두 활성화!", desc: "인공지능, 자동화, 빅데이터가 일상 전반에 적용됩니다.", bars: [["정보접근",100],["자동화",95],["빅데이터",100],["기술속도",100],["온라인소통",100]] }
+      ]
+    },
+    embedType: "digital",
+    quizzes: [
+      { q: "1. 디지털 형태의 데이터로 하드웨어를 제어하고 소프트웨어를 처리하는 데 사용되는 기술은?", opts: ["아날로그 기술", "디지털 기술", "기계식 기술", "수공예 기술"], ans: 1, exp: "로봇, 인공지능, 자율주행 자동차 등에 적용되는 기술을 디지털 기술이라 합니다." },
+      { q: "2. 디지털 기술이 사회 전반의 기반이 되어 인간의 삶에 깊은 영향을 미치는 사회는?", opts: ["농경 사회", "산업 사회", "디지털 사회", "전통 사회"], ans: 2, exp: "사회, 경제, 문화, 교육 등 모든 분야가 디지털 기술의 영향을 받는 사회입니다." },
+      { q: "3. 다음 중 교과서에서 제시한 디지털 사회의 특성 5가지에 해당하지 않는 것은?", opts: ["편리한 정보 접근", "로봇에 의한 자동화", "빅데이터 사용", "오프라인 단절을 통한 느린 기술 변화"], ans: 3, exp: "디지털 사회는 빠른 속도의 기술 발전과 온라인 의사소통이 특징입니다." }
+    ],
+    summary: "디지털 기술은 PC→인터넷→스마트폰→AI·로봇 시대로 발전했으며, 오늘날 디지털 사회는 편리한 정보 접근, 로봇 자동화, 빅데이터 사용, 빠른 기술 발전, 온라인 의사소통의 특성을 지닙니다."
+  },
+  {
+    id: 2,
+    unit: "1. 디지털 사회",
+    subUnit: "1-2. 디지털 사회의 진로",
+    title: "2차시. 디지털 사회의 진로 — 직업 변화와 역량",
+    pages: "210~212쪽",
+    goal: "디지털 사회의 대체·신규 직업 변화와 디지털 리터러시 및 핵심 역량을 설명할 수 있다.",
+    think: {
+      scene: "중학생 희망 직업 순위표를 보며 '디지털 기술의 발달로 학교 선생님의 역할도 많이 달라질 거야'라고 대화하는 장면",
+      question: "디지털 사회에서 진로를 설계하기 위해 어떤 준비를 해야 할까?"
+    },
+    concepts: [
+      {
+        heading: "디지털 사회의 직업 변화",
+        points: [
+          "대체 사례: 계산원(자동 계산·사물 인식), 번역가(언어 번역기), 전화 상담원(챗봇·음성 처리)",
+          "신규 직업: 온라인 튜터, 모바일 헬스케어 코디네이터, 메타버스 크리에이터, 3D 푸드 프린팅 엔지니어, 스마트 안전 관리사, 스마트팜 전문가"
+        ]
+      },
+      {
+        heading: "디지털 사회의 직업 역량",
+        points: [
+          "디지털 리터러시: 디지털 윤리 의식을 바탕으로 필요한 정보를 찾고 처리·활용하는 능력",
+          "인간 고유 역량: 창의적 사고력, 소통 및 협업 능력, 문제 해결 능력, 융합적·비판적 사고력"
+        ]
+      }
+    ],
+    anim: {
+      title: "직업 변화 카드 플립",
+      code: [
+        "직업 = ['계산원', '번역가', '전화 상담원']",
+        "기술 = ['사물 인식', '언어 번역', '음성 처리']",
+        "결과 = ['무인 결제', '번역기', '챗봇']",
+        "반복 i = 0 부터 2 까지:",
+        "    출력(직업[i] + ' → ' + 기술[i] + ' → ' + 결과[i])"
+      ],
+      steps: [
+        { line: 0, vars: { 인덱스: 0, 기존직업: "계산원", 적용기술: "사물 인식", 변화결과: "자동 계산 시스템" }, out: "계산원 → 사물 인식 → 무인 결제", desc: "사물 인식 기술이 접목되어 무인 결제 시스템이 보편화되었습니다." },
+        { line: 4, vars: { 인덱스: 1, 기존직업: "번역가", 적용기술: "언어 번역", 변화결과: "번역기" }, out: "번역가 → 언어 번역 → 번역기", desc: "언어 번역 기술로 실시간 번역기가 일상에서 쓰입니다." },
+        { line: 4, vars: { 인덱스: 2, 기존직업: "전화 상담원", 적용기술: "음성 처리", 변화결과: "챗봇" }, out: "전화 상담원 → 음성 처리 → 챗봇", desc: "음성·자연어 처리 기술로 챗봇 상담이 늘어났습니다." }
+      ]
+    },
+    embedType: "mycareer",
+    quizzes: [
+      { q: "1. 디지털 기술로 대체된 직업 사례와 적용 기술이 바르게 연결된 것은?", opts: ["계산원 – 자동 계산 시스템(사물 인식 기술)", "전화 상담원 – 스마트팜 센서", "번역가 – 드론 조종 기술", "간호사 – 무인 결제기"], ans: 0, exp: "계산원은 사물 인식, 번역가는 언어 번역, 전화 상담원은 음성 처리 기술로 대체 사례가 제시되어 있습니다." },
+      { q: "2. 디지털 윤리 의식을 바탕으로 디지털 미디어 속에서 필요한 정보를 찾고 처리·활용하는 능력은?", opts: ["단순 암기력", "디지털 리터러시", "근지구력", "타자 속도"], ans: 1, exp: "일상생활과 직업 생활 모두에서 기본적으로 요구되는 디지털 리터러시 역량입니다." },
+      { q: "3. 자동화로 단순 업무가 기계로 대체될수록 인간에게 더욱 중요해지는 역량이 아닌 것은?", opts: ["창의적 사고력", "소통 및 협업 능력", "단순 반복 암기만 수행하는 태도", "비판적·융합적 사고력"], ans: 2, exp: "기계가 대신하기 어려운 감성·개성 기반 사고력과 협업·문제 해결 능력이 중요해집니다." }
+    ],
+    summary: "기술 발전으로 일부 직업이 대체되는 동시에 전 분야에서 새 직업이 등장합니다. 디지털 리터러시와 창의적·비판적·융합적 사고력, 소통·협업 역량을 길러야 합니다."
+  },
+  {
+    id: 3,
+    unit: "1. 디지털 사회",
+    subUnit: "1-2. 진로 탐색 & 1. 정리하기",
+    title: "3차시. 적성 기반 진로 탐색 & 중단원 정리",
+    pages: "213~215쪽",
+    goal: "적성과 흥미를 바탕으로 미래 유망 직업을 탐색하고 가상 회사 구인 광고를 기획할 수 있다.",
+    think: {
+      scene: "중학생 희망 직업 중 하나(예: 운동선수, 경찰관)를 골라 미래에 어떤 디지털 기술이 접목될지 상상해 보는 활동",
+      question: "디지털 기술의 발달은 사회 변화와 나의 진로에 어떤 영향을 미칠까요?"
+    },
+    concepts: [
+      {
+        heading: "자기 적성·흥미 기반 진로 탐색",
+        points: [
+          "내가 좋아하는 일·잘하는 일을 바탕으로 유망 직업(예: 데이터 과학자) 탐색",
+          "7가지 직업 역량의 비중을 스스로 점검하기"
+        ]
+      },
+      {
+        heading: "가상 회사 구인 광고 만들기 3단계",
+        points: [
+          "① 탐색하기(회사명·산업·주요 사업·고객) → ② 분석하기(모집 분야·주요 업무·필요 역량) → ③ 실천하기(구인 광고 문구 작성)"
+        ]
+      }
+    ],
+    anim: {
+      title: "직업 역량 막대 차트 [확인 필요]",
+      code: [
+        "역량 = {디지털리터러시: 9, 창의력: 8, 소통협업: 7, 문제해결: 9, 융합사고: 8, 비판사고: 8, 윤리의식: 9}",
+        "합계 = 모든 역량 점수 더하기()",
+        "강점역량 = 최댓값 항목 찾기(역량)",
+        "출력('추천 역량 프로필 표시 완료')"
+      ],
+      steps: [
+        { line: 0, vars: { 항목수: 7, 단계: "데이터 입력" }, out: "7가지 역량 점수 준비 중 [확인 필요]", desc: "직업 역량 비중 슬라이더 데이터 예시입니다.", bars: [["디지털리터러시",90],["창의력",80],["소통협업",70],["문제해결",90],["융합사고",80],["비판사고",80],["윤리의식",90]] },
+        { line: 1, vars: { 항목수: 7, 총점: "58 / 70" }, out: "총점: 58점", desc: "각 역량의 균형을 합산하여 확인합니다.", bars: [["디지털리터러시",90],["창의력",80],["소통협업",70],["문제해결",90],["융합사고",80],["비판사고",80],["윤리의식",90]] },
+        { line: 2, vars: { 강점역량: "디지털리터러시 · 문제해결 · 윤리의식" }, out: "데이터 분석·IT 융합 분야 적합!", desc: "가장 높은 비중을 차지한 역량을 강조합니다.", bars: [["디지털리터러시",95],["창의력",80],["소통협업",70],["문제해결",95],["융합사고",80],["비판사고",80],["윤리의식",95]] }
+      ]
+    },
+    embedType: "mycareer_activity",
+    quizzes: [
+      { q: "1. 디지털 사회에서 진로를 계획할 때 가져야 할 바람직한 태도는?", opts: ["현재 존재하는 직업만 고집한다", "새로운 직업이 생겨날 가능성을 이해하고 다양한 분야를 능동적으로 탐색한다", "변화를 무시한다", "남들이 고르는 직업만 따라간다"], ans: 1, exp: "기술 발전에 따라 직업이 변화하므로 능동적으로 탐색해야 합니다." },
+      { q: "2. 214쪽 '활동으로 정리(가상 회사 사원 모집)'의 3단계 진행 순서는?", opts: ["실천하기 → 분석하기 → 탐색하기", "탐색하기 → 분석하기 → 실천하기", "분석하기 → 실천하기 → 탐색하기", "실천하기 → 탐색하기 → 분석하기"], ans: 1, exp: "회사 정보를 탐색하고, 업무·역량을 분석한 뒤, 구인 광고를 작성합니다." },
+      { q: "3. 미래 경찰관의 업무에 활용될 수 있는 디지털 기술이 아닌 것은?", opts: ["인공지능 및 빅데이터 분석 기술", "얼굴 인식 기술", "드론 및 로봇 기술", "타자기 수기 문서 작성만 고수하기"], ans: 3, exp: "디지털 기술을 활용해 신속한 수사와 실시간 정보 공유가 가능해집니다." }
+    ],
+    summary: "자신의 적성과 흥미를 바탕으로 미래 유망 직업을 탐색하고 필요한 디지털 역량을 구체화해 진로를 설계해야 합니다."
+  },
+  {
+    id: 4,
+    unit: "2. 디지털 윤리",
+    subUnit: "2-1. 디지털 윤리의 이해와 실천",
+    title: "4차시. 디지털 윤리의 이해와 실천",
+    pages: "218~221쪽",
+    goal: "디지털 윤리의 필요성과 사이버 폭력·범죄 및 중독 예방 방안을 탐구·실천할 수 있다.",
+    think: {
+      scene: "화상 회의 중 '인터넷에 있는 내용을 그대로 과제로 제출하면 되겠는걸?'과 '온라인에서도 지켜야 할 예절이 있어요'의 대화",
+      question: "디지털 사회에서 안전하고 편리하게 생활하려면 어떻게 해야 할까?"
+    },
+    concepts: [
+      { heading: "디지털 공간과 디지털 윤리", points: ["디지털 공간에서 지켜야 하는 올바른 가치관과 행동 양식이 디지털 윤리입니다."] },
+      { heading: "부작용 & 실천 방안", points: ["사이버 폭력·범죄(악성 댓글, 가짜 금융 사이트), 인터넷·스마트폰 중독(일상 장애, 건강 문제, 내성·금단, 가상의 대인 관계)", "실천: 개인 정보 유출 금지, 불법 영상 공유 금지, 허위 정보 금지, 따돌림·언어폭력 금지, 이용 시간 제한"] }
+    ],
+    anim: {
+      title: "중독 신호등 & 대처 카드",
+      code: [
+        "사례 = ['게임 자동 실행', '스몸비 위험', '새벽 SNS', '자극적 영상 탐색']",
+        "위험도 = 0",
+        "반복 각 사례:",
+        "    위험도 = 위험도 + 25",
+        "    출력(원인분석 + 개인·사회 실천방안)"
+      ],
+      steps: [
+        { line: 0, vars: { 사례: "게임 자동 실행", 위험도: 25 }, out: "원인: 보상 체계 과몰입 → 실천: 알람·이용 시간 제한", desc: "무의식적 게임 실행 습관을 점검합니다." },
+        { line: 3, vars: { 사례: "스몸비 위험", 위험도: 50 }, out: "원인: 보행 중 화면 주시 → 실천: 이동 중 스마트폰 보관", desc: "신체 안전사고 예방이 필요합니다." },
+        { line: 3, vars: { 사례: "새벽 SNS", 위험도: 75 }, out: "원인: 수면 시간 침해 → 실천: 취침 전 방해 금지 모드", desc: "규칙적인 수면 리듬을 지켜야 합니다." },
+        { line: 4, vars: { 사례: "자극적 영상 탐색", 위험도: 100 }, out: "원인: 알고리즘 과의존 → 실천: 예방 상담·습관 교육", desc: "필요시 가정·학교·전문 기관의 도움을 받습니다." }
+      ]
+    },
+    quizzes: [
+      { q: "1. 디지털 공간에서 지켜야 하는 올바른 가치관과 행동 양식은?", opts: ["디지털 윤리", "디지털 기기", "디지털 화폐", "디지털 사진"], ans: 0, exp: "사이버 폭력과 범죄를 예방하기 위해 모두가 실천해야 합니다." },
+      { q: "2. 인터넷과 스마트폰 중독의 대표적 증상 4가지에 해당하지 않는 것은?", opts: ["일상생활 장애", "신체 건강 문제", "내성 및 금단 증상", "현실 대면 소통 능력의 급격한 향상"], ans: 3, exp: "일상 장애, 신체 건강 문제, 내성·금단 증상, 가상의 대인 관계 지향이 대표 증상입니다." },
+      { q: "3. 사이버 폭력 및 범죄를 겪었을 때 올바른 대처 방안은?", opts: ["즉시 모든 기록을 지우고 참는다", "사실을 입증할 자료를 확보하고 사이버 범죄 신고 시스템에 알린다", "똑같이 악성 댓글을 단다", "비밀번호를 공개한다"], ans: 1, exp: "증거 자료를 확보한 뒤 신고 시스템을 통해 도움을 받아야 합니다." }
+    ],
+    summary: "익명성이 특징인 디지털 공간에서 사이버 폭력·범죄와 중독을 예방하려면 개인·사회 차원의 디지털 윤리를 실천해야 합니다."
+  },
+  {
+    id: 5,
+    unit: "2. 디지털 윤리",
+    subUnit: "2-2. 개인 정보와 저작권",
+    title: "5차시. 개인 정보의 개념과 보호 실천 방안",
+    pages: "222~224쪽",
+    goal: "개인 정보의 6가지 유형을 구별하고 보호 실천 방안과 침해 신고 기관을 말할 수 있다.",
+    think: {
+      scene: "'내 사진이 왜 다른 사이트에 올라가 있지?'라며 놀라는 남학생의 모습",
+      question: "디지털 공간에서 개인 정보를 어떻게 보호할 수 있을까?"
+    },
+    concepts: [
+      { heading: "개인 정보와 6가지 유형", points: ["개인을 식별할 수 있는 고유 정보(결합 식별 포함)", "인적 · 신체적 · 기호 및 성향 · 사회적 · 재산적 · 기타 정보"] },
+      { heading: "보호 실천 & 신고 기관", points: ["비밀번호 주기적 변경, 의심 링크 클릭 금지, 이용 약관 확인, 공용 PC 기록 삭제", "침해 시: 개인정보침해신고센터(☎ 118) 또는 개인정보분쟁조정위원회"] }
+    ],
+    anim: {
+      title: "개인 정보 공개 범위 분류기",
+      code: [
+        "비공개상자 = [] ; 아는사람상자 = [] ; 전체공개상자 = []",
+        "정보카드 = ['주민등록번호', '취미', '집주소', '닉네임']",
+        "만약 민감정보라면: 비공개상자.추가() ; 위험도 += 30",
+        "아니라면: 아는사람상자.추가() 또는 전체공개상자.추가()"
+      ],
+      steps: [
+        { line: 1, vars: { 현재카드: "주민등록번호", 분류: "비공개", 위험도: 95 }, out: "비공개 상자로 이동!", desc: "유출 시 심각한 피해가 발생할 수 있는 고유 식별 정보입니다." },
+        { line: 2, vars: { 현재카드: "집 주소", 분류: "비공개", 위험도: 85 }, out: "비공개 상자로 이동!", desc: "사생활 침해 및 범죄 악용 위험이 높습니다." },
+        { line: 3, vars: { 현재카드: "취미", 분류: "아는 사람 공개", 위험도: 25 }, out: "아는 사람 공개 상자로 이동!", desc: "공개 범위를 적절히 제한하는 것이 안전합니다." },
+        { line: 3, vars: { 현재카드: "닉네임", 분류: "전체 공개", 위험도: 10 }, out: "전체 공개 상자로 이동!", desc: "실명·신상과 연결되지 않는 별명은 위험도가 낮습니다." }
+      ]
+    },
+    quizzes: [
+      { q: "1. 이름, 주민 등록 번호, 주소, 얼굴 등 개인을 식별할 수 있는 고유한 정보는?", opts: ["공개 정보", "개인 정보", "공공 데이터", "광고 정보"], ans: 1, exp: "단독 또는 다른 정보와 결합해 식별 가능하면 모두 개인 정보입니다." },
+      { q: "2. 다음 중 개인 정보 유형 연결이 잘못된 것은?", opts: ["신체적 정보 – 얼굴, 지문, 혈액형", "재산적 정보 – 신용 카드 번호, 계좌 번호", "사회적 정보 – 도서 대여 기록, 종교", "인적 정보 – 이름, 주소"], ans: 2, exp: "도서 대여 기록과 종교는 '기호·성향 정보'에 해당합니다." },
+      { q: "3. 개인 정보 침해 상담 및 신고 기관과 전화번호는?", opts: ["개인정보침해신고센터 / ☎ 118", "기상청 / ☎ 131", "소방청 / ☎ 119", "경찰청 / ☎ 112"], ans: 0, exp: "개인정보침해신고센터는 국번 없이 118번입니다." }
+    ],
+    summary: "개인 정보는 동의 없이 유출되면 큰 피해를 줄 수 있으므로, 비밀번호 관리와 약관 확인을 생활화하고 침해 시 ☎ 118에 신고합니다."
+  },
+  {
+    id: 6,
+    unit: "2. 디지털 윤리",
+    subUnit: "2-2. 개인 정보와 저작권",
+    title: "6차시. 저작권의 개념과 보호 실천 방안",
+    pages: "225~227쪽",
+    goal: "저작권(저작 인격권·재산권)을 이해하고 공공누리·CCL 표시를 판별할 수 있다.",
+    think: {
+      scene: "태블릿으로 음악을 들으며 '내가 구매한 음원을 블로그에 올려도 되겠지?'라고 고민하는 여학생",
+      question: "저작권은 무엇이고, 저작권을 보호하면서 저작물을 사용할 방법은 무엇일까?"
+    },
+    concepts: [
+      { heading: "저작물과 저작권", points: ["저작물: 사람의 생각·감정을 표현한 창작물(9가지 유형)", "저작권: 양도·상속 불가한 저작 인격권 + 경제적 이익을 보장받는 저작 재산권"] },
+      { heading: "공공누리 & CCL", points: ["공공누리(공공기관): 출처 표시, 상업적 이용 금지, 변경 금지", "CCL(개인·기업): BY(저작자 표시), NC(비영리), ND(변경 금지), SA(동일 조건 변경 허락)"] }
+    ],
+    anim: {
+      title: "공공누리·CCL 조합 판별기",
+      code: [
+        "출처표시 = 참 ; 상업용금지 = 거짓 ; 변경금지 = 참",
+        "상업이용 = 아니면(상업용금지)",
+        "이차저작물 = 아니면(변경금지)",
+        "출력('상업적 이용: ' + 상업이용 + ' / 2차적 저작물: ' + 이차저작물)"
+      ],
+      steps: [
+        { line: 0, vars: { 출처표시: "필수", 상업용금지: "해제", 변경금지: "설정" }, out: "공공누리 제3유형(출처표시 + 변경금지)", desc: "조건 플래그를 확인합니다." },
+        { line: 1, vars: { 상업적이용: "가능 ✅", 이차저작물: "검사 중" }, out: "상업적 이용 가능", desc: "상업용금지 표시가 없으므로 상업적 이용이 가능합니다." },
+        { line: 2, vars: { 상업적이용: "가능 ✅", 이차저작물: "금지 ❌" }, out: "2차적 저작물 작성 금지!", desc: "변경금지 표시가 있으므로 원본 그대로 이용해야 합니다." }
+      ]
+    },
+    quizzes: [
+      { q: "1. 사람의 생각이나 감정을 표현한 창작물(①)과 저작자가 갖는 권리(②)는?", opts: ["① 저작물, ② 저작권", "① 자료, ② 소유권", "① 정보, ② 출판권", "① 문서, ② 열람권"], ans: 0, exp: "우리가 만든 과제물, 사진, 프로그램도 모두 저작물입니다." },
+      { q: "2. 저작권 중 양도나 상속을 할 수 없는 권리는?", opts: ["저작 재산권", "저작 인격권", "복제권", "전송권"], ans: 1, exp: "저작 인격권은 양도·상속이 불가능하며, 저작 재산권은 가능합니다." },
+      { q: "3. 공공누리 '출처 표시 + 변경 금지' 저작물의 올바른 이용 방법은?", opts: ["출처 표시 후 상업적 이용 가능, 변형 등 2차적 저작물 금지", "비상업적으로만 이용, 자유 변형", "출처 표시 생략 가능", "무단 판매 가능"], ans: 0, exp: "상업용금지가 없으면 상업적 이용은 가능하나 변경금지가 있으면 변형이 금지됩니다." }
+    ],
+    summary: "창작물에는 저작권이 발생하므로 출처 표시와 허락을 지켜야 하며, 공공누리·CCL 표시를 확인해 안전하게 활용해야 합니다."
+  },
+  {
+    id: 7,
+    unit: "2. 디지털 윤리",
+    subUnit: "2. 디지털 윤리 정리하기",
+    title: "7차시. 이용 동의서 분석 & 나만의 행동 수칙",
+    pages: "228~229쪽",
+    goal: "개인 정보 이용 동의서의 문제 조항을 찾아 수정하고 나만의 디지털 행동 수칙을 작성할 수 있다.",
+    think: {
+      scene: "온라인 프로그래밍 사이트 이용 동의서에 무리한 수집 항목(50년 보관, 신원 조회 등)이 담긴 상황",
+      question: "디지털 사회의 구성원으로서 갖추어야 할 올바른 가치관과 행동 양식은 무엇일까요?"
+    },
+    concepts: [
+      { heading: "동의서 문제점 찾기 3단계", points: ["① 탐색하기(동의서 읽기) → ② 분석하기(무관한 목적 1-4, 과도한 50년 보관 3-1, 삭제 거부 불가 3-5 수정) → ③ 실천하기"] },
+      { heading: "나만의 행동 수칙", points: ["출처·사실 여부 확인, 정기적인 보안 검사, 정해진 이용 시간 준수, 존중과 배려"] }
+    ],
+    anim: {
+      title: "이용 동의서 빨간펜 검수기",
+      code: [
+        "조항목록 = ['1-4 신원 조회', '3-1 50년 보관', '3-5 삭제 거부']",
+        "반복 각 조항:",
+        "    문제조항 = 취소선 처리(조항)",
+        "    수정안 = 합리적 기준 적용(조항)"
+      ],
+      steps: [
+        { line: 2, vars: { 검수조항: "1-4 경찰서 신원 조회", 수정수: 1 }, out: "취소선 → 서비스 목적에 꼭 필요한 항목만 수집", desc: "프로그래밍 사이트와 무관한 과도한 제공 요구입니다." },
+        { line: 3, vars: { 검수조항: "3-1 50년 동안 보관", 수정수: 2 }, out: "취소선 → 1년 보관 후 회원 탈퇴 시 즉시 삭제", desc: "과도한 장기 보관은 유출 위험을 높입니다." },
+        { line: 3, vars: { 검수조항: "3-5 열람·삭제 거부 불가", 수정수: 3 }, out: "취소선 → 언제든 열람·정정·삭제 요구 가능", desc: "정보 주체의 권리를 보장해야 합니다." }
+      ]
+    },
+    quizzes: [
+      { q: "1. 프로그래밍 사이트 동의서의 '경찰서 신원 조회' 항목이 잘못된 이유는?", opts: ["글자가 너무 작아서", "사이트 이용 목적과 무관한 과도한 수집·제공이기 때문", "영어로 안 써 있어서", "무료라서"], ans: 1, exp: "서비스 목적에 꼭 필요한 정보만 수집·이용해야 합니다." },
+      { q: "2. '내부 규정에 의해 50년 보관' 항목의 올바른 수정 방안은?", opts: ["100년으로 늘린다", "1년 등 합리적 기간으로 줄이고 탈퇴 시 즉시 삭제", "영구 보관한다", "타인에게 판매한다"], ans: 1, exp: "장기 보관은 유출 위험을 높이므로 합리적 기간 설정이 필요합니다." },
+      { q: "3. 디지털 공간 행동 수칙으로 적절하지 않은 것은?", opts: ["출처와 거짓 여부 확인", "정기적인 보안 검사", "이용 시간을 정하지 않고 밤새 사용", "존중과 배려"], ans: 2, exp: "이용 시간을 정해 놓고 책임감 있게 사용해야 합니다." }
+    ],
+    summary: "사이트 가입 시 이용 동의서의 목적·항목·보유 기간을 꼼꼼히 따져 부당한 요구를 가려내고, 나만의 행동 수칙을 꾸준히 실천합니다."
+  },
+  {
+    id: 8,
+    unit: "창의·융합 프로젝트",
+    subUnit: "디지털 공간 안전 매뉴얼 & 단원 마무리",
+    title: "8차시. 디지털 공간 안전 매뉴얼 & 단원 마무리",
+    pages: "230~235쪽",
+    goal: "모둠별 안전 매뉴얼 4단계를 계획하고 디지털 포렌식 수사관 진로와 단원 성취를 점검할 수 있다.",
+    think: {
+      scene: "디지털 공간의 5가지 안전 주제 피켓을 들고 모인 학생들",
+      question: "모둠원과 협력하여 누구나 안전하게 디지털 공간을 이용할 수 있는 '안전 매뉴얼'을 어떻게 만들까?"
+    },
+    concepts: [
+      { heading: "프로젝트 4단계", points: ["① 주제 선정 → ② 자료 수집 → ③ 실천 방안 수립 → ④ 제작 계획(카드 뉴스, 포스터, 웹툰, 동영상 등)"] },
+      { heading: "디지털 포렌식 수사관 & 마무리", points: ["디지털 증거 분석 전문가: 컴퓨팅·네트워크·보안·법률 지식과 논리적 사고력 필요", "나의 위치: 디지털 초심자 → 준전문가 → 전문가"] }
+    ],
+    anim: {
+      title: "나의 디지털 위치 진단 로드맵",
+      code: [
+        "단계 = ['1-1 특성', '1-2 진로', '2-1 윤리', '2-2 정보·저작권']",
+        "점수 = 0",
+        "반복 각 단계:",
+        "    만약 응답 == '예' 라면: 점수 += 1",
+        "출력(위치배지 판정(점수))"
+      ],
+      steps: [
+        { line: 0, vars: { 단계: "1-1·1-2 완료", 배지: "디지털 초심자" }, out: "디지털 초심자 배지 점등!", desc: "디지털 사회의 특성과 진로 변화를 이해했습니다." },
+        { line: 3, vars: { 단계: "2-1 완료", 배지: "디지털 준전문가" }, out: "디지털 준전문가 배지 점등!", desc: "디지털 윤리와 중독·범죄 예방 방안을 익혔습니다." },
+        { line: 4, vars: { 단계: "2-2 완료", 배지: "디지털 전문가!" }, out: "축하합니다! 디지털 전문가 도달!", desc: "개인 정보와 저작권 보호 실천 방법으로 단원을 완성했습니다." }
+      ]
+    },
+    quizzes: [
+      { q: "1. '디지털 공간 안전 매뉴얼' 프로젝트 4단계 순서는?", opts: ["주제 선정 → 자료 수집 → 실천 방안 수립 → 제작 계획", "제작 계획 → 자료 수집 → 주제 선정 → 실천 방안 수립", "자료 수집 → 제작 계획 → 주제 선정 → 실천 방안 수립", "실천 방안 수립 → 주제 선정 → 제작 계획 → 자료 수집"], ans: 0, exp: "주제 선정→자료 수집→실천 방안 수립→제작 계획 순서입니다." },
+      { q: "2. 디지털 포렌식 수사관에게 필요한 지식과 역량이 아닌 것은?", opts: ["컴퓨팅·네트워크·보안 지식", "법률 지식", "논리적 사고력", "근거 없는 추측만으로 단정하기"], ans: 3, exp: "디지털 증거를 객관적·논리적으로 분석해야 합니다." },
+      { q: "3. '디지털 전문가!' 단계에 도달하기 위해 최종적으로 탐구해야 하는 핵심 주제는?", opts: ["타자 연습", "개인 정보와 저작권 보호 실천 방법", "게임 설치법", "영상 편집 효과"], ans: 1, exp: "개인 정보와 저작권 보호 실천 방법을 익히면 전문가 단계에 도달합니다." }
+    ],
+    summary: "모둠 협동으로 디지털 공간 안전 매뉴얼을 제작하고 보안 관련 진로를 탐색하며, 단원 전체의 디지털 문화 소양을 스스로 점검합니다."
+  }
+];
+
+// =========================================================
+// 첨부 웹앱 데이터 (1차시: digital.html, 2~3차시: mycareer.html)
+// =========================================================
+const digitalPastCards = [
+  { t: "태양열을 이용한 집", d: "지붕의 큰 판으로 태양 에너지를 모으는 집", s: "real", r: "태양광 패널을 얹은 주택과 태양광 발전소가 널리 보급되었습니다." },
+  { t: "전기자동차", d: "도로를 달리는 매끈한 전기자동차", s: "real", r: "전기차가 상용화되어 도로에서 흔히 볼 수 있습니다." },
+  { t: "소형 TV 전화기", d: "얼굴을 보며 통화하는 작은 기기", s: "real", r: "스마트폰 영상통화로 실현되었습니다." },
+  { t: "전파신문", d: "전파로 집의 TV에 뉴스를 보내는 신문", s: "real", r: "온라인 뉴스와 모바일 뉴스로 실현되었습니다." },
+  { t: "집에서 공부", d: "집에서 화면을 보며 하는 공부", s: "real", r: "온라인 수업과 인터넷 강의로 실현되었습니다." },
+  { t: "집에서 받는 치료", d: "집에서 화면으로 의사에게 치료받는 모습", s: "part", r: "원격진료가 일부 이루어지지만 허용 범위·안전 문제로 제한적입니다." },
+  { t: "청소 로봇", d: "청소는 로봇이 해 주는 집안", s: "part", r: "로봇청소기가 보급되었지만 집안일 전체 로봇은 아직입니다." },
+  { t: "움직이는 도로", d: "서 있기만 해도 이동하는 길", s: "part", r: "무빙워크로 일부 실현되었지만 도시 전체 도로는 아닙니다." },
+  { t: "달나라 수학여행", d: "로켓을 타고 달로 떠나는 수학여행", s: "not", r: "학생이 달로 수학여행 가는 일은 아직 현실이 아닙니다." },
+  { t: "공해가 없는 세상", d: "대기오염 없이 깨끗한 도시", s: "not", r: "미세먼지와 기후위기 문제는 여전히 큰 과제입니다." }
+];
+
+const careerYears = ["2021", "2022", "2023", "2024", "2025", "2026"];
+const careerData = {
+  "2021": ["교사", "의사", "경찰관/수사관", "운동선수", "군인", "공무원", "요리사/조리사", "컴퓨터공학자/SW개발자", "뷰티디자이너", "CEO/경영자"],
+  "2022": ["교사", "의사", "운동선수", "경찰관/수사관", "컴퓨터공학자/SW개발자", "군인", "시각디자이너", "요리사/조리사", "뷰티디자이너", "공무원"],
+  "2023": ["교사", "의사", "운동선수", "경찰관/수사관", "컴퓨터공학자/SW개발자", "군인", "CEO/경영자", "배우/모델", "요리사/조리사", "시각디자이너"],
+  "2024": ["교사", "운동선수", "의사", "경찰관/수사관", "약사", "간호사", "회사원", "요리사/조리사", "뷰티디자이너", "군인"],
+  "2025": ["교사", "운동선수", "의사", "경찰관/수사관", "간호사", "군인", "배우/모델", "뷰티디자이너", "제과·제빵원", "약사"],
+  "2026": ["교사 (8.0%)", "운동선수 (5.2%)", "뷰티디자이너 (3.7%)", "간호사 (3.6%)", "의사 (3.3%)", "제과·제빵원 (▲3)", "—", "—", "—", "만화가·웹툰작가"]
+};
+
+let currentIdx = 0;
+let animStep = 0;
+let animTimer = null;
+let selectedCareerYear = "2026";
+let classVotes = [{ job: "교사", c: 5 }, { job: "운동선수", c: 4 }, { job: "뷰티디자이너", c: 4 }, { job: "SW개발자", c: 3 }];
+
+function stopAnim() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+}
+
+function renderToc() {
+  const ul = document.getElementById("tocList");
+  ul.innerHTML = lessons.map((l, i) => `
+    <li>
+      <button type="button" class="toc-btn ${i === currentIdx ? 'active' : ''}" onclick="goTo(${i})">
+        <span class="toc-num">${l.id}</span>
+        <span>${l.title.replace(/^\d+차시\.\s*/, '')}<span class="toc-meta">${l.unit} · ${l.pages}</span></span>
+      </button>
+    </li>
+  `).join("");
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= lessons.length) return;
+  stopAnim();
+  currentIdx = idx;
+  animStep = 0;
+  document.body.classList.remove("menu-open");
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderAnimHtml(l) {
+  const st = l.anim.steps[animStep] || l.anim.steps[0];
+  const prev = animStep > 0 ? l.anim.steps[animStep - 1] : null;
+  const codeHtml = l.anim.code.map((line, i) => `
+    <div class="code-line ${i === st.line ? 'active' : ''}">
+      <span class="ln">${i + 1}</span><span>${line}</span>
+    </div>
+  `).join("");
+  const varsHtml = Object.entries(st.vars).map(([k, v]) => {
+    const changed = prev && String(prev.vars[k]) !== String(v);
+    return `<div class="var-chip ${changed ? 'changed' : ''}">${k}: ${v}</div>`;
+  }).join("");
+  const barsHtml = st.bars ? `<div class="bars-wrap">${st.bars.map(([n, p]) => `
+    <div class="bar-row"><span style="width:92px">${n}</span><div class="bar-track"><div class="bar-val" style="width:${p}%"></div></div><span>${p}</span></div>
+  `).join("")}</div>` : "";
+  return `
+    <div class="anim-grid">
+      <div class="code-pane">${codeHtml}</div>
+      <div class="state-pane">
+        <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:6px;">변수 상태 (${animStep + 1} / ${l.anim.steps.length})</div>
+        <div class="var-grid">${varsHtml}</div>
+        <div class="output-box">출력: ${st.out}</div>
+        ${barsHtml}
+        <p style="font-size:0.9rem;color:var(--text-muted);">${st.desc}</p>
+        <div class="anim-controls">
+          <button class="btn" onclick="setAnimStep(0)">⏮ 처음</button>
+          <button class="btn" onclick="setAnimStep(animStep-1)">◀ 이전</button>
+          <button class="btn btn-primary" onclick="setAnimStep(animStep+1)">다음 ▶</button>
+          <button class="btn" onclick="playAnim()">▶ 재생</button>
+          <button class="btn" onclick="stopAnim()">⏸ 일시정지</button>
+          <select id="animSpeed" class="speed-sel">
+            <option value="1400">보통</option>
+            <option value="800">빠름</option>
+            <option value="2200">느림</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setAnimStep(s) {
+  const max = lessons[currentIdx].anim.steps.length - 1;
+  animStep = Math.max(0, Math.min(max, s));
+  document.getElementById("animContainer").innerHTML = renderAnimHtml(lessons[currentIdx]);
+}
+
+function playAnim() {
+  stopAnim();
+  const spd = Number(document.getElementById("animSpeed").value || 1400);
+  animTimer = setInterval(() => {
+    const max = lessons[currentIdx].anim.steps.length - 1;
+    if (animStep >= max) { stopAnim(); return; }
+    setAnimStep(animStep + 1);
+  }, spd);
+}
+
+function renderEmbedHtml(type) {
+  if (type === "digital") {
+    return `
+      <div class="embed-box">
+        <div class="embed-head">
+          <span>🧩 [첨부 웹앱] digital.html — 1965년이 상상한 2000년대 예측 카드</span>
+          <span style="font-size:0.8rem;opacity:0.9;">카드를 눌러 실현 여부를 확인하세요</span>
+        </div>
+        <div class="embed-body">
+          <div class="mini-grid">
+            ${digitalPastCards.map(c => {
+              const pCls = c.s === 'real' ? 'pill-real' : c.s === 'part' ? 'pill-part' : 'pill-not';
+              const pTxt = c.s === 'real' ? '실현' : c.s === 'part' ? '부분 실현' : '아직';
+              return `
+                <button type="button" class="mini-card" onclick="this.classList.toggle('open')">
+                  <span class="t">${c.t}</span>
+                  <span class="d">${c.d}</span>
+                  <span class="back"><span class="pill ${pCls}">${pTxt}</span><br>${c.r}</span>
+                </button>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+  if (type === "mycareer") {
+    return `
+      <div class="embed-box">
+        <div class="embed-head">
+          <span>📊 [첨부 웹앱] mycareer.html — 중학생 희망 직업 순위 변화 (2021~2026)</span>
+          <span style="font-size:0.8rem;opacity:0.9;">연도를 선택해 비교하세요</span>
+        </div>
+        <div class="embed-body">
+          <div class="career-year-bar">
+            ${careerYears.map(y => `<button class="btn ${y === selectedCareerYear ? 'btn-primary' : ''}" onclick="selectedCareerYear='${y}';render();">${y}년</button>`).join("")}
+          </div>
+          <div class="career-grid">
+            <div>
+              ${careerData[selectedCareerYear].map((j, idx) => `<div class="rank-row"><span>${idx + 1}위. ${j}</span></div>`).join("")}
+            </div>
+            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:16px;">
+              <h4 style="margin-bottom:8px;color:var(--primary-dark);">💡 2026년 핵심 진로 트렌드</h4>
+              <ul style="padding-left:18px;font-size:0.92rem;">
+                <li><strong>교사</strong>: 12년 연속 1위 (8.0%)</li>
+                <li><strong>뷰티디자이너</strong>: 8위 → 3위(3.7%) 수직 상승</li>
+                <li><strong>제과·제빵원</strong>: 9위 → 6위 도약</li>
+                <li><strong>만화가·웹툰작가</strong>: 10위 재진입</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (type === "mycareer_activity") {
+    return `
+      <div class="embed-box">
+        <div class="embed-head">
+          <span>✍️ [첨부 웹앱] mycareer.html — 우리 반 실시간 희망 직업 보드</span>
+          <span style="font-size:0.8rem;opacity:0.9;">직업을 추가하거나 클릭해 공감하세요</span>
+        </div>
+        <div class="embed-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <input type="text" id="voteInput" placeholder="예: AI엔지니어, 웹툰작가..." style="flex:1;min-width:180px;padding:9px 12px;border-radius:8px;border:1.5px solid var(--border);" />
+            <button class="btn btn-primary" onclick="addVote()">+ 추가하기</button>
+          </div>
+          <div class="vote-bar">
+            ${classVotes.map((v, i) => `<button class="vote-chip" onclick="classVotes[${i}].c++;render();">${v.job} +${v.c}</button>`).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+function addVote() {
+  const el = document.getElementById("voteInput");
+  const val = el ? el.value.trim() : "";
+  if (!val) return;
+  const ex = classVotes.find(x => x.job === val);
+  if (ex) ex.c += 1; else classVotes.push({ job: val, c: 1 });
+  render();
+}
+
+function answerQuiz(qIdx, oIdx) {
+  const q = lessons[currentIdx].quizzes[qIdx];
+  const card = document.getElementById(`qcard-${qIdx}`);
+  card.querySelectorAll(".quiz-opt").forEach((b, i) => {
+    b.classList.remove("correct", "wrong");
+    if (i === oIdx) b.classList.add(oIdx === q.ans ? "correct" : "wrong");
+  });
+  const fb = document.getElementById(`qfb-${qIdx}`);
+  fb.style.color = oIdx === q.ans ? "var(--ok)" : "var(--danger)";
+  fb.textContent = (oIdx === q.ans ? "✅ 정답! " : "❌ 다시 생각해 보세요. ") + q.exp;
+}
+
+function render() {
+  renderToc();
+  const l = lessons[currentIdx];
+  const pct = ((currentIdx + 1) / lessons.length) * 100;
+  document.getElementById("progressText").textContent = `${currentIdx + 1} / ${lessons.length}차시`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+  document.getElementById("prevTop").disabled = currentIdx === 0;
+  document.getElementById("nextTop").disabled = currentIdx === lessons.length - 1;
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="lesson-header">
+      <div class="lesson-unit">${l.unit} &gt; ${l.subUnit}</div>
+      <h1 class="lesson-title">${l.title}</h1>
+      <div class="lesson-pages">교과서 ${l.pages} · 45분 수업용 · 오프라인 학습지 병행</div>
+    </div>
+
+    <section class="section-card">
+      <span class="sec-badge">1단계 · 학습 목표</span>
+      <p style="font-weight:700;font-size:1.05rem;">${l.goal}</p>
+    </section>
+
+    <section class="section-card">
+      <span class="sec-badge">2단계 · 생각 열기</span>
+      <div class="think-box">
+        <p>${l.think.scene}</p>
+        <p class="think-q">Q. ${l.think.question}</p>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <span class="sec-badge">3단계 · 개념 설명</span>
+      ${l.concepts.map(c => `
+        <div class="concept-box">
+          <h4>${c.heading}</h4>
+          <ul>${c.points.map(p => `<li>${p}</li>`).join("")}</ul>
+        </div>
+      `).join("")}
+    </section>
+
+    <section class="section-card">
+      <span class="sec-badge">4단계 · 코드 / 인터랙션 애니메이션</span>
+      <h3 class="sec-title">${l.anim.title}</h3>
+      <div id="animContainer">${renderAnimHtml(l)}</div>
+      ${l.embedType ? renderEmbedHtml(l.embedType) : ""}
+    </section>
+
+    <section class="section-card">
+      <span class="sec-badge">5단계 · 확인 문제 3개 (즉시 채점)</span>
+      ${l.quizzes.map((q, qi) => `
+        <div class="quiz-card" id="qcard-${qi}">
+          <div class="quiz-q">${q.q}</div>
+          <div class="quiz-opts">
+            ${q.opts.map((opt, oi) => `<button type="button" class="quiz-opt" onclick="answerQuiz(${qi}, ${oi})">${oi + 1}. ${opt}</button>`).join("")}
+          </div>
+          <div class="quiz-fb" id="qfb-${qi}"></div>
+        </div>
+      `).join("")}
+    </section>
+
+    <section class="section-card">
+      <span class="sec-badge">6단계 · 핵심 정리</span>
+      <div class="summary-box">${l.summary}</div>
+    </section>
+
+    <div class="bottom-nav">
+      <button type="button" class="btn" onclick="goTo(${currentIdx - 1})" ${currentIdx === 0 ? 'disabled' : ''}>← 이전 차시</button>
+      <span style="font-weight:700;color:var(--text-muted);">${currentIdx + 1} / ${lessons.length}차시</span>
+      <button type="button" class="btn btn-primary" onclick="goTo(${currentIdx + 1})" ${currentIdx === lessons.length - 1 ? 'disabled' : ''}>다음 차시 →</button>
+    </div>
+  `;
+}
+
+document.getElementById("prevTop").onclick = () => goTo(currentIdx - 1);
+document.getElementById("nextTop").onclick = () => goTo(currentIdx + 1);
+document.getElementById("menuToggle").onclick = () => document.body.classList.toggle("menu-open");
+function togglePresent() {
+  document.body.classList.toggle("present");
+  const isP = document.body.classList.contains("present");
+  document.getElementById("presentBtn").textContent = isP ? "✕ 발표 모드 종료" : "🖥️ 발표 모드";
+  document.getElementById("sidePresentBtn").textContent = isP ? "✕ 발표 모드 종료" : "🖥️ 발표 모드 전환";
+}
+document.getElementById("presentBtn").onclick = togglePresent;
+document.getElementById("sidePresentBtn").onclick = togglePresent;
+
+document.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "ArrowLeft") goTo(currentIdx - 1);
+  if (e.key === "ArrowRight") goTo(currentIdx + 1);
+});
+
+render();
+</script>
+</body>
+</html>
