@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>안성진T와 함께하는 정보수업 | 경상국립대학교부설중학교</title>
+  <style>
+    /* ==========================================================================
+       1. 파스텔 디자인 토큰 (전자칠판 가독성 · 외부 CDN 의존성 없음)
+       ========================================================================== */
+    :root {
+      --bg-grad-1: #f2f6fd;
+      --bg-grad-2: #f8faff;
+      --bg-grad-3: #f1f5fb;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+
+      /* 단원별 파스텔 폴더 컬러 */
+      --u1-tab: #93c5fd; --u1-body: #dbeafe; --u1-ink: #1e40af;
+      --u2-tab: #6ee7b7; --u2-body: #d1fae5; --u2-ink: #065f46;
+      --u3-tab: #fcd34d; --u3-body: #fef3c7; --u3-ink: #92400e;
+      --u4-tab: #c4b5fd; --u4-body: #ede9fe; --u4-ink: #5b21b6;
+      --u5-tab: #fda4af; --u5-body: #ffe4e6; --u5-ink: #9f1239;
+
+      --primary: #3b66f5;
+      --primary-soft: #eef2ff;
+      --primary-dark: #2548bd;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 18px 34px rgba(59, 102, 245, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 48%, var(--bg-grad-3) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    button, a {
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    /* ==========================================================================
+       2. 상단 히어로 헤더 (타이틀, 학교/학년, 전체화면, 현황 배지)
+       ========================================================================== */
+    .hero-header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #4f7df3, #7c6cf6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(79, 125, 243, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .btn-header {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-header:hover {
+      background: var(--primary-soft);
+      border-color: #c7d2fe;
+      color: var(--primary-dark);
+    }
+
+    /* ==========================================================================
+       3. 메인 컨테이너 & 검색/필터 바
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 22px 64px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 460px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59, 102, 245, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.05rem;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       4. 5개 단원 폴더 그리드 뷰 (실제 폴더 탭 디자인)
+       ========================================================================== */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 26px 22px;
+    }
+
+    .folder-card {
+      position: relative;
+      padding-top: 22px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      border: none;
+      background: transparent;
+      width: 100%;
+    }
+
+    .folder-card:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 6px;
+      border-radius: var(--radius-lg);
+    }
+
+    /* 상단 폴더 탭 */
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      left: 18px;
+      width: 112px;
+      height: 28px;
+      border-radius: 13px 13px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.04);
+      z-index: 1;
+      transition: transform 0.22s ease;
+    }
+
+    /* 폴더 몸체 */
+    .folder-body {
+      position: relative;
+      z-index: 2;
+      border-radius: 18px;
+      padding: 22px 22px 20px;
+      min-height: 196px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow-md);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .folder-card:hover .folder-body,
+    .folder-card:hover .folder-tab {
+      transform: translateY(-6px);
+    }
+
+    .folder-card:hover .folder-body {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .folder-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .folder-emoji {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .folder-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-muted);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+    }
+
+    .folder-badge.live {
+      background: #065f46;
+      color: #fff;
+      border-color: #065f46;
+    }
+
+    .folder-title {
+      font-size: 1.32rem;
+      font-weight: 900;
+      margin-top: 14px;
+      line-height: 1.3;
+    }
+
+    .folder-desc {
+      font-size: 0.9rem;
+      opacity: 0.86;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .folder-foot {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    /* 단원별 폴더 컬러 매핑 */
+    .theme-u1 .folder-tab { background: var(--u1-tab); color: var(--u1-ink); }
+    .theme-u1 .folder-body { background: linear-gradient(155deg, #eff6ff 0%, var(--u1-body) 100%); color: var(--u1-ink); }
+
+    .theme-u2 .folder-tab { background: var(--u2-tab); color: var(--u2-ink); }
+    .theme-u2 .folder-body { background: linear-gradient(155deg, #ecfdf5 0%, var(--u2-body) 100%); color: var(--u2-ink); border-color: #6ee7b7; }
+
+    .theme-u3 .folder-tab { background: var(--u3-tab); color: var(--u3-ink); }
+    .theme-u3 .folder-body { background: linear-gradient(155deg, #fffbeb 0%, var(--u3-body) 100%); color: var(--u3-ink); }
+
+    .theme-u4 .folder-tab { background: var(--u4-tab); color: var(--u4-ink); }
+    .theme-u4 .folder-body { background: linear-gradient(155deg, #f5f3ff 0%, var(--u4-body) 100%); color: var(--u4-ink); }
+
+    .theme-u5 .folder-tab { background: var(--u5-tab); color: var(--u5-ink); }
+    .theme-u5 .folder-body { background: linear-gradient(155deg, #fff1f2 0%, var(--u5-body) 100%); color: var(--u5-ink); }
+
+    /* ==========================================================================
+       5. 폴더 내부 화면 (breadcrumb, 수업 앱 카드, 인라인 미리보기)
+       ========================================================================== */
+    .view-section {
+      display: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .folder-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-back:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .unit-banner {
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      border: 1.5px solid rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .unit-banner h2 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .unit-banner p {
+      font-size: 0.96rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #93c5fd;
+    }
+
+    .app-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .app-type-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .app-type-badge.sheet {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .app-file-tag {
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .app-card h3 {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .app-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .app-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-open {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      border: 1.5px solid var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-open:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-preview {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      border: 1.5px solid #cbd5e1;
+      cursor: pointer;
+    }
+
+    .btn-preview:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* 준비 중 플레이스홀더 카드 */
+    .empty-card {
+      background: #fff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 36px 26px;
+      text-align: center;
+      max-width: 720px;
+      margin: 12px auto 0;
+    }
+
+    .empty-card .empty-icon {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+    }
+
+    .empty-card h3 {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .empty-card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .teacher-tip {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .teacher-tip code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       6. 인라인 미리보기 패널 (iframe)
+       ========================================================================== */
+    .preview-panel {
+      display: none;
+      margin-top: 22px;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-panel.open {
+      display: block;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .preview-bar {
+      background: #f1f5f9;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 76vh;
+      min-height: 520px;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+
+    /* 검색 결과 안내 */
+    .search-result-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .search-result-banner.show {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.86rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .brand-text h1 { font-size: 1.2rem; }
+      .hero-inner { padding: 14px 16px; }
+      .main-wrap { padding: 18px 14px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 히어로 헤더 -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="brand-block">
+        <div class="brand-logo" aria-hidden="true">정</div>
+        <div class="brand-text">
+          <h1>안성진T와 함께하는 정보수업</h1>
+          <p>경상국립대학교부설중학교 · 중학교 2학년 정보 디지털 교과서 포털</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">현재 Ⅱ단원 자료 연결됨</span>
+        </span>
+        <button type="button" class="btn-header" id="btnFullscreen" onclick="toggleFullscreen()">
+          ⛶ 전체화면
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- 검색 / 필터 바 -->
+    <div class="toolbar-row">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="단원, 수업 웹앱, 활동지, 키워드로 빠르게 찾기..."
+          oninput="handleSearch()"
+        />
+      </div>
+      <div class="filter-chips" role="group" aria-label="상태 필터">
+        <button type="button" class="chip-btn active" onclick="setFilter('all', this)">전체 단원</button>
+        <button type="button" class="chip-btn" onclick="setFilter('ready', this)">자료 연결됨</button>
+        <button type="button" class="chip-btn" onclick="setFilter('soon', this)">준비 중</button>
+      </div>
+    </div>
+
+    <div class="search-result-banner" id="searchBanner"></div>
+
+    <!-- 메인 화면: 1~5단원 폴더 그리드 뷰 -->
+    <section id="viewFolders" class="view-section active" aria-label="단원 폴더 목록">
+      <div class="folder-grid" id="folderGrid"></div>
+    </section>
+
+    <!-- 폴더 내부 화면: 선택한 단원의 수업 웹앱·활동지 카드 -->
+    <section id="viewInside" class="view-section" aria-label="단원 내부 자료 목록">
+      <div class="folder-header-bar">
+        <button type="button" class="btn-back" onclick="closeFolder()">
+          ← 전체 단원 폴더로 돌아가기
+        </button>
+        <span id="insideBreadcrumb" style="font-size:0.9rem; font-weight:700; color:#64748b;"></span>
+      </div>
+
+      <div class="unit-banner" id="unitBanner"></div>
+      <div id="insideContent"></div>
+
+      <!-- 인라인 미리보기 패널 -->
+      <div class="preview-panel" id="previewPanel">
+        <div class="preview-bar">
+          <span class="preview-title" id="previewTitle">미리보기</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="previewNewTab" href="#" target="_blank" rel="noopener noreferrer" class="btn-header" style="text-decoration:none;">
+              ↗ 새 탭으로 열기
+            </a>
+            <button type="button" class="btn-header" onclick="closePreview()">✕ 미리보기 닫기</button>
+          </div>
+        </div>
+        <iframe id="previewFrame" class="preview-frame" title="수업 자료 미리보기"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    안성진T와 함께하는 정보수업 · 경상국립대학교부설중학교 2학년 정보 디지털 포털 (GitHub Pages 호환 단일 HTML)
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       ★ 교사용 설정 영역: 새로운 HTML 파일은 아래 UNITS 배열에만 추가/수정하세요!
+       - 같은 GitHub Pages 저장소 루트 폴더에 HTML 파일을 두고 file 이름만 맞추면 됩니다.
+       ========================================================================== */
+    const UNITS = [
+      {
+        id: 'u1',
+        tabLabel: 'Ⅰ단원',
+        title: 'Ⅰ. 컴퓨팅 시스템',
+        desc: '하드웨어와 소프트웨어, 운영체제, 네트워크의 원리',
+        emoji: '💻',
+        themeClass: 'theme-u1',
+        status: 'soon',
+        items: []
+      },
+      {
+        id: 'u2',
+        tabLabel: 'Ⅱ단원',
+        title: 'Ⅱ. 데이터',
+        desc: '디지털 데이터 표현부터 수집·전처리·시각화 분석 프로젝트까지',
+        emoji: '📊',
+        themeClass: 'theme-u2',
+        status: 'ready',
+        items: [
+          {
+            type: 'app',
+            badge: '수업 웹앱',
+            title: '1. 디지털 데이터의 표현',
+            desc: '3차시 · 아날로그/디지털, 이진법, 아스키/유니코드, 이미지·소리·영상의 디지털 표현',
+            file: 'digital_data_3lessons.html'
+          },
+          {
+            type: 'app',
+            badge: '수업 웹앱',
+            title: '2. 데이터의 수집과 분석',
+            desc: '7차시 · 데이터 수집, 주의점·관리, 구조화, 전처리, 시각화 및 엔트리 실습',
+            file: 'informatics_data_analysis.html'
+          },
+          {
+            type: 'sheet',
+            badge: '학생용 활동지',
+            title: '2. 데이터의 수집과 분석 활동지',
+            desc: 'A4 인쇄 및 PDF 저장용 · 01~07차시 2단 구성, 빈칸 채우기, 확인 문제 및 정답 토글',
+            file: 'worksheet_data_analysis.html'
+          }
+        ]
+      },
+      {
+        id: 'u3',
+        tabLabel: 'Ⅲ단원',
+        title: 'Ⅲ. 알고리즘과 프로그래밍',
+        desc: '문제 분해, 추상화, 절차적 사고와 파이썬·블록 프로그래밍',
+        emoji: '🧩',
+        themeClass: 'theme-u3',
+        status: 'soon',
+        items: []
+      },
+      {
+        id: 'u4',
+        tabLabel: 'Ⅳ단원',
+        title: 'Ⅳ. 인공지능',
+        desc: '기계학습의 원리, 데이터 학습, 인공지능 윤리와 활용',
+        emoji: '🤖',
+        themeClass: 'theme-u4',
+        status: 'soon',
+        items: []
+      },
+      {
+        id: 'u5',
+        tabLabel: 'Ⅴ단원',
+        title: 'Ⅴ. 디지털 문화',
+        desc: '정보 보호, 저작권, 디지털 시민성과 안전한 온라인 생활',
+        emoji: '🌐',
+        themeClass: 'theme-u5',
+        status: 'soon',
+        items: []
+      }
+    ];
+
+    /* 상태 변수 */
+    let currentFilter = 'all';
+    let currentUnitId = null;
+
+    /* ==========================================================================
+       초기화 및 헤더 현황 업데이트
+       ========================================================================== */
+    function updateStatusPill() {
+      const readyUnits = UNITS.filter(u => u.items.length > 0);
+      const totalApps = UNITS.reduce((sum, u) => sum + u.items.filter(i => i.type === 'app').length, 0);
+      const totalSheets = UNITS.reduce((sum, u) => sum + u.items.filter(i => i.type === 'sheet').length, 0);
+      const text = readyUnits.length > 0
+        ? `연결됨: ${readyUnits.map(u => u.tabLabel).join(', ')} · 웹앱 ${totalApps} · 활동지 ${totalSheets}`
+        : '수업 자료 준비 중';
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    /* ==========================================================================
+       폴더 그리드 렌더링
+       ========================================================================== */
+    function renderFolders(query = '') {
+      const grid = document.getElementById('folderGrid');
+      const q = query.trim().toLowerCase();
+
+      const filtered = UNITS.filter(unit => {
+        if (currentFilter === 'ready' && unit.items.length === 0) return false;
+        if (currentFilter === 'soon' && unit.items.length > 0) return false;
+        if (!q) return true;
+
+        const unitMatch = (unit.title + ' ' + unit.desc + ' ' + unit.tabLabel).toLowerCase().includes(q);
+        const itemMatch = unit.items.some(item =>
+          (item.title + ' ' + item.desc + ' ' + item.file).toLowerCase().includes(q)
+        );
+        return unitMatch || itemMatch;
+      });
+
+      const banner = document.getElementById('searchBanner');
+      if (q) {
+        banner.textContent = `검색어 "${query}" 결과: ${filtered.length}개 단원 폴더`;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-card" style="grid-column: 1 / -1;">
+            <div class="empty-icon">🔎</div>
+            <h3>일치하는 단원이나 수업 자료가 없습니다</h3>
+            <p>다른 검색어를 입력하거나 필터를 '전체 단원'으로 바꿔 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(unit => {
+        const appCount = unit.items.filter(i => i.type === 'app').length;
+        const sheetCount = unit.items.filter(i => i.type === 'sheet').length;
+        const isLive = unit.items.length > 0;
+        const badgeText = isLive
+          ? `수업 웹앱 ${appCount}개 · 활동지 ${sheetCount}개`
+          : '준비 중';
+
+        return `
+          <button type="button" class="folder-card ${unit.themeClass}" onclick="openFolder('${unit.id}')">
+            <div class="folder-tab">${unit.tabLabel}</div>
+            <div class="folder-body">
+              <div>
+                <div class="folder-top">
+                  <div class="folder-emoji" aria-hidden="true">${unit.emoji}</div>
+                  <span class="folder-badge ${isLive ? 'live' : ''}">${badgeText}</span>
+                </div>
+                <div class="folder-title">${unit.title}</div>
+                <div class="folder-desc">${unit.desc}</div>
+              </div>
+              <div class="folder-foot">
+                <span>${isLive ? '폴더 열어서 수업 시작하기' : '자료 추가 예정'}</span>
+                <span>→</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       폴더 열기 / 닫기
+       ========================================================================== */
+    function openFolder(unitId) {
+      const unit = UNITS.find(u => u.id === unitId);
+      if (!unit) return;
+      currentUnitId = unitId;
+
+      document.getElementById('viewFolders').classList.remove('active');
+      document.getElementById('viewInside').classList.add('active');
+      document.getElementById('insideBreadcrumb').textContent = `홈 / ${unit.title}`;
+
+      const banner = document.getElementById('unitBanner');
+      banner.className = `unit-banner ${unit.themeClass}`;
+      banner.style.background = getComputedStyle(document.documentElement)
+        .getPropertyValue(`--${unit.id}-body`).trim() || '#eef2ff';
+      banner.style.color = getComputedStyle(document.documentElement)
+        .getPropertyValue(`--${unit.id}-ink`).trim() || '#0f172a';
+      banner.innerHTML = `
+        <div>
+          <h2>${unit.emoji} ${unit.title}</h2>
+          <p>${unit.desc}</p>
+        </div>
+        <span class="folder-badge ${unit.items.length > 0 ? 'live' : ''}">
+          ${unit.items.length > 0 ? `총 ${unit.items.length}개 자료 연결됨` : '준비 중'}
+        </span>
+      `;
+
+      const container = document.getElementById('insideContent');
+      closePreview();
+
+      if (unit.items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-icon">📁</div>
+            <h3>수업 자료 추가 예정</h3>
+            <p><strong>${unit.title}</strong>의 수업 웹앱과 학생용 활동지를 곧 연결할 예정입니다.</p>
+            <div class="teacher-tip">
+              <strong>교사용 안내 (새 자료 추가 방법):</strong><br>
+              1. HTML 파일을 같은 폴더(GitHub Pages 루트)에 업로드합니다.<br>
+              2. 이 파일의 <code>&lt;script&gt;</code> 상단 <code>const UNITS = [...]</code> 배열에서 <strong>${unit.tabLabel}</strong>의 <code>items: []</code> 안에 <code>{ type: 'app', badge: '수업 웹앱', title: '제목', desc: '설명', file: '파일명.html' }</code> 형식으로 추가하면 자동으로 카드가 생성됩니다.
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="app-grid">
+            ${unit.items.map(item => `
+              <article class="app-card">
+                <div>
+                  <div class="app-card-top">
+                    <span class="app-type-badge ${item.type === 'sheet' ? 'sheet' : ''}">${item.badge}</span>
+                    <span class="app-file-tag">${item.file}</span>
+                  </div>
+                  <h3>${item.title}</h3>
+                  <p>${item.desc}</p>
+                </div>
+                <div class="app-actions">
+                  <button type="button" class="btn-preview" onclick="openPreview('${escapeQuotes(item.title)}', '${escapeQuotes(item.file)}')">
+                    👁 화면에서 미리보기
+                  </button>
+                  <a href="${item.file}" target="_blank" rel="noopener noreferrer" class="btn-open">
+                    ↗ 새 탭 열기
+                  </a>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeFolder() {
+      currentUnitId = null;
+      closePreview();
+      document.getElementById('viewInside').classList.remove('active');
+      document.getElementById('viewFolders').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==========================================================================
+       인라인 미리보기 패널
+       ========================================================================== */
+    function openPreview(title, file) {
+      const panel = document.getElementById('previewPanel');
+      document.getElementById('previewTitle').textContent = `미리보기: ${title} (${file})`;
+      document.getElementById('previewNewTab').href = file;
+      document.getElementById('previewFrame').src = file;
+      panel.classList.add('open');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closePreview() {
+      const panel = document.getElementById('previewPanel');
+      panel.classList.remove('open');
+      document.getElementById('previewFrame').src = 'about:blank';
+    }
+
+    /* ==========================================================================
+       검색 및 필터
+       ========================================================================== */
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (currentUnitId) closeFolder();
+      renderFolders(document.getElementById('searchInput').value);
+    }
+
+    function handleSearch() {
+      const q = document.getElementById('searchInput').value;
+      if (currentUnitId) closeFolder();
+      renderFolders(q);
+    }
+
+    function escapeQuotes(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStatusPill();
+      renderFolders('');
+    });
+  </script>
+</body>
+</html>
