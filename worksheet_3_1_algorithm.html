@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중2 정보 활동지 - Ⅲ-1. 알고리즘</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #eef2f5;
+    color: #1e293b;
+    line-height: 1.48;
+    font-size: 9.5pt;
+  }
+
+  /* 상단 툴바 (인쇄 시 숨김) */
+  .toolbar {
+    position: sticky; top: 0; z-index: 100;
+    background: #0f172a; color: #fff;
+    padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .toolbar-title { font-weight: 700; font-size: 0.95rem; }
+  .toolbar-btns { display: flex; gap: 8px; }
+  .tb-btn {
+    border: none; border-radius: 6px; padding: 6px 12px;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  }
+  .tb-toggle { background: #334155; color: #f8fafc; }
+  .tb-toggle.active { background: #f59e0b; color: #0f172a; }
+  .tb-print { background: #10b981; color: #fff; }
+
+  /* A4 시트 */
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 14px auto;
+    background: #fff;
+    padding: 12mm 12mm 11mm;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+    page-break-after: always;
+  }
+  .sheet:last-of-type { page-break-after: auto; }
+
+  /* 헤더 (첨부 이미지 스타일) */
+  .ws-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2.5px solid #0d9488;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .ws-title-group { display: flex; align-items: flex-end; gap: 10px; }
+  .ws-num {
+    font-size: 28pt; font-weight: 900; line-height: 0.95;
+    color: #0d9488; letter-spacing: -1px;
+  }
+  .ws-meta-unit { font-size: 8pt; color: #64748b; font-weight: 700; }
+  .ws-title { font-size: 16pt; font-weight: 800; color: #0f172a; line-height: 1.15; }
+
+  .student-info {
+    border: 1px solid #94a3b8;
+    border-collapse: collapse;
+    font-size: 8pt;
+  }
+  .student-info td {
+    border: 1px solid #94a3b8;
+    padding: 2.5px 7px;
+  }
+  .student-info .lbl {
+    background: #f0fdfa;
+    color: #0f766e;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .student-info .val { min-width: 92px; }
+
+  /* 2단 본문 (좌: 개념·표 / 우: 체크 퀴즈) */
+  .ws-body {
+    display: grid;
+    grid-template-columns: 1fr 62mm;
+    gap: 9px;
+    align-items: start;
+  }
+
+  .sec-head {
+    font-size: 9.8pt; font-weight: 800; color: #0f766e;
+    margin: 8px 0 4px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .sec-head:first-child { margin-top: 0; }
+  .sec-sub { font-size: 8.7pt; font-weight: 700; color: #334155; margin: 6px 0 3px; }
+
+  /* 표 스타일 (첨부 이미지 파스텔 톤) */
+  table.concept-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.6pt;
+    margin-bottom: 7px;
+  }
+  table.concept-tbl th, table.concept-tbl td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 6px;
+    vertical-align: middle;
+  }
+  table.concept-tbl th {
+    background: #ccfbf1;
+    color: #115e59;
+    font-weight: 800;
+    text-align: center;
+  }
+  table.concept-tbl td.row-lbl {
+    background: #f0fdfa;
+    color: #0f766e;
+    font-weight: 800;
+    text-align: center;
+    width: 22%;
+  }
+  .note-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #0d9488;
+    padding: 5px 8px;
+    font-size: 8.4pt;
+    margin-bottom: 7px;
+  }
+  .note-box ul { padding-left: 14px; }
+  .note-box li { margin-bottom: 2px; }
+
+  /* 빈칸 */
+  .blank {
+    display: inline-block;
+    border-bottom: 1px solid #475569;
+    min-width: 58px;
+    text-align: center;
+    color: transparent;
+    font-weight: 800;
+    padding: 0 3px;
+    line-height: 1.25;
+  }
+  .blank.sm { min-width: 34px; }
+  .blank.lg { min-width: 96px; }
+  body.show-ans .blank {
+    color: #dc2626;
+    border-bottom-color: #dc2626;
+    background: #fef2f2;
+  }
+
+  /* 우측 O/X · 단답 체크 사이드바 */
+  .quiz-panel {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 8.1pt;
+  }
+  .quiz-panel-title {
+    font-size: 8.5pt; font-weight: 800; color: #0f766e;
+    border-bottom: 1.5px solid #99f6e4;
+    padding-bottom: 3px; margin-bottom: 6px;
+  }
+  .q-item { margin-bottom: 7px; line-height: 1.42; }
+  .q-item:last-child { margin-bottom: 0; }
+  .q-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #0d9488; color: #fff; font-size: 7pt; font-weight: 800;
+    margin-right: 3px; vertical-align: middle;
+  }
+  .ox-choice { font-weight: 700; color: #475569; white-space: nowrap; }
+  body.show-ans .ox-ans {
+    display: inline-block;
+    border: 1.5px solid #dc2626;
+    color: #dc2626;
+    border-radius: 50%;
+    width: 16px; height: 16px; line-height: 13px;
+    text-align: center;
+    font-weight: 900;
+  }
+
+  /* 활동/실습 박스 */
+  .act-box {
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    padding: 6px 8px;
+    margin-top: 6px;
+    font-size: 8.4pt;
+  }
+  .act-title { font-weight: 800; color: #0f766e; margin-bottom: 3px; }
+  .write-line {
+    border-bottom: 1px dashed #94a3b8;
+    height: 18px;
+    margin: 2px 0;
+  }
+  .ans-hint { display: none; color: #dc2626; font-size: 8pt; font-weight: 700; margin-top: 2px; }
+  body.show-ans .ans-hint { display: block; }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .sheet {
+      margin: 0; box-shadow: none;
+      width: auto; min-height: auto;
+      padding: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-title">중2 정보 활동지 · Ⅲ-1. 알고리즘 (1~8차시, A4 2장)</div>
+  <div class="toolbar-btns">
+    <button class="tb-btn tb-toggle" id="ansBtn" onclick="toggleAns()">교사용 정답 보기: OFF</button>
+    <button class="tb-btn tb-print" onclick="window.print()">인쇄 / PDF 저장</button>
+  </div>
+</div>
+
+<!-- ==================== 1쪽: 1-1 문제 이해와 분석 / 1-2 추상화 ==================== -->
+<section class="sheet">
+  <header class="ws-header">
+    <div class="ws-title-group">
+      <div class="ws-num">01</div>
+      <div>
+        <div class="ws-meta-unit">Ⅲ. 알고리즘과 프로그래밍 &gt; 1. 알고리즘 (1~3차시)</div>
+        <div class="ws-title">문제 이해와 분석 · 추상화</div>
+      </div>
+    </div>
+    <table class="student-info">
+      <tr>
+        <td class="lbl">학교</td>
+        <td class="val">부설중학교 2학년 (&nbsp;&nbsp;)반 (&nbsp;&nbsp;)번</td>
+      </tr>
+      <tr>
+        <td class="lbl">이름</td>
+        <td class="val"></td>
+      </tr>
+      <tr>
+        <td class="lbl">교과서</td>
+        <td class="val">90~97쪽 · 성취기준 [9정03-01~02]</td>
+      </tr>
+    </table>
+  </header>
+
+  <div class="ws-body">
+    <!-- 좌측 개념 정리 -->
+    <div>
+      <div class="sec-head">1. 문제 이해와 분석 (1차시)</div>
+      <div class="sec-sub">(1) 문제 상태의 3요소와 수행 과정</div>
+      <table class="concept-tbl">
+        <tr>
+          <th style="width:22%;">구분</th>
+          <th>뜻</th>
+          <th style="width:36%;">예시 (하노이 탑 · 책상 정리)</th>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">초기</span> ) 상태</td>
+          <td>문제가 발생한 최초의 상태</td>
+          <td>원반이 기둥 가에 모두 있음 / 어지러운 책상</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">현재</span> ) 상태</td>
+          <td>해결 과정에서 계속 변화하는 상태</td>
+          <td>원반을 규칙에 따라 기둥 다로 옮기는 중</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">목표</span> ) 상태</td>
+          <td>문제가 해결된 바람직한 상태</td>
+          <td>모든 원반이 기둥 다로 이동 / 정리된 책상</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">수행 과정</td>
+          <td>초기 상태에서 목표 상태로 가는 절차</td>
+          <td>문구 정리, 스마트폰 치우기 등</td>
+        </tr>
+      </table>
+
+      <div class="sec-head" style="margin-top:10px;">2. 추상화 (2~3차시)</div>
+      <div class="note-box">
+        <ul>
+          <li><strong>( <span class="blank">추상화</span> )</strong>: 복잡한 문제나 상황에서 불필요한 부분을 제거하고 중요한 특징(( <span class="blank">핵심 요소</span> ))만으로 단순화하는 과정</li>
+          <li>예시: 이모티콘, 픽토그램, 놀이공원 전체 지도 → 아이스크림 가게 경로만 남긴 단순 지도</li>
+        </ul>
+      </div>
+
+      <div class="sec-sub">(1) 핵심 요소 vs 불필요한 요소 분류 (채민이의 미세 먼지 신호등)</div>
+      <table class="concept-tbl">
+        <tr>
+          <th style="width:50%;">핵심 요소 (유지)</th>
+          <th style="width:50%;">불필요한 요소 (제거)</th>
+        </tr>
+        <tr>
+          <td>• 미세 먼지 농도 기준, 센서, LED, 아이콘 등 해결에 직접 도움이 되는 요소</td>
+          <td>• 채민이와 준서가 ( <span class="blank lg">같은 반</span> )이라는 사실 등 해결과 무관한 요소</td>
+        </tr>
+      </table>
+
+      <div class="sec-sub">(2) 추상화의 종류 비교</div>
+      <table class="concept-tbl">
+        <tr>
+          <th style="width:22%;">구분</th>
+          <th>( <span class="blank">상태의</span> ) 추상화</th>
+          <th>( <span class="blank">동작</span> ) 추상화</th>
+        </tr>
+        <tr>
+          <td class="row-lbl">추출 대상</td>
+          <td>대상의 데이터·특성 추출</td>
+          <td>대상의 기능·변화 추출</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">예시</td>
+          <td>코끼리의 코는 길다.</td>
+          <td>코끼리의 코는 손 기능을 한다.</td>
+        </tr>
+      </table>
+
+      <div class="act-box">
+        <div class="act-title">✏️ [활동] 우리 반 반티 선정 문제를 상태 3요소로 써 보자.</div>
+        <div>• 초기 상태: <span style="display:inline-block;width:78%;border-bottom:1px dashed #94a3b8;">&nbsp;</span></div>
+        <div>• 목표 상태: <span style="display:inline-block;width:78%;border-bottom:1px dashed #94a3b8;">&nbsp;</span></div>
+        <div class="ans-hint">예시 답안: 초기(의견이 나뉘어 반티 미결정) → 목표(구성원 모두가 만족하는 반티 최종 선정)</div>
+      </div>
+    </div>
+
+    <!-- 우측 체크 퀴즈 -->
+    <aside class="quiz-panel">
+      <div class="quiz-panel-title">핵심 개념 체크</div>
+
+      <div class="q-item">
+        <span class="q-num">1</span> 문제가 발생한 최초의 상태는 ( <span class="blank sm">초기</span> ) 상태, 해결되면서 변하는 상태는 ( <span class="blank sm">현재</span> ) 상태, 해결된 상태는 ( <span class="blank sm">목표</span> ) 상태이다.
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">2</span> 복잡한 문제에서 불필요한 요소를 제거하고 핵심만 남기는 과정을 ( <span class="blank">추상화</span> )(이)라고 한다.
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">3</span> '코끼리 코는 손 기능을 한다'는 ( <span class="blank sm">동작</span> ) 추상화에 해당한다.
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">4</span> 문제는 목표 상태와 현재 상태의 불일치에서 비롯된다.
+        <span class="ox-choice">(<span class="ox-ans">O</span>, X)</span>
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">5</span> 미세 먼지 신호등 설계에서 '설계자의 좋아하는 색'은 꼭 필요한 핵심 요소이다.
+        <span class="ox-choice">(O, <span class="ox-ans">X</span>)</span>
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">6</span> 부족한 핵심 요소는 추상화 단계에서 추가 보완할 수 있다.
+        <span class="ox-choice">(<span class="ox-ans">O</span>, X)</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== 2쪽: 1-3 알고리즘과 문제 해결 / 알고리즘 정리하기 ==================== -->
+<section class="sheet">
+  <header class="ws-header">
+    <div class="ws-title-group">
+      <div class="ws-num">02</div>
+      <div>
+        <div class="ws-meta-unit">Ⅲ. 알고리즘과 프로그래밍 &gt; 1. 알고리즘 (4~8차시)</div>
+        <div class="ws-title">알고리즘과 문제 해결 · 단원 정리</div>
+      </div>
+    </div>
+    <table class="student-info">
+      <tr>
+        <td class="lbl">학교</td>
+        <td class="val">부설중학교 2학년 (&nbsp;&nbsp;)반 (&nbsp;&nbsp;)번</td>
+      </tr>
+      <tr>
+        <td class="lbl">이름</td>
+        <td class="val"></td>
+      </tr>
+      <tr>
+        <td class="lbl">교과서</td>
+        <td class="val">98~113쪽 · 성취기준 [9정03-03~04]</td>
+      </tr>
+    </table>
+  </header>
+
+  <div class="ws-body">
+    <!-- 좌측 개념 정리 -->
+    <div>
+      <div class="sec-head">3. 알고리즘 표현 방법 3가지 (4~7차시)</div>
+      <table class="concept-tbl">
+        <tr>
+          <th style="width:22%;">표현 방법</th>
+          <th>특징</th>
+          <th style="width:28%;">장단점</th>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">자연어</span> )</td>
+          <td>일상생활에서 사용하는 언어로 서술</td>
+          <td>이해 쉽지만 모호할 수 있음</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">의사 코드</span> )</td>
+          <td>프로그래밍 언어를 흉내 내어 작성</td>
+          <td>문법 제약 없음</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">순서도</span> )</td>
+          <td>표준화된 기호와 흐름선으로 표현</td>
+          <td>흐름이 한눈에 보임</td>
+        </tr>
+      </table>
+
+      <div class="sec-sub">(1) 순서도 핵심 기호</div>
+      <table class="concept-tbl">
+        <tr>
+          <th>시작 / 끝</th>
+          <th>입출력</th>
+          <th>명령어 처리</th>
+          <th>비교 / 판단(조건)</th>
+          <th>순서(흐름)</th>
+        </tr>
+        <tr style="text-align:center;">
+          <td>둥근 사각형</td>
+          <td>평행사변형</td>
+          <td>직사각형</td>
+          <td>( <span class="blank">마름모</span> )</td>
+          <td>화살표</td>
+        </tr>
+      </table>
+
+      <div class="sec-head">4. 문제 해결 전략 4가지</div>
+      <table class="concept-tbl">
+        <tr>
+          <th style="width:26%;">전략</th>
+          <th>설명</th>
+          <th style="width:28%;">교과서 사례</th>
+        </tr>
+        <tr>
+          <td class="row-lbl">시행착오 방법</td>
+          <td>가능한 경우를 하나씩 직접 시도</td>
+          <td>사물함 비밀번호 찾기</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">욕심쟁이</span> ) 방법</td>
+          <td>매 순간 가장 최선이라 생각하는 방법 선택</td>
+          <td>15kg 배낭 단가 높은 순</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">작은 문제로 나누기</td>
+          <td>큰 문제를 작은 단위로 분할해 해결</td>
+          <td>시험지 10번대 분할 정렬</td>
+        </tr>
+        <tr>
+          <td class="row-lbl">( <span class="blank">역추적</span> ) 방법</td>
+          <td>막히면 직전 갈림길로 되돌아감</td>
+          <td>미로 탈출 로봇</td>
+        </tr>
+      </table>
+
+      <div class="sec-head">5. 알고리즘 설계 구조와 효율성</div>
+      <div class="note-box">
+        <ul>
+          <li>설계 구조 3가지: ( <span class="blank sm">순차</span> ) · ( <span class="blank sm">선택</span> ) · ( <span class="blank sm">반복</span> ) 구조의 조합</li>
+          <li>효율성 판단 기준 2가지: <strong>( <span class="blank">수행 시간</span> )</strong>(계산 횟수)과 <strong>( <span class="blank">기억 공간</span> )</strong>의 크기</li>
+          <li>예시 (UP &amp; DOWN 1~100): 순차 탐색 최대 100회 vs 이진 탐색 원리 최대 ( <span class="blank sm">7</span> )회</li>
+        </ul>
+      </div>
+
+      <div class="act-box">
+        <div class="act-title">✏️ [활동 · 8차시 정리] 나만의 일상 문제 해결 흐름 작성하기</div>
+        <div style="font-size:8pt;color:#475569;margin-bottom:2px;">문제 예: 등교 경로 선택 / 급식 줄 서기 / 분리수거</div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="ans-hint">예시: [시작] → [입력: 버스 대기 시간] → [판단: 5분 미만?] → 참(버스) / 거짓(도보) → [종료]</div>
+      </div>
+    </div>
+
+    <!-- 우측 체크 퀴즈 -->
+    <aside class="quiz-panel">
+      <div class="quiz-panel-title">핵심 개념 체크</div>
+
+      <div class="q-item">
+        <span class="q-num">1</span> 순서도에서 비교/판단(조건)을 나타내는 기호는 ( <span class="blank">마름모</span> )이다.
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">2</span> 15kg 배낭에 1kg당 가치가 가장 높은 물건부터 담는 전략은 ( <span class="blank">욕심쟁이</span> ) 방법이다.
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">3</span> 알고리즘 효율성 판단 기준 두 가지는 ( <span class="blank">수행 시간</span> )과 ( <span class="blank">기억 공간</span> )의 크기이다.
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">4</span> 어떤 알고리즘을 선택하느냐에 따라 결과와 수행 시간은 항상 동일하다.
+        <span class="ox-choice">(O, <span class="ox-ans">X</span>)</span>
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">5</span> 주어진 문제를 여러 개의 작은 문제로 나누어 해결하면 복잡한 문제를 풀 수 있다.
+        <span class="ox-choice">(<span class="ox-ans">O</span>, X)</span>
+      </div>
+
+      <div class="q-item">
+        <span class="q-num">6</span> 자연어는 의사 코드보다 모호함이 없고 항상 정해진 문법으로 써야 한다.
+        <span class="ox-choice">(O, <span class="ox-ans">X</span>)</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+function toggleAns() {
+  const on = document.body.classList.toggle('show-ans');
+  const btn = document.getElementById('ansBtn');
+  btn.classList.toggle('active', on);
+  btn.textContent = on ? '교사용 정답 보기: ON' : '교사용 정답 보기: OFF';
+}
+</script>
+</body>
+</html>

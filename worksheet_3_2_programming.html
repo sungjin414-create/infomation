@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중2 정보 활동지 - Ⅲ-2. 프로그래밍 설계·디버깅 카드</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #eef2f5;
+    color: #1e293b;
+    line-height: 1.45;
+    font-size: 9.2pt;
+  }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 100;
+    background: #0f172a; color: #fff;
+    padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .toolbar-title { font-weight: 700; font-size: 0.95rem; }
+  .toolbar-btns { display: flex; gap: 8px; }
+  .tb-btn {
+    border: none; border-radius: 6px; padding: 6px 12px;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  }
+  .tb-toggle { background: #334155; color: #f8fafc; }
+  .tb-toggle.active { background: #f59e0b; color: #0f172a; }
+  .tb-print { background: #0284c7; color: #fff; }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 14px auto;
+    background: #fff;
+    padding: 11mm 12mm 10mm;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+  }
+
+  .ws-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2.5px solid #0284c7;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .ws-title-group { display: flex; align-items: flex-end; gap: 10px; }
+  .ws-num { font-size: 27pt; font-weight: 900; line-height: 0.95; color: #0284c7; letter-spacing: -1px; }
+  .ws-meta-unit { font-size: 8pt; color: #64748b; font-weight: 700; }
+  .ws-title { font-size: 15.5pt; font-weight: 800; color: #0f172a; line-height: 1.15; }
+
+  .student-info { border: 1px solid #94a3b8; border-collapse: collapse; font-size: 8pt; }
+  .student-info td { border: 1px solid #94a3b8; padding: 2.5px 7px; }
+  .student-info .lbl { background: #f0f9ff; color: #0369a1; font-weight: 700; text-align: center; white-space: nowrap; }
+  .student-info .val { min-width: 96px; }
+
+  .sec-head {
+    font-size: 9.6pt; font-weight: 800; color: #0369a1;
+    margin: 9px 0 5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sec-pill {
+    display: inline-block; background: #0284c7; color: #fff;
+    font-size: 7.2pt; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+  }
+
+  table.card-tbl {
+    width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-bottom: 8px;
+  }
+  table.card-tbl th, table.card-tbl td {
+    border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: middle;
+  }
+  table.card-tbl th {
+    background: #e0f2fe; color: #0c4a6e; font-weight: 800; text-align: center;
+  }
+  table.card-tbl td.c-name {
+    background: #f8fafc; font-weight: 800; color: #0f172a; width: 21%;
+  }
+  table.card-tbl td.c-blank { height: 24px; }
+
+  .hint { display: none; color: #dc2626; font-size: 7.8pt; font-weight: 700; }
+  body.show-ans .hint { display: block; }
+
+  .bug-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+  }
+  .bug-box {
+    border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 9px; background: #f8fafc;
+    font-size: 8.3pt;
+  }
+  .bug-box-title { font-weight: 800; color: #0369a1; margin-bottom: 4px; font-size: 8.5pt; }
+  .line { border-bottom: 1px dashed #94a3b8; height: 20px; margin: 2px 0; }
+  .chk-row { display: flex; gap: 10px; font-size: 8.2pt; margin: 4px 0; font-weight: 700; color: #334155; }
+
+  .proj-box {
+    border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; background: #f0f9ff;
+    font-size: 8.4pt;
+  }
+  .proj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .proj-box .line { height: 24px; margin: 3px 0 6px; }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-title">중2 정보 활동지 · Ⅲ-2. 프로그래밍 설계·디버깅 카드 (A4 1장)</div>
+  <div class="toolbar-btns">
+    <button class="tb-btn tb-toggle" id="ansBtn" onclick="toggleAns()">교사용 예시 보기: OFF</button>
+    <button class="tb-btn tb-print" onclick="window.print()">인쇄 / PDF 저장</button>
+  </div>
+</div>
+
+<section class="sheet">
+  <header class="ws-header">
+    <div class="ws-title-group">
+      <div class="ws-num">03</div>
+      <div>
+        <div class="ws-meta-unit">Ⅲ. 알고리즘과 프로그래밍 &gt; 2. 프로그래밍 (9~24차시) · 엔트리 실습 스튜디오 연계</div>
+        <div class="ws-title">엔트리 실습 설계 · 추적 · 디버깅 카드</div>
+      </div>
+    </div>
+    <table class="student-info">
+      <tr>
+        <td class="lbl">학교</td>
+        <td class="val">부설중학교 2학년 (&nbsp;&nbsp;)반 (&nbsp;&nbsp;)번</td>
+      </tr>
+      <tr>
+        <td class="lbl">이름</td>
+        <td class="val"></td>
+      </tr>
+      <tr>
+        <td class="lbl">교과서</td>
+        <td class="val">116~163쪽 · [9정03-05~09]</td>
+      </tr>
+    </table>
+  </header>
+
+  <div class="sec-head"><span class="sec-pill">1</span> 차시별 핵심 설계 기록 (실습 전·후 3분 작성)</div>
+  <table class="card-tbl">
+    <thead>
+      <tr>
+        <th style="width:21%;">차시 · 주제</th>
+        <th style="width:27%;">사용한 변수 · 리스트 · 센서</th>
+        <th style="width:30%;">핵심 조건식 / 제어 구조 한 줄</th>
+        <th style="width:22%;">실행 확인 (예측→결과)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="c-name">9차시 · 순차 인사</td>
+        <td class="c-blank"><span class="hint">없음 (말하기 블록 3개)</span></td>
+        <td class="c-blank"><span class="hint">순차 구조 (2초 간격)</span></td>
+        <td class="c-blank" style="text-align:center;">□ 성공 &nbsp; □ 수정</td>
+      </tr>
+      <tr>
+        <td class="c-name">10~11차시 · 리스트</td>
+        <td class="c-blank"><span class="hint">반티 리스트, 바꿀 번호</span></td>
+        <td class="c-blank"><span class="hint">추가 · 2번 삭제 · 바꾸기</span></td>
+        <td class="c-blank" style="text-align:center;">□ 성공 &nbsp; □ 수정</td>
+      </tr>
+      <tr>
+        <td class="c-name">12~13차시 · 연산자<br><span style="font-size:7.4pt;color:#64748b;">(미세 먼지 신호등)</span></td>
+        <td class="c-blank"><span class="hint">미세 먼지 농도, 대답</span></td>
+        <td class="c-blank"><span class="hint">농도&gt;30 그리고 농도≤80</span></td>
+        <td class="c-blank"><span class="hint">55 입력 → 초록(보통)</span></td>
+      </tr>
+      <tr>
+        <td class="c-name">14~16차시 · 제어 구조<br><span style="font-size:7.4pt;color:#64748b;">(구구단 / 투표 제한)</span></td>
+        <td class="c-blank"><span class="hint">단, 곱하는 수</span></td>
+        <td class="c-blank"><span class="hint">바깥 8회 × 안쪽 9회 반복</span></td>
+        <td class="c-blank" style="text-align:center;">□ 성공 &nbsp; □ 수정</td>
+      </tr>
+      <tr>
+        <td class="c-name">17~18차시 · 함수<br><span style="font-size:7.4pt;color:#64748b;">(다각형 그리기)</span></td>
+        <td class="c-blank"><span class="hint">매개 변수: 각형, 길이</span></td>
+        <td class="c-blank"><span class="hint">회전 각도 = 360 / 각형</span></td>
+        <td class="c-blank"><span class="hint">각형=4 → 90° 사각형</span></td>
+      </tr>
+      <tr>
+        <td class="c-name">19~21차시 · 프로젝트<br><span style="font-size:7.4pt;color:#64748b;">(행복 지수 신호등)</span></td>
+        <td class="c-blank"><span class="hint">교실 소음, 마이크 소리</span></td>
+        <td class="c-blank"><span class="hint">소음&lt;40 좋음 / &lt;70 보통</span></td>
+        <td class="c-blank" style="text-align:center;">□ 성공 &nbsp; □ 수정</td>
+      </tr>
+      <tr>
+        <td class="c-name">23~24차시 · 스마트 화분</td>
+        <td class="c-blank"><span class="hint">토양 수분, 빛 센서</span></td>
+        <td class="c-blank"><span class="hint">수분&lt;30 빨강 / 빛&lt;40 노랑</span></td>
+        <td class="c-blank" style="text-align:center;">□ 성공 &nbsp; □ 수정</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-pill">2</span> 나의 버그 &amp; 디버깅 로그 (실습 중 오류가 났을 때 기록)</div>
+  <div class="bug-grid">
+    <div class="bug-box">
+      <div class="bug-box-title">오류 증상 (무엇이 이상했나요?)</div>
+      <div class="line"></div>
+      <div class="line"></div>
+      <span class="hint">예: 투표가 다 안 끝났는데 결과 화면으로 넘어감</span>
+    </div>
+    <div class="bug-box">
+      <div class="bug-box-title">원인 체크 &amp; 수정 방법 (말하기 블록 확인 등)</div>
+      <div class="chk-row"><span>□ 문법/블록 누락</span><span>□ 논리/조건 오류</span><span>□ 변수 초기화 오류</span></div>
+      <div class="line"></div>
+      <span class="hint">예: 투표한 사람 &lt; 총 인원 선택 조건을 추가함</span>
+    </div>
+  </div>
+
+  <div class="sec-head"><span class="sec-pill">3</span> 프로젝트 설명서 &amp; 공유 피드백 (19~24차시)</div>
+  <div class="proj-box">
+    <div class="proj-grid">
+      <div>
+        <strong>• 만든 프로그램 이름:</strong>
+        <div class="line"></div>
+        <strong>• 해결하려는 문제(초기 상태):</strong>
+        <div class="line"></div>
+        <div class="line"></div>
+        <strong>• 사용한 핵심 기능(변수·조건·함수·센서):</strong>
+        <div class="line"></div>
+        <div class="line"></div>
+      </div>
+      <div>
+        <strong>• 프로그램 의도 및 특징:</strong>
+        <div class="line"></div>
+        <div class="line"></div>
+        <strong>• 친구가 준 피드백:</strong>
+        <div class="line"></div>
+        <strong>• 다음번에 개선할 점:</strong>
+        <div class="line"></div>
+        <div class="line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head"><span class="sec-pill">4</span> 단원 마무리 자가 점검 (O / △ / X)</div>
+  <table class="card-tbl" style="margin-bottom:0;">
+    <tr>
+      <th style="width:70%;">점검 항목</th>
+      <th style="width:30%;">나의 체크</th>
+    </tr>
+    <tr>
+      <td>1. 변수와 리스트의 차이를 설명하고 엔트리에서 값을 추가·삭제할 수 있다.</td>
+      <td style="text-align:center;font-weight:700;">O &nbsp;&nbsp; △ &nbsp;&nbsp; X</td>
+    </tr>
+    <tr>
+      <td>2. 비교·논리 연산자('그리고', '또는')와 중첩 제어 구조를 조합해 문제를 풀 수 있다.</td>
+      <td style="text-align:center;font-weight:700;">O &nbsp;&nbsp; △ &nbsp;&nbsp; X</td>
+    </tr>
+    <tr>
+      <td>3. 함수의 매개 변수를 활용하고, 오류 발생 시 디버깅으로 원인을 찾아 고칠 수 있다.</td>
+      <td style="text-align:center;font-weight:700;">O &nbsp;&nbsp; △ &nbsp;&nbsp; X</td>
+    </tr>
+  </table>
+</section>
+
+<script>
+function toggleAns() {
+  const on = document.body.classList.toggle('show-ans');
+  const btn = document.getElementById('ansBtn');
+  btn.classList.toggle('active', on);
+  btn.textContent = on ? '교사용 예시 보기: ON' : '교사용 예시 보기: OFF';
+}
+</script>
+</body>
+</html>
